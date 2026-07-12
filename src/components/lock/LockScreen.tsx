@@ -72,14 +72,6 @@ export const LockScreen: React.FC = () => {
     }, 1200);
   };
 
-  const playOptionalSound = (src: string) => {
-    const audio = new Audio(src);
-    audio.volume = 0.45;
-    audio.play().catch(() => {
-      console.info(`Optional system sound unavailable or blocked: ${src}`);
-    });
-  };
-
   const handleSleep = () => {
     setPowerMenuOpen(false);
     setIsSleeping(true);
@@ -87,13 +79,11 @@ export const LockScreen: React.FC = () => {
 
   const handleRestart = () => {
     setPowerMenuOpen(false);
-    playOptionalSound("/restart.mp3");
     window.setTimeout(() => restartWorkspace(), 180);
   };
 
   const handleShutdown = () => {
     setPowerMenuOpen(false);
-    playOptionalSound("/shutdown.mp3");
     setIsShutDown(true);
   };
 
@@ -248,39 +238,39 @@ export const LockScreen: React.FC = () => {
             initial={{ y: 18, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             transition={{ delay: 0.16, duration: 0.62, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute bottom-[54px] left-1/2 flex -translate-x-1/2 flex-col items-center rounded-[28px] border border-white/15 bg-white/[0.08] px-6 pb-5 pt-6 shadow-[0_24px_80px_rgba(0,0,0,0.38),inset_0_1px_0_rgba(255,255,255,0.18)] backdrop-blur-[30px] md:bottom-[72px]"
+            className="absolute bottom-[62px] left-1/2 flex -translate-x-1/2 flex-col items-center md:bottom-[82px]"
           >
             <motion.button
               whileHover={{
-                scale: 1.04,
-                boxShadow: "0 0 28px rgba(255, 255, 255, 0.28), 0 12px 32px rgba(0,0,0,0.28)",
+                scale: 1.035,
+                boxShadow: "0 0 18px rgba(255, 255, 255, 0.18), 0 8px 18px rgba(0,0,0,0.24)",
                 borderColor: "rgba(255, 255, 255, 0.5)"
               }}
               whileTap={{ scale: 0.96 }}
               onClick={handleLoginAction}
               disabled={isLoggingIn}
-              className="relative flex h-[84px] w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-full border border-white/45 bg-white/10 shadow-[0_10px_28px_rgba(0,0,0,0.28)] outline-none transition-all duration-200"
+              className="relative flex h-14 w-14 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-white/45 bg-black/10 shadow-[0_6px_16px_rgba(0,0,0,0.28)] outline-none transition-all duration-200"
             >
               <Image
                 src="/login-icon.jpeg"
                 alt="Shaurya Tiwari"
                 fill
-                sizes="84px"
+                sizes="56px"
                 className="object-cover"
                 priority
                 unoptimized
               />
             </motion.button>
 
-            <h2 className="mt-4 text-[20px] font-semibold tracking-normal text-white drop-shadow">
+            <button
+              onClick={handleLoginAction}
+              disabled={isLoggingIn}
+              className="mt-3 cursor-pointer text-[19px] font-semibold tracking-normal text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.55)] outline-none transition duration-200 hover:text-white/90 disabled:cursor-default"
+            >
               Shaurya Tiwari
-            </h2>
+            </button>
             
-            <p className="mt-1 text-[14px] font-normal tracking-normal text-white/80">
-              Developer • Technical Lead
-            </p>
-            
-            <div className="mt-4 flex h-8 items-center justify-center">
+            <div className="mt-3 flex h-8 items-center justify-center">
               {isLoggingIn ? (
                 <div className="flex flex-col items-center gap-2">
                   <svg className="animate-spin h-5 w-5 text-white/80" fill="none" viewBox="0 0 24 24">
@@ -291,7 +281,7 @@ export const LockScreen: React.FC = () => {
               ) : (
                 <button
                   onClick={handleLoginAction}
-                  className="cursor-pointer rounded-full px-4 py-1.5 text-center text-[12px] font-medium text-white/72 transition duration-200 hover:bg-white/10 hover:text-white"
+                  className="cursor-pointer rounded-full px-4 py-1.5 text-center text-[13px] font-medium text-white/74 drop-shadow-[0_2px_8px_rgba(0,0,0,0.5)] transition duration-200 hover:text-white"
                 >
                   Click to Unlock
                 </button>

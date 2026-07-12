@@ -4,8 +4,7 @@ import React, { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useWorkspaceStore } from "@/stores/workspace-store";
 import Image from "next/image";
-
-let lastBootAudioAt = 0;
+import { cleanupStartupSound, playStartupSound } from "@/lib/startup-audio";
 
 export const BootScreen: React.FC = () => {
   const setPhase = useWorkspaceStore((state) => state.setPhase);
@@ -14,25 +13,9 @@ export const BootScreen: React.FC = () => {
 
   useEffect(() => {
     let timer: NodeJS.Timeout;
+    void playStartupSound();
     
     const initDelay = setTimeout(() => {
-      if (Date.now() - lastBootAudioAt > 2500) {
-        lastBootAudioAt = Date.now();
-        const audio = new Audio("/mac_startup.mp3");
-        audio.preload = "auto";
-        audio.loop = false;
-        audio.volume = 0.7;
-        audio.addEventListener("canplaythrough", () => {
-          console.log("Startup audio loaded");
-        }, { once: true });
-        audio.load();
-        audio.play()
-          .then(() => console.log("Startup audio playing"))
-          .catch((err) => {
-            console.warn("Autoplay blocked or audio failed:", err);
-          });
-      }
-
       const duration = 4000;
       const startTime = Date.now();
 
@@ -54,6 +37,7 @@ export const BootScreen: React.FC = () => {
     return () => {
       clearTimeout(initDelay);
       if (timer) clearInterval(timer);
+      cleanupStartupSound();
     };
   }, [setPhase]);
 
