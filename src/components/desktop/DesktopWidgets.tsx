@@ -62,31 +62,34 @@ const AnalogClockWidget: React.FC = () => {
   const hrDeg = (((hrs % 12) + mins / 60) / 12) * 360;
 
   return (
-    <div className="w-[140px] h-[140px] rounded-2xl p-3 flex items-center justify-center relative shadow-md border border-white/15 bg-white/90 dark:bg-[#1a1a24]/90 backdrop-blur-md">
-      <div className="w-24 h-24 rounded-full border border-neutral-300 dark:border-neutral-700 relative flex items-center justify-center bg-neutral-100 dark:bg-neutral-900 shadow-inner">
+    <div className="w-[140px] h-[140px] rounded-2xl p-3 flex items-center justify-center relative shadow-md border border-white/10 bg-white/20 dark:bg-[#1a1a24]/40 backdrop-blur-md">
+      <div className="w-24 h-24 rounded-full border border-neutral-300/30 dark:border-neutral-700/30 relative bg-black/5 dark:bg-white/5 shadow-inner">
         {/* Hour indicator marks */}
         {[0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330].map((deg) => (
           <div 
             key={deg} 
-            className="absolute w-0.5 h-1.5 bg-neutral-400 dark:bg-neutral-600" 
-            style={{ transform: `rotate(${deg}deg) translateY(-44px)` }}
+            className="absolute left-[calc(50%-0.75px)] top-0.5 w-[1.5px] h-[6px] bg-neutral-700 dark:bg-neutral-300" 
+            style={{ 
+              transform: `rotate(${deg}deg)`,
+              transformOrigin: "50% 46px"
+            }}
           />
         ))}
 
         {/* Working hands */}
         <div 
-          className="absolute w-1 h-8 bg-neutral-800 dark:bg-neutral-200 rounded-full origin-bottom"
-          style={{ transform: `rotate(${hrDeg}deg) translateY(-16px)` }}
+          className="absolute left-[calc(50%-2px)] bottom-1/2 w-1 h-7 bg-neutral-800 dark:bg-neutral-100 rounded-full origin-bottom"
+          style={{ transform: `rotate(${hrDeg}deg)` }}
         />
         <div 
-          className="absolute w-0.75 h-10 bg-neutral-600 dark:bg-neutral-400 rounded-full origin-bottom"
-          style={{ transform: `rotate(${minDeg}deg) translateY(-20px)` }}
+          className="absolute left-[calc(50%-1.5px)] bottom-1/2 w-[3px] h-9 bg-neutral-600 dark:bg-neutral-300 rounded-full origin-bottom"
+          style={{ transform: `rotate(${minDeg}deg)` }}
         />
         <div 
-          className="absolute w-0.5 h-11 bg-orange-500 rounded-full origin-bottom"
-          style={{ transform: `rotate(${secDeg}deg) translateY(-22px)` }}
+          className="absolute left-[calc(50%-0.75px)] bottom-1/2 w-[1.5px] h-11 bg-orange-500 rounded-full origin-bottom"
+          style={{ transform: `rotate(${secDeg}deg)` }}
         />
-        <div className="w-1.5 h-1.5 bg-orange-500 rounded-full z-10" />
+        <div className="absolute left-[calc(50%-3px)] top-[calc(50%-3px)] w-1.5 h-1.5 bg-orange-500 rounded-full z-10" />
       </div>
     </div>
   );
@@ -386,7 +389,7 @@ const BatteryWidget: React.FC = () => {
 // ==========================================
 export const DesktopWidgets: React.FC = () => {
   return (
-    <div className="absolute left-6 top-6 bottom-20 w-[304px] overflow-y-auto pr-2 pb-6 select-none pointer-events-auto flex flex-col gap-4 scrollbar-none z-0">
+    <div className="absolute left-6 top-6 bottom-24 w-[304px] overflow-y-auto pr-2 pb-12 select-none pointer-events-auto flex flex-col gap-4 widgets-scrollbar z-0">
       <div className="flex gap-3">
         <PhotosWidget />
         <AnalogClockWidget />

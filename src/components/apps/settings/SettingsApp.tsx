@@ -4,27 +4,18 @@ import React, { useState } from "react";
 import { useWorkspaceStore } from "@/stores/workspace-store";
 import { DLogo } from "../../boot/DLogo";
 import { 
-  User, Palette, Image as ImageIcon, Cpu, Network, Info, Check, 
+  User, Palette, Cpu, Network, Info, 
   ExternalLink, Sun, Moon, ToggleLeft, ToggleRight
 } from "lucide-react";
 import { SYSTEM_DETAILS, SOCIALS } from "@/data/portfolio-data";
 
 export const SettingsApp: React.FC = () => {
   const { 
-    theme, setTheme, wallpaper, setWallpaper, settings, 
+    theme, setTheme, settings, 
     toggleAvailableForWork, toggleOpenForCollab 
   } = useWorkspaceStore();
 
-  const [activeTab, setActiveTab] = useState<"did" | "appearance" | "wallpaper" | "activity" | "network" | "about">("did");
-
-  const wallpaperPresets = [
-    { key: "joker", label: "Joker Theme (Default)", desc: "Skeuomorphic Joaquin Phoenix Joker artwork" },
-    { key: "coding", label: "Coding Setup", desc: "Dark matrix coding terminal vibe" },
-    { key: "gaming", label: "Gaming Setup", desc: "Crimson neon gaming lights gradient" },
-    { key: "college", label: "College Setup", desc: "Classic blue academy workspace" },
-    { key: "minimal", label: "Minimal setup", desc: "Simple clean deep workspace" },
-    { key: "dynamic", label: "Dynamic Mesh", desc: "Transitions automatically based on theme" }
-  ];
+  const [activeTab, setActiveTab] = useState<"did" | "appearance" | "activity" | "network" | "about">("did");
 
   const skillMetrics = [
     { name: "Frontend Development", pct: 90, color: "bg-indigo-500" },
@@ -63,15 +54,7 @@ export const SettingsApp: React.FC = () => {
               <span>Appearance</span>
             </button>
 
-            <button
-              onClick={() => setActiveTab("wallpaper")}
-              className={`w-full text-left px-2.5 py-1.5 rounded-lg flex items-center gap-2 cursor-pointer transition-colors ${
-                activeTab === "wallpaper" ? "bg-indigo-600 text-white font-bold" : "hover:bg-neutral-200/70 dark:hover:bg-neutral-800/30"
-              }`}
-            >
-              <ImageIcon className="w-3.5 h-3.5" />
-              <span>Wallpapers</span>
-            </button>
+
 
             <button
               onClick={() => setActiveTab("activity")}
@@ -184,36 +167,7 @@ export const SettingsApp: React.FC = () => {
           </div>
         )}
 
-        {activeTab === "wallpaper" && (
-          /* Wallpaper picker */
-          <div className="flex flex-col gap-4">
-            <h3 className="font-bold text-sm select-none mb-2">Wallpaper Presets</h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {wallpaperPresets.map((wall) => {
-                const isActive = wallpaper === wall.key;
-                return (
-                  <div
-                    key={wall.key}
-                    onClick={() => setWallpaper(wall.key)}
-                    className={`p-3 bg-neutral-200/30 dark:bg-neutral-800/20 border rounded-xl flex items-center justify-between cursor-pointer transition-all ${
-                      isActive
-                        ? "border-indigo-600 font-bold"
-                        : "border-neutral-200/50 dark:border-neutral-800/55 hover:bg-neutral-200/50 dark:hover:bg-neutral-800/30"
-                    }`}
-                  >
-                    <div>
-                      <h4 className="font-bold text-xs">{wall.label}</h4>
-                      <p className="text-[10px] text-neutral-500 dark:text-neutral-400 mt-1">
-                        {wall.desc}
-                      </p>
-                    </div>
-                    {isActive && <Check className="w-4 h-4 text-indigo-500 shrink-0" />}
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        )}
+
 
         {activeTab === "activity" && (
           /* Skill percentages progress */

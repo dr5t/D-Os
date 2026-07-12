@@ -9,7 +9,7 @@ export const Wallpaper: React.FC = () => {
   const theme = useWorkspaceStore((state) => state.theme);
 
   const isImageWallpaper = wallpaper === "joker" || wallpaper.startsWith("/");
-  const imageSrc = wallpaper === "joker" ? "/wallpapers/joker.jpg" : wallpaper;
+  const imageSrc = wallpaper === "joker" ? "/wallpapers/joker.png" : wallpaper;
 
   // Map wallpaper keys to CSS styles
   const getWallpaperStyle = () => {

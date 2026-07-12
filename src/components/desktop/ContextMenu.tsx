@@ -11,18 +11,11 @@ interface ContextMenuProps {
 }
 
 export const ContextMenu: React.FC<ContextMenuProps> = ({ x, y, onClose }) => {
-  const { openApp, theme, setTheme, setWallpaper, restartWorkspace, windows, closeApp } = useWorkspaceStore();
+  const { openApp, theme, setTheme, restartWorkspace, windows, closeApp } = useWorkspaceStore();
 
   const handleAction = (action: () => void) => {
     action();
     onClose();
-  };
-
-  const cycleWallpaper = () => {
-    const wallKeys = ["coding", "gaming", "college", "minimal", "dynamic"];
-    const current = useWorkspaceStore.getState().wallpaper;
-    const nextIdx = (wallKeys.indexOf(current) + 1) % wallKeys.length;
-    setWallpaper(wallKeys[nextIdx]);
   };
 
   const closeAll = () => {
@@ -50,14 +43,6 @@ export const ContextMenu: React.FC<ContextMenuProps> = ({ x, y, onClose }) => {
       >
         <Settings className="w-3.5 h-3.5" />
         <span>System Settings</span>
-      </button>
-
-      <button
-        onClick={() => handleAction(cycleWallpaper)}
-        className="w-full text-left px-3 py-1.5 hover:bg-indigo-600 hover:text-white transition-colors flex items-center gap-2 cursor-pointer"
-      >
-        <RefreshCw className="w-3.5 h-3.5" />
-        <span>Next Wallpaper</span>
       </button>
 
       <button

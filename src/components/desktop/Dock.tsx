@@ -46,7 +46,7 @@ export const Dock: React.FC = () => {
         ref={dockRef}
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
-        className="flex items-end gap-3 px-4 py-2.5 rounded-2xl bg-white/20 dark:bg-black/35 border border-white/20 dark:border-white/10 backdrop-blur-2xl shadow-2xl pointer-events-auto h-[62px] max-w-[95vw] transition-all duration-300"
+        className="flex items-end gap-3 px-4.5 py-2.5 pb-3 rounded-[24px] dock-glass pointer-events-auto max-w-[95vw] transition-all duration-300"
       >
         {/* Main Apps */}
         {apps.map((app) => (

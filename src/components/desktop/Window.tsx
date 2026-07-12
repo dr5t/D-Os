@@ -6,9 +6,7 @@ import { Resizable } from "react-resizable";
 import { useWorkspaceStore } from "@/stores/workspace-store";
 import { AppID } from "@/types";
 import { X, Minus, Maximize2 } from "lucide-react";
-
-// Import react-resizable styles inline or handle via Tailwind classes
-// react-resizable usually appends a handle button. We style it.
+import { motion, Variants } from "framer-motion";
 
 interface WindowProps {
   id: AppID;
@@ -31,25 +29,62 @@ export const Window: React.FC<WindowProps> = ({ id, title, children }) => {
   const win = windows.find((w) => w.id === id);
   const nodeRef = useRef<HTMLDivElement>(null);
 
-  if (!win || !win.isOpen || win.isMinimized) return null;
+  if (!win) return null;
 
   const isFocused = focusedWindowId === id;
   const isMaximized = win.isMaximized;
 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const handleDrag = (e: any, data: { x: number; y: number }) => {
     updateWindowPosition(id, { x: data.x, y: data.y });
   };
 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const handleResize = (e: any, { size }: { size: { width: number; height: number } }) => {
     updateWindowSize(id, { width: size.width, height: size.height });
   };
 
   // Dimensions & bounds
   const width = isMaximized ? "100%" : `${win.size.width}px`;
-  const height = isMaximized ? "calc(100vh - 28px - 72px)" : `${win.size.height}px`; // subtract MenuBar(28px) and Dock(72px)
-  
+  const height = isMaximized ? "calc(100vh - 28px - 72px)" : `${win.size.height}px`;
+
+  const windowVariants: Variants = {
+    hidden: {
+      opacity: 0,
+      scale: 0.65,
+      y: 60,
+    },
+    visible: {
+      opacity: 1,
+      scale: 1,
+      y: 0,
+      transition: {
+        type: "spring",
+        stiffness: 300,
+        damping: 24,
+      }
+    },
+    minimized: {
+      opacity: 0,
+      scale: 0.05,
+      y: 450,
+      transition: {
+        type: "spring",
+        stiffness: 280,
+        damping: 26,
+      }
+    },
+    exit: {
+      opacity: 0,
+      scale: 0.65,
+      y: 60,
+      transition: {
+        duration: 0.2,
+        ease: "easeInOut"
+      }
+    }
+  };
+
   const windowContent = (
     <div
       ref={nodeRef}
@@ -60,7 +95,7 @@ export const Window: React.FC<WindowProps> = ({ id, title, children }) => {
       }}
       className={`fixed ${
         isMaximized ? "top-7 left-0" : ""
-      } flex flex-col bg-white/80 dark:bg-[#1a1a24]/85 backdrop-blur-xl border ${
+      } flex flex-col bg-white/85 dark:bg-[#1a1a24]/90 backdrop-blur-2xl border ${
         isFocused 
           ? "border-neutral-300 dark:border-neutral-700/80 shadow-2xl" 
           : "border-neutral-200/60 dark:border-neutral-800/60 shadow-lg"
@@ -121,32 +156,42 @@ export const Window: React.FC<WindowProps> = ({ id, title, children }) => {
     </div>
   );
 
-  // If maximized, we disable dragging and resizing
-  if (isMaximized) {
-    return windowContent;
-  }
-
   return (
-    <Draggable
-      nodeRef={nodeRef}
-      handle=".window-handle"
-      position={win.position}
-      onDrag={handleDrag}
-      onStart={() => focusApp(id)}
-      bounds={{ top: 28, left: -200, right: 1200, bottom: 800 }} // basic safety bounds
+    <motion.div
+      initial="hidden"
+      animate={win.isMinimized ? "minimized" : "visible"}
+      exit="exit"
+      variants={windowVariants}
+      className="fixed inset-0 pointer-events-none z-10"
+      style={{ zIndex: win.zIndex }}
     >
-      <Resizable
-        width={win.size.width}
-        height={win.size.height}
-        onResize={handleResize}
-        minConstraints={[400, 300]}
-        maxConstraints={[1200, 900]}
-        handle={
-          <div className="absolute right-0 bottom-0 w-4 h-4 cursor-se-resize z-50 bg-gradient-to-br from-transparent to-neutral-400/30 dark:to-neutral-600/20 rounded-br-xl" />
-        }
-      >
-        {windowContent}
-      </Resizable>
-    </Draggable>
+      <div className="pointer-events-auto w-full h-full relative">
+        {isMaximized ? (
+          windowContent
+        ) : (
+          <Draggable
+            nodeRef={nodeRef}
+            handle=".window-handle"
+            position={win.position}
+            onDrag={handleDrag}
+            onStart={() => focusApp(id)}
+            bounds={{ top: 28, left: -200, right: 1200, bottom: 800 }}
+          >
+            <Resizable
+              width={win.size.width}
+              height={win.size.height}
+              onResize={handleResize}
+              minConstraints={[400, 300]}
+              maxConstraints={[1200, 900]}
+              handle={
+                <div className="absolute right-0 bottom-0 w-4 h-4 cursor-se-resize z-50 bg-gradient-to-br from-transparent to-neutral-400/30 dark:to-neutral-600/20 rounded-br-xl" />
+              }
+            >
+              {windowContent}
+            </Resizable>
+          </Draggable>
+        )}
+      </div>
+    </motion.div>
   );
 };

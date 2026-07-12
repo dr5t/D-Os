@@ -3,6 +3,7 @@
 import React from "react";
 import { useWorkspaceStore } from "@/stores/workspace-store";
 import { Window } from "./Window";
+import { AnimatePresence } from "framer-motion";
 import { FinderApp } from "../apps/finder/FinderApp";
 import { ProjectsApp } from "../apps/projects/ProjectsApp";
 import { PhotosApp } from "../apps/photos/PhotosApp";
@@ -62,15 +63,18 @@ export const WindowManager: React.FC = () => {
     }
   };
 
+  const openWindows = windows.filter((win) => win.isOpen);
+
   return (
     <div className="absolute inset-0 pointer-events-none z-10 select-none">
-      {/* Container wraps windows, pointer events are re-enabled inside windows */}
       <div className="relative w-full h-full pointer-events-auto">
-        {windows.map((win) => (
-          <Window key={win.id} id={win.id} title={win.title}>
-            {renderAppContent(win.id)}
-          </Window>
-        ))}
+        <AnimatePresence>
+          {openWindows.map((win) => (
+            <Window key={win.id} id={win.id} title={win.title}>
+              {renderAppContent(win.id)}
+            </Window>
+          ))}
+        </AnimatePresence>
       </div>
     </div>
   );
