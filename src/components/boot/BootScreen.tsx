@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useWorkspaceStore } from "@/stores/workspace-store";
+import Image from "next/image";
 
 export const BootScreen: React.FC = () => {
   const setPhase = useWorkspaceStore((state) => state.setPhase);
@@ -17,7 +18,7 @@ export const BootScreen: React.FC = () => {
       console.warn("Autoplay blocked or audio failed:", err);
     });
 
-    const duration = 2800; // match the 2.77s estimated duration of mac_startup.mp3
+    const duration = 4500; // 4.5 seconds to ensure startup sound fully plays
     const startTime = Date.now();
 
     const timer = setInterval(() => {
@@ -37,7 +38,7 @@ export const BootScreen: React.FC = () => {
 
     return () => {
       clearInterval(timer);
-      audio.pause();
+      // Removed audio.pause() to let sound echo naturally over Lock Screen
     };
   }, [setPhase]);
 
@@ -48,24 +49,30 @@ export const BootScreen: React.FC = () => {
           initial={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.5, ease: "easeInOut" }}
-          className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#ececec] select-none"
+          className="fixed inset-0 z-50 flex flex-col items-center pt-[38vh] bg-black select-none"
         >
-          {/* Proportional Official Apple Logo SVG (Centered) */}
+          {/* Centered Sourced MacBook Apple Logo */}
           <div className="flex flex-col items-center">
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 0.85, scale: 1 }}
+              animate={{ opacity: 0.95, scale: 1 }}
               transition={{ duration: 0.8, ease: "easeOut" }}
+              className="relative w-20 h-20"
             >
-              <svg viewBox="0 0 512 512" className="w-[84px] h-[84px] fill-[#333333]">
-                <path d="M310.8 108c.5-27.1 23-49.3 49.3-49.3.4 0 .8 0 1.2.1-1.3 27.6-23.7 49.6-49.6 49.6-.4 0-.7 0-1-.1-1.1.1-2.2.1-3.3.1zm115.9 261.3c-1.3 2.9-2.7 5.9-4.3 8.8-19.7 34.3-37.4 67.2-64.8 67.2-26.6 0-32-16.7-62.5-16.7-30.8 0-37.1 16.5-62.6 16.7-26.6.2-46.7-35.3-66.6-69.6-40.9-70.1-51.5-144.1-12.7-210.5 19.3-33 53.7-53.7 90-54.1 27.2-.3 49 16.5 63.8 16.5 14.6 0 40.5-20.1 73.1-16.8 13.6.6 52 5.5 76.5 41.5-2 1.2-45.7 26.6-45.2 78.4.5 62 53.7 81.3 54.3 81.5-1.2 3.2-16.5 44-46.1 84.1v.1z" />
-              </svg>
+              <Image 
+                src="/apple.png" 
+                alt="Apple Logo" 
+                fill 
+                className="object-contain filter brightness-0 invert"
+                priority
+                unoptimized
+              />
             </motion.div>
 
-            {/* Sleek, Thin Classic macOS Progress Bar */}
-            <div className="mt-20 w-52 h-[3.5px] bg-[#d2d2d2] rounded-full overflow-hidden">
+            {/* Sleek, Thin Modern macOS Progress Bar */}
+            <div className="mt-[70px] w-52 h-[3px] bg-neutral-800 rounded-full overflow-hidden">
               <motion.div
-                className="h-full bg-[#4a4a4a] rounded-full"
+                className="h-full bg-white rounded-full"
                 style={{ width: `${progress}%` }}
                 transition={{ ease: "linear" }}
               />
