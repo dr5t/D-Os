@@ -2,7 +2,6 @@
 
 import React, { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { DLogo } from "./DLogo";
 import { useWorkspaceStore } from "@/stores/workspace-store";
 
 export const BootScreen: React.FC = () => {
@@ -11,29 +10,35 @@ export const BootScreen: React.FC = () => {
   const [isDone, setIsDone] = useState(false);
 
   useEffect(() => {
-    // Progress bar animation: complete in ~3 seconds
-    const totalDuration = 3000;
-    const intervalTime = 50;
-    const steps = totalDuration / intervalTime;
-    const increment = 100 / steps;
+    // Play macOS startup sound immediately on boot
+    const audio = new Audio("/mac_startup.mp3");
+    audio.volume = 0.6;
+    audio.play().catch((err) => {
+      console.warn("Autoplay blocked or audio failed:", err);
+    });
+
+    const duration = 2800; // match the 2.77s estimated duration of mac_startup.mp3
+    const startTime = Date.now();
 
     const timer = setInterval(() => {
-      setProgress((prev) => {
-        const next = prev + increment;
-        if (next >= 100) {
-          clearInterval(timer);
-          setIsDone(true);
-          // Wait 500ms after progress reaches 100% to transition
-          setTimeout(() => {
-            setPhase("lock");
-          }, 600);
-          return 100;
-        }
-        return next;
-      });
-    }, intervalTime);
+      const elapsed = Date.now() - startTime;
+      const pct = Math.min((elapsed / duration) * 100, 100);
+      setProgress(pct);
 
-    return () => clearInterval(timer);
+      if (elapsed >= duration) {
+        clearInterval(timer);
+        setIsDone(true);
+        // Wait 500ms for exit animation, then go to lock screen
+        setTimeout(() => {
+          setPhase("lock");
+        }, 550);
+      }
+    }, 25);
+
+    return () => {
+      clearInterval(timer);
+      audio.pause();
+    };
   }, [setPhase]);
 
   return (
@@ -42,50 +47,30 @@ export const BootScreen: React.FC = () => {
         <motion.div
           initial={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.6, ease: "easeInOut" }}
-          className="fixed inset-0 z-50 flex flex-col items-center justify-between bg-black text-white py-16 px-4 select-none"
+          transition={{ duration: 0.5, ease: "easeInOut" }}
+          className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#ececec] select-none"
         >
-          {/* Top spacer */}
-          <div />
-
-          {/* Central Logo and Loading Bar */}
+          {/* Proportional Official Apple Logo SVG (Centered) */}
           <div className="flex flex-col items-center">
             <motion.div
-              initial={{ scale: 0.8, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ duration: 1, ease: "easeOut" }}
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 0.85, scale: 1 }}
+              transition={{ duration: 0.8, ease: "easeOut" }}
             >
-              <DLogo size={120} />
+              <svg viewBox="0 0 512 512" className="w-[84px] h-[84px] fill-[#333333]">
+                <path d="M310.8 108c.5-27.1 23-49.3 49.3-49.3.4 0 .8 0 1.2.1-1.3 27.6-23.7 49.6-49.6 49.6-.4 0-.7 0-1-.1-1.1.1-2.2.1-3.3.1zm115.9 261.3c-1.3 2.9-2.7 5.9-4.3 8.8-19.7 34.3-37.4 67.2-64.8 67.2-26.6 0-32-16.7-62.5-16.7-30.8 0-37.1 16.5-62.6 16.7-26.6.2-46.7-35.3-66.6-69.6-40.9-70.1-51.5-144.1-12.7-210.5 19.3-33 53.7-53.7 90-54.1 27.2-.3 49 16.5 63.8 16.5 14.6 0 40.5-20.1 73.1-16.8 13.6.6 52 5.5 76.5 41.5-2 1.2-45.7 26.6-45.2 78.4.5 62 53.7 81.3 54.3 81.5-1.2 3.2-16.5 44-46.1 84.1v.1z" />
+              </svg>
             </motion.div>
-            
-            <motion.h1
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.5, duration: 0.8 }}
-              className="mt-6 text-2xl md:text-3xl font-light tracking-wide bg-gradient-to-r from-gray-100 to-gray-400 bg-clip-text text-transparent"
-            >
-              Dr-D Workspace
-            </motion.h1>
 
-            {/* Loading Bar */}
-            <div className="mt-12 w-56 h-1 bg-neutral-800 rounded-full overflow-hidden">
+            {/* Sleek, Thin Classic macOS Progress Bar */}
+            <div className="mt-20 w-52 h-[3.5px] bg-[#d2d2d2] rounded-full overflow-hidden">
               <motion.div
-                className="h-full bg-white rounded-full"
+                className="h-full bg-[#4a4a4a] rounded-full"
                 style={{ width: `${progress}%` }}
-                transition={{ ease: "easeInOut" }}
+                transition={{ ease: "linear" }}
               />
             </div>
           </div>
-
-          {/* Footer Disclaimer */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 0.4 }}
-            transition={{ delay: 1, duration: 1 }}
-            className="text-xs text-neutral-500 text-center max-w-sm leading-relaxed"
-          >
-            Inspired by the macOS user experience. Not affiliated with Apple Inc.
-          </motion.div>
         </motion.div>
       )}
     </AnimatePresence>
