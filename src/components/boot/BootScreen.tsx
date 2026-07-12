@@ -56,7 +56,7 @@ export const BootScreen: React.FC = () => {
           transition={{ duration: 0.5, ease: "easeInOut" }}
           className="fixed inset-0 z-50 flex flex-col items-center pt-[38vh] bg-black select-none"
         >
-          {/* Centered Sourced MacBook Apple Logo */}
+          {/* Centered sourced MacBook Apple logo */}
           <div className="flex flex-col items-center">
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
@@ -65,7 +65,7 @@ export const BootScreen: React.FC = () => {
               className="relative w-20 h-20"
             >
               <Image 
-                src="/apple.svg" 
+                src="/apple-removebg-preview.png"
                 alt="Apple Logo" 
                 fill 
                 className="object-contain filter brightness-0 invert"
