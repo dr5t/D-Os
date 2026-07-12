@@ -307,9 +307,9 @@ export const FinderApp: React.FC = () => {
       case "recents":
       default:
         return (
-          <FinderGrid>
+          <FinderGrid minCardWidth={180}>
             {[aboutItem, projectItems[0], projectItems[1], achievementItems[0], educationItem, resumeItem].map((item) => (
-              <FinderCard key={item.id} item={item} onSelect={setPreview}>
+              <FinderCard key={item.id} item={item} onSelect={setPreview} className="w-full">
                 <SmallFinderTile item={item} />
               </FinderCard>
             ))}
@@ -430,12 +430,12 @@ const FinderGrid = ({
 );
 
 const SmallFinderTile = ({ item }: { item: PreviewItem }) => (
-  <div className="p-3">
-    <VisualImage src={item.image} alt={item.title} className="h-32 rounded-xl bg-white/[0.04]" imgClassName="object-cover" />
-    <div className="mt-3">
+  <div className="flex h-full flex-col p-4">
+    <VisualImage src={item.image} alt={item.title} className="aspect-square w-full shrink-0 rounded-xl bg-white/[0.04]" imgClassName="object-cover" />
+    <div className="mt-4 flex flex-1 flex-col justify-center text-center">
       <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-sky-300/80">{item.kicker}</div>
-      <h3 className="mt-1 truncate text-sm font-bold text-white">{item.title}</h3>
-      <p className="mt-1 line-clamp-2 text-[12px] leading-relaxed text-white/58">{item.description}</p>
+      <h3 className="mt-1 line-clamp-2 text-[13px] font-bold leading-tight text-white">{item.title}</h3>
+      <p className="mt-1.5 line-clamp-2 text-[11px] leading-relaxed text-white/50">{item.description}</p>
     </div>
   </div>
 );
@@ -700,9 +700,9 @@ const ContactFinder = ({ onSelect }: { onSelect: (item: PreviewItem) => void }) 
     { id: "contact-linkedin", title: "LinkedIn", subtitle: "Professional profile", image: "/icons/linkedin.png", kicker: "Social", description: "Professional updates, roles, and connection channel.", actions: [{ label: "Open LinkedIn", href: SOCIALS.linkedin }] },
   ];
   return (
-    <FinderGrid>
+    <FinderGrid minCardWidth={180}>
       {items.map((item) => (
-        <FinderCard key={item.id} item={item} onSelect={onSelect}>
+        <FinderCard key={item.id} item={item} onSelect={onSelect} className="w-full">
           <SmallFinderTile item={item} />
         </FinderCard>
       ))}
@@ -726,29 +726,35 @@ const PreviewPanel = ({ item, onClose }: { item: PreviewItem | null; onClose: ()
             <X className="h-4 w-4" />
           </button>
         </div>
-        <VisualImage src={item.image} alt={item.title} className="h-44 rounded-2xl bg-white/[0.06]" imgClassName="object-cover" />
-        <div className="mt-4">
+        <VisualImage src={item.image} alt={item.title} className="aspect-video w-full shrink-0 rounded-2xl bg-white/[0.04]" imgClassName="object-contain p-2" />
+        <div className="mt-5">
           <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-sky-300/80">{item.kicker}</div>
-          <h2 className="mt-1 text-xl font-bold leading-tight text-white">{item.title}</h2>
-          <p className="mt-1 text-[12px] font-semibold text-white/50">{item.subtitle}</p>
-          {item.meta && (
-            <div className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.06] px-3 py-1 text-[11px] font-bold text-white/64">
-              <Info className="h-3.5 w-3.5" />
-              {item.meta}
-            </div>
-          )}
-          <p className="mt-4 text-[13px] leading-relaxed text-white/66">{item.description}</p>
+          <h2 className="mt-1.5 text-2xl font-bold leading-tight text-white">{item.title}</h2>
+          <p className="mt-1.5 text-[13px] font-semibold text-white/60">{item.subtitle}</p>
+
+          <div className="mt-6 flex flex-col gap-4">
+            {item.meta && (
+              <div className="inline-flex w-fit items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2 text-xs font-bold text-white/80">
+                <Info className="h-4 w-4 text-sky-400" />
+                {item.meta}
+              </div>
+            )}
+            <p className="text-[13px] leading-relaxed text-white/70">{item.description}</p>
+          </div>
+
           {item.bullets && (
-            <div className="mt-4 space-y-2">
+            <div className="mt-6 space-y-2.5">
+              <div className="mb-3 text-[10px] font-bold uppercase tracking-wider text-white/40">Details</div>
               {item.bullets.map((bullet) => (
-                <div key={bullet} className="rounded-xl border border-white/8 bg-white/[0.045] p-3 text-[12px] leading-relaxed text-white/62">
-                  {bullet}
+                <div key={bullet} className="flex items-start gap-3 rounded-xl border border-white/5 bg-white/[0.02] p-3 text-[12px] leading-relaxed text-white/70">
+                  <div className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-sky-400/80" />
+                  <span>{bullet}</span>
                 </div>
               ))}
             </div>
           )}
           {item.actions && (
-            <div className="mt-5 flex flex-wrap gap-2">
+            <div className="mt-6 flex flex-wrap gap-2">
               {item.actions.map((action) =>
                 action.href ? (
                   <a key={action.label} href={action.href} target={action.href.startsWith("mailto:") ? undefined : "_blank"} rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-lg bg-sky-400 px-3 py-2 text-[11px] font-bold text-sky-950">
