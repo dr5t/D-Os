@@ -287,23 +287,23 @@ export const FinderApp: React.FC = () => {
 
     switch (activeSection) {
       case "about":
-        return <AboutFinder item={aboutItem} onSelect={setPreview} />;
+        return <AboutFinder item={aboutItem} onSelect={setPreview} viewMode={viewMode} />;
       case "education":
-        return <EducationFinder item={educationItem} onSelect={setPreview} />;
+        return <EducationFinder item={educationItem} onSelect={setPreview} viewMode={viewMode} />;
       case "experience":
-        return <TimelineFinder items={experienceItems} onSelect={setPreview} />;
+        return <TimelineFinder items={experienceItems} onSelect={setPreview} viewMode={viewMode} />;
       case "skills":
-        return <SkillsFinder onSelect={setPreview} />;
+        return <SkillsFinder onSelect={setPreview} viewMode={viewMode} />;
       case "projects":
-        return <ProjectsFinder items={projectItems} onSelect={setPreview} />;
+        return <ProjectsFinder items={projectItems} onSelect={setPreview} viewMode={viewMode} />;
       case "photos":
-        return <PhotosFinder onSelect={setPreview} openPhotos={() => openApp("photos")} />;
+        return <PhotosFinder onSelect={setPreview} openPhotos={() => openApp("photos")} viewMode={viewMode} />;
       case "resume":
-        return <ResumeFinder item={resumeItem} onSelect={setPreview} />;
+        return <ResumeFinder item={resumeItem} onSelect={setPreview} viewMode={viewMode} />;
       case "achievements":
-        return <AchievementsFinder items={achievementItems} onSelect={setPreview} />;
+        return <AchievementsFinder items={achievementItems} onSelect={setPreview} viewMode={viewMode} />;
       case "contact":
-        return <ContactFinder onSelect={setPreview} />;
+        return <ContactFinder onSelect={setPreview} viewMode={viewMode} />;
       case "recents":
       default:
         return (
@@ -440,96 +440,153 @@ const SmallFinderTile = ({ item }: { item: PreviewItem }) => (
   </div>
 );
 
-const ProjectsFinder = ({ items, onSelect }: { items: PreviewItem[]; onSelect: (item: PreviewItem) => void }) => (
-  <FinderGrid>
-    {items.map((item) => (
-      <FinderCard key={item.id} item={item} onSelect={onSelect} className="min-h-[310px] w-full">
-        <VisualImage src={item.image} alt={item.title} className="h-40 bg-white/[0.04]" />
-        <div className="p-4">
-          <div className="flex items-center justify-between gap-3">
-            <h3 className="text-lg font-bold tracking-tight text-white">{item.title}</h3>
-            <span className="rounded-full bg-emerald-400/12 px-2 py-1 text-[10px] font-bold text-emerald-200">{item.meta}</span>
-          </div>
-          <p className="mt-2 line-clamp-2 text-[12px] leading-relaxed text-white/62">{item.description}</p>
-          <div className="mt-3 flex flex-wrap gap-1.5">
-            {item.subtitle.split(" • ").slice(0, 4).map((tech) => (
-              <span key={tech} className="rounded-full border border-white/10 bg-white/[0.06] px-2 py-1 text-[10px] font-semibold text-white/70">
-                {tech}
-              </span>
-            ))}
-          </div>
-          {item.actions && item.actions.length > 0 && (
-            <div className="mt-4 flex flex-wrap gap-2">
-              {item.actions.map((action, i) => (
-                <span key={i} className={`rounded-lg px-3 py-1.5 text-[11px] font-bold ${i === 0 ? "bg-sky-400 text-sky-950" : "bg-white/10 text-white/82"}`}>
-                  {action.label}
+const ProjectsFinder = ({ items, onSelect, viewMode = "grid" }: { items: PreviewItem[]; onSelect: (item: PreviewItem) => void; viewMode?: "grid" | "list" }) => (
+  viewMode === "grid" ? (
+    <FinderGrid minCardWidth={180}>
+      {items.map((item) => (
+        <FinderCard key={item.id} item={item} onSelect={onSelect} className="w-full">
+          <SmallFinderTile item={item} />
+        </FinderCard>
+      ))}
+    </FinderGrid>
+  ) : (
+    <FinderGrid>
+      {items.map((item) => (
+        <FinderCard key={item.id} item={item} onSelect={onSelect} className="min-h-[310px] w-full">
+          <VisualImage src={item.image} alt={item.title} className="h-40 bg-white/[0.04]" />
+          <div className="p-4">
+            <div className="flex items-center justify-between gap-3">
+              <h3 className="text-lg font-bold tracking-tight text-white">{item.title}</h3>
+              <span className="rounded-full bg-emerald-400/12 px-2 py-1 text-[10px] font-bold text-emerald-200">{item.meta}</span>
+            </div>
+            <p className="mt-2 line-clamp-2 text-[12px] leading-relaxed text-white/62">{item.description}</p>
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              {item.subtitle.split(" • ").slice(0, 4).map((tech) => (
+                <span key={tech} className="rounded-full border border-white/10 bg-white/[0.06] px-2 py-1 text-[10px] font-semibold text-white/70">
+                  {tech}
                 </span>
               ))}
             </div>
-          )}
-        </div>
-      </FinderCard>
-    ))}
-  </FinderGrid>
-);
-
-const AchievementsFinder = ({ items, onSelect }: { items: PreviewItem[]; onSelect: (item: PreviewItem) => void }) => (
-  <div className="grid gap-4" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 320px), 1fr))" }}>
-    {items.map((item) => (
-      <FinderCard key={item.id} item={item} onSelect={onSelect} className="w-full">
-        <div className="flex min-h-[132px] gap-4 p-4">
-          <VisualImage src={item.image} alt={item.title} className="h-24 w-24 shrink-0 rounded-2xl bg-white/[0.06]" imgClassName="object-contain p-4" />
-          <div className="min-w-0 flex-1">
-            <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-amber-200">{item.meta}</div>
-            <h3 className="mt-1 text-base font-bold text-white">{item.title}</h3>
-            <p className="mt-1 text-[12px] font-semibold text-white/52">{item.subtitle}</p>
-            <p className="mt-2 line-clamp-2 text-[12px] leading-relaxed text-white/62">{item.description}</p>
             {item.actions && item.actions.length > 0 && (
-              <div className="mt-3 flex flex-wrap items-center gap-2">
+              <div className="mt-4 flex flex-wrap gap-2">
                 {item.actions.map((action, i) => (
-                  <span key={i} className={`rounded-lg px-3 py-1.5 text-[11px] font-bold ${i === 0 ? "bg-sky-400 text-sky-950" : "bg-white/10 text-white/78"}`}>
+                  <span key={i} className={`rounded-lg px-3 py-1.5 text-[11px] font-bold ${i === 0 ? "bg-sky-400 text-sky-950" : "bg-white/10 text-white/82"}`}>
                     {action.label}
                   </span>
                 ))}
               </div>
             )}
           </div>
-        </div>
-      </FinderCard>
-    ))}
-  </div>
+        </FinderCard>
+      ))}
+    </FinderGrid>
+  )
 );
 
-const TimelineFinder = ({ items, onSelect }: { items: PreviewItem[]; onSelect: (item: PreviewItem) => void }) => (
-  <div className="relative grid gap-4 pl-5 before:absolute before:bottom-4 before:left-2 before:top-4 before:w-px before:bg-white/12" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 320px), 1fr))" }}>
-    {items.map((item) => (
-      <div key={item.id} className="relative w-full before:absolute before:-left-[18px] before:top-6 before:h-3 before:w-3 before:rounded-full before:border before:border-sky-200/80 before:bg-[#0f1115]">
-        <FinderCard item={item} onSelect={onSelect}>
-          <div className="flex gap-4 p-4">
-            <VisualImage src={item.image} alt={item.title} className="h-24 w-28 shrink-0 rounded-2xl bg-white/[0.06]" imgClassName="object-contain p-4" />
-            <div>
-              <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.14em] text-sky-300/80">
-                <Calendar className="h-3 w-3" />
-                {item.meta}
-              </div>
+const AchievementsFinder = ({ items, onSelect, viewMode = "grid" }: { items: PreviewItem[]; onSelect: (item: PreviewItem) => void; viewMode?: "grid" | "list" }) => (
+  viewMode === "grid" ? (
+    <FinderGrid minCardWidth={180}>
+      {items.map((item) => (
+        <FinderCard key={item.id} item={item} onSelect={onSelect} className="w-full">
+          <SmallFinderTile item={item} />
+        </FinderCard>
+      ))}
+    </FinderGrid>
+  ) : (
+    <div className="grid gap-4" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 320px), 1fr))" }}>
+      {items.map((item) => (
+        <FinderCard key={item.id} item={item} onSelect={onSelect} className="w-full">
+          <div className="flex min-h-[132px] gap-4 p-4">
+            <VisualImage src={item.image} alt={item.title} className="h-24 w-24 shrink-0 rounded-2xl bg-white/[0.06]" imgClassName="object-contain p-4" />
+            <div className="min-w-0 flex-1">
+              <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-amber-200">{item.meta}</div>
               <h3 className="mt-1 text-base font-bold text-white">{item.title}</h3>
-              <p className="mt-1 text-[12px] font-semibold text-white/50">{item.subtitle}</p>
+              <p className="mt-1 text-[12px] font-semibold text-white/52">{item.subtitle}</p>
               <p className="mt-2 line-clamp-2 text-[12px] leading-relaxed text-white/62">{item.description}</p>
+              {item.actions && item.actions.length > 0 && (
+                <div className="mt-3 flex flex-wrap items-center gap-2">
+                  {item.actions.map((action, i) => (
+                    <span key={i} className={`rounded-lg px-3 py-1.5 text-[11px] font-bold ${i === 0 ? "bg-sky-400 text-sky-950" : "bg-white/10 text-white/78"}`}>
+                      {action.label}
+                    </span>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
         </FinderCard>
-      </div>
-    ))}
-  </div>
+      ))}
+    </div>
+  )
 );
 
-const EducationFinder = ({ item, onSelect }: { item: PreviewItem; onSelect: (item: PreviewItem) => void }) => {
+const TimelineFinder = ({ items, onSelect, viewMode = "grid" }: { items: PreviewItem[]; onSelect: (item: PreviewItem) => void; viewMode?: "grid" | "list" }) => (
+  viewMode === "grid" ? (
+    <FinderGrid minCardWidth={180}>
+      {items.map((item) => (
+        <FinderCard key={item.id} item={item} onSelect={onSelect} className="w-full">
+          <SmallFinderTile item={item} />
+        </FinderCard>
+      ))}
+    </FinderGrid>
+  ) : (
+    <div className="relative grid gap-4 pl-5 before:absolute before:bottom-4 before:left-2 before:top-4 before:w-px before:bg-white/12" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 320px), 1fr))" }}>
+      {items.map((item) => (
+        <div key={item.id} className="relative w-full before:absolute before:-left-[18px] before:top-6 before:h-3 before:w-3 before:rounded-full before:border before:border-sky-200/80 before:bg-[#0f1115]">
+          <FinderCard item={item} onSelect={onSelect}>
+            <div className="flex gap-4 p-4">
+              <VisualImage src={item.image} alt={item.title} className="h-24 w-28 shrink-0 rounded-2xl bg-white/[0.06]" imgClassName="object-contain p-4" />
+              <div>
+                <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.14em] text-sky-300/80">
+                  <Calendar className="h-3 w-3" />
+                  {item.meta}
+                </div>
+                <h3 className="mt-1 text-base font-bold text-white">{item.title}</h3>
+                <p className="mt-1 text-[12px] font-semibold text-white/50">{item.subtitle}</p>
+                <p className="mt-2 line-clamp-2 text-[12px] leading-relaxed text-white/62">{item.description}</p>
+              </div>
+            </div>
+          </FinderCard>
+        </div>
+      ))}
+    </div>
+  )
+);
+
+const EducationFinder = ({ item, onSelect, viewMode = "grid" }: { item: PreviewItem; onSelect: (item: PreviewItem) => void; viewMode?: "grid" | "list" }) => {
   const getCertImage = (cert: string) => {
     if (cert.includes("AWS")) return "/brands/aws cloud-modified.png";
     if (cert.includes("Google") || cert.includes("Gemini")) return "/brands/google-modified.png";
     if (cert.includes("CodeAlpha")) return "/brands/code alpha-modified.png";
     return "/wallpaper.png";
   };
+
+  if (viewMode === "grid") {
+    const items = [
+      item,
+      {
+        ...item,
+        id: `cert-degree`,
+        title: "B.Sc IT from Uttaranchal University",
+        subtitle: "Degree",
+        description: "Bachelor of Science in Information Technology, Uttaranchal University, Dehradun.",
+        kicker: "Education",
+        image: "/certifications/uu-logo.png"
+      },
+      ...PERSONAL_INFO.education.certifications.map((cert, index) => ({
+        ...item, id: `cert-${index}`, title: cert, subtitle: "Professional Certification", description: cert, kicker: "Certificate", image: getCertImage(cert)
+      }))
+    ];
+    return (
+      <FinderGrid minCardWidth={180}>
+        {items.map((itm) => (
+          <FinderCard key={itm.id} item={itm} onSelect={onSelect} className="w-full">
+            <SmallFinderTile item={itm} />
+          </FinderCard>
+        ))}
+      </FinderGrid>
+    );
+  }
 
   return (
     <div className="space-y-4">
@@ -587,41 +644,61 @@ const EducationFinder = ({ item, onSelect }: { item: PreviewItem; onSelect: (ite
   );
 };
 
-const AboutFinder = ({ item, onSelect }: { item: PreviewItem; onSelect: (item: PreviewItem) => void }) => (
-  <div className="grid gap-4" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 420px), 1fr))" }}>
-    <FinderCard item={item} onSelect={onSelect} className="w-full">
-      <div className="p-5">
-        <div className="flex items-center gap-4">
-          <VisualImage src={item.image} alt={item.title} className="h-24 w-24 shrink-0 rounded-full border border-white/18 bg-white/[0.06]" />
-          <div>
-            <h2 className="text-2xl font-bold text-white">{item.title}</h2>
-            <p className="mt-1 text-sm font-semibold text-sky-200/80">{item.subtitle}</p>
-            <p className="mt-2 text-[12px] text-white/52">{item.meta}</p>
-          </div>
-        </div>
-        <p className="mt-5 text-sm leading-relaxed text-white/68">{item.description}</p>
-      </div>
-    </FinderCard>
-    <FinderGrid minCardWidth={180}>
-      {[
-        ["Experience", "Internships, hackathons, and campus leadership."],
-        ["Achievements", `${AMBASSADOR_ROLES.length}+ ambassador and community roles.`],
-        ["Projects", `${PROJECTS.length} shipped portfolio projects.`],
-        ["Location", PERSONAL_INFO.address],
-      ].map(([title, body]) => (
-        <FinderCard key={title} item={{ ...item, id: `stat-${title}`, title, subtitle: "Quick Stat", description: body, kicker: "Profile" }} onSelect={onSelect}>
-          <div className="p-4">
-            <Sparkles className="h-6 w-6 text-sky-200" />
-            <h3 className="mt-3 text-base font-bold text-white">{title}</h3>
-            <p className="mt-1 text-[12px] leading-relaxed text-white/58">{body}</p>
-          </div>
-        </FinderCard>
-      ))}
-    </FinderGrid>
-  </div>
-);
+const AboutFinder = ({ item, onSelect, viewMode = "grid" }: { item: PreviewItem; onSelect: (item: PreviewItem) => void; viewMode?: "grid" | "list" }) => {
+  const stats = [
+    { title: "Experience", body: "Internships, hackathons, and campus leadership." },
+    { title: "Achievements", body: `${AMBASSADOR_ROLES.length}+ ambassador and community roles.` },
+    { title: "Projects", body: `${PROJECTS.length} shipped portfolio projects.` },
+    { title: "Location", body: PERSONAL_INFO.address },
+  ];
 
-const SkillsFinder = ({ onSelect }: { onSelect: (item: PreviewItem) => void }) => (
+  if (viewMode === "grid") {
+    const items = [
+      item,
+      ...stats.map((stat) => ({ ...item, id: `stat-${stat.title}`, title: stat.title, subtitle: "Quick Stat", description: stat.body, kicker: "Profile" }))
+    ];
+    return (
+      <FinderGrid minCardWidth={180}>
+        {items.map((itm) => (
+          <FinderCard key={itm.id} item={itm} onSelect={onSelect} className="w-full">
+            <SmallFinderTile item={itm} />
+          </FinderCard>
+        ))}
+      </FinderGrid>
+    );
+  }
+
+  return (
+    <div className="grid gap-4" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 420px), 1fr))" }}>
+      <FinderCard item={item} onSelect={onSelect} className="w-full">
+        <div className="p-5">
+          <div className="flex items-center gap-4">
+            <VisualImage src={item.image} alt={item.title} className="h-24 w-24 shrink-0 rounded-full border border-white/18 bg-white/[0.06]" />
+            <div>
+              <h2 className="text-2xl font-bold text-white">{item.title}</h2>
+              <p className="mt-1 text-sm font-semibold text-sky-200/80">{item.subtitle}</p>
+              <p className="mt-2 text-[12px] text-white/52">{item.meta}</p>
+            </div>
+          </div>
+          <p className="mt-5 text-sm leading-relaxed text-white/68">{item.description}</p>
+        </div>
+      </FinderCard>
+      <FinderGrid minCardWidth={180}>
+        {stats.map(({ title, body }) => (
+          <FinderCard key={title} item={{ ...item, id: `stat-${title}`, title, subtitle: "Quick Stat", description: body, kicker: "Profile" }} onSelect={onSelect}>
+            <div className="p-4">
+              <Sparkles className="h-6 w-6 text-sky-200" />
+              <h3 className="mt-3 text-base font-bold text-white">{title}</h3>
+              <p className="mt-1 text-[12px] leading-relaxed text-white/58">{body}</p>
+            </div>
+          </FinderCard>
+        ))}
+      </FinderGrid>
+    </div>
+  );
+};
+
+const SkillsFinder = ({ onSelect, viewMode = "grid" }: { onSelect: (item: PreviewItem) => void; viewMode?: "grid" | "list" }) => (
   <div className="space-y-5">
     {SKILLS.map((category) => (
       <div key={category.category}>
@@ -639,15 +716,19 @@ const SkillsFinder = ({ onSelect }: { onSelect: (item: PreviewItem) => void }) =
               bullets: ["Production practice", "Portfolio project usage", "Continuous learning"],
             };
             return (
-              <FinderCard key={skill.skill_name} item={item} onSelect={onSelect}>
-                <div className="p-4">
-                  <VisualImage src={item.image} alt={skill.skill_name} className="h-14 w-14 rounded-2xl bg-white/[0.06]" imgClassName="object-contain p-3" />
-                  <h4 className="mt-4 text-sm font-bold text-white">{skill.skill_name}</h4>
-                  <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/10">
-                    <div className="h-full rounded-full bg-sky-300" style={{ width: `${skill.level ?? 85}%` }} />
+              <FinderCard key={skill.skill_name} item={item} onSelect={onSelect} className="w-full">
+                {viewMode === "grid" ? (
+                  <SmallFinderTile item={item} />
+                ) : (
+                  <div className="p-4">
+                    <VisualImage src={item.image} alt={skill.skill_name} className="h-14 w-14 rounded-2xl bg-white/[0.06]" imgClassName="object-contain p-3" />
+                    <h4 className="mt-4 text-sm font-bold text-white">{skill.skill_name}</h4>
+                    <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/10">
+                      <div className="h-full rounded-full bg-sky-300" style={{ width: `${skill.level ?? 85}%` }} />
+                    </div>
+                    <p className="mt-2 text-[11px] font-semibold text-white/48">{skill.level ?? 85}% experience</p>
                   </div>
-                  <p className="mt-2 text-[11px] font-semibold text-white/48">{skill.level ?? 85}% experience</p>
-                </div>
+                )}
               </FinderCard>
             );
           })}
@@ -657,10 +738,10 @@ const SkillsFinder = ({ onSelect }: { onSelect: (item: PreviewItem) => void }) =
   </div>
 );
 
-const PhotosFinder = ({ onSelect, openPhotos }: { onSelect: (item: PreviewItem) => void; openPhotos: () => void }) => {
+const PhotosFinder = ({ onSelect, openPhotos, viewMode = "grid" }: { onSelect: (item: PreviewItem) => void; openPhotos: () => void; viewMode?: "grid" | "list" }) => {
   const albums = ["Hackathons", "College Events", "Esports Tournaments", "Certificates", "Personal Highlights"];
   return (
-    <FinderGrid>
+    <FinderGrid minCardWidth={viewMode === "grid" ? 180 : 320}>
       {albums.map((album, index) => {
         const item: PreviewItem = {
           id: `album-${album}`,
@@ -672,13 +753,19 @@ const PhotosFinder = ({ onSelect, openPhotos }: { onSelect: (item: PreviewItem) 
           actions: [{ label: "Open Photos", onClick: openPhotos }],
         };
         return (
-          <FinderCard key={album} item={item} onSelect={onSelect}>
-            <div onDoubleClick={openPhotos}>
-              <VisualImage src={item.image} alt={album} className="h-36 bg-white/[0.04]" />
-              <div className="p-4">
-                <h3 className="text-base font-bold text-white">{album}</h3>
-                <p className="mt-1 text-[12px] text-white/52">{item.subtitle}</p>
-              </div>
+          <FinderCard key={album} item={item} onSelect={onSelect} className="w-full">
+            <div onDoubleClick={openPhotos} className="h-full">
+              {viewMode === "grid" ? (
+                <SmallFinderTile item={item} />
+              ) : (
+                <>
+                  <VisualImage src={item.image} alt={album} className="h-36 bg-white/[0.04]" />
+                  <div className="p-4">
+                    <h3 className="text-base font-bold text-white">{album}</h3>
+                    <p className="mt-1 text-[12px] text-white/52">{item.subtitle}</p>
+                  </div>
+                </>
+              )}
             </div>
           </FinderCard>
         );
@@ -687,36 +774,65 @@ const PhotosFinder = ({ onSelect, openPhotos }: { onSelect: (item: PreviewItem) 
   );
 };
 
-const ResumeFinder = ({ item, onSelect }: { item: PreviewItem; onSelect: (item: PreviewItem) => void }) => (
-  <FinderCard item={item} onSelect={onSelect} className="w-full max-w-2xl">
-    <div className="bg-white p-7 text-neutral-900">
-      <div className="border-b border-neutral-200 pb-4 text-center">
-        <h2 className="text-2xl font-bold uppercase tracking-tight">{PERSONAL_INFO.name}</h2>
-        <p className="mt-1 text-[11px] font-semibold uppercase tracking-wide text-neutral-500">{PERSONAL_INFO.subtitle}</p>
+const ResumeFinder = ({ item, onSelect, viewMode = "grid" }: { item: PreviewItem; onSelect: (item: PreviewItem) => void; viewMode?: "grid" | "list" }) => (
+  viewMode === "grid" ? (
+    <FinderGrid minCardWidth={180}>
+      <FinderCard item={item} onSelect={onSelect} className="w-full">
+        <SmallFinderTile item={item} />
+      </FinderCard>
+    </FinderGrid>
+  ) : (
+    <FinderCard item={item} onSelect={onSelect} className="w-full max-w-2xl">
+      <div className="bg-white p-7 text-neutral-900">
+        <div className="border-b border-neutral-200 pb-4 text-center">
+          <h2 className="text-2xl font-bold uppercase tracking-tight">{PERSONAL_INFO.name}</h2>
+          <p className="mt-1 text-[11px] font-semibold uppercase tracking-wide text-neutral-500">{PERSONAL_INFO.subtitle}</p>
+        </div>
+        <div className="mt-5 space-y-4 text-[12px] leading-relaxed text-neutral-600">
+          <p>{item.description}</p>
+          <p>{PERSONAL_INFO.about.goals}</p>
+          <p className="font-semibold text-neutral-900">Click to open Finder preview, or use Download/Print from the preview panel.</p>
+        </div>
       </div>
-      <div className="mt-5 space-y-4 text-[12px] leading-relaxed text-neutral-600">
-        <p>{item.description}</p>
-        <p>{PERSONAL_INFO.about.goals}</p>
-        <p className="font-semibold text-neutral-900">Click to open Finder preview, or use Download/Print from the preview panel.</p>
-      </div>
-    </div>
-  </FinderCard>
+    </FinderCard>
+  )
 );
 
-const ContactFinder = ({ onSelect }: { onSelect: (item: PreviewItem) => void }) => {
+const ContactFinder = ({ onSelect, viewMode = "grid" }: { onSelect: (item: PreviewItem) => void; viewMode?: "grid" | "list" }) => {
   const items: PreviewItem[] = [
     { id: "contact-email", title: SOCIALS.email, subtitle: "Email", image: "/icons/mail.png", kicker: "Contact", description: "Primary email for project, internship, and collaboration inquiries.", actions: [{ label: "Send Email", href: `mailto:${SOCIALS.email}` }] },
     { id: "contact-github", title: "GitHub", subtitle: "@dr5t", image: "/icons/github.png", kicker: "Social", description: "Source code, experiments, and shipped repositories.", actions: [{ label: "Open GitHub", href: SOCIALS.github }] },
     { id: "contact-linkedin", title: "LinkedIn", subtitle: "Professional profile", image: "/icons/linkedin.png", kicker: "Social", description: "Professional updates, roles, and connection channel.", actions: [{ label: "Open LinkedIn", href: SOCIALS.linkedin }] },
   ];
+  
+  if (viewMode === "grid") {
+    return (
+      <FinderGrid minCardWidth={180}>
+        {items.map((item) => (
+          <FinderCard key={item.id} item={item} onSelect={onSelect} className="w-full">
+            <SmallFinderTile item={item} />
+          </FinderCard>
+        ))}
+      </FinderGrid>
+    );
+  }
+
   return (
-    <FinderGrid minCardWidth={180}>
+    <div className="grid gap-4" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 320px), 1fr))" }}>
       {items.map((item) => (
         <FinderCard key={item.id} item={item} onSelect={onSelect} className="w-full">
-          <SmallFinderTile item={item} />
+          <div className="flex min-h-[132px] gap-4 p-4">
+            <VisualImage src={item.image} alt={item.title} className="h-24 w-24 shrink-0 rounded-2xl bg-white/[0.06]" imgClassName="object-contain p-4" />
+            <div className="min-w-0 flex-1">
+              <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-amber-200">{item.kicker}</div>
+              <h3 className="mt-1 text-base font-bold text-white">{item.title}</h3>
+              <p className="mt-1 text-[12px] font-semibold text-white/52">{item.subtitle}</p>
+              <p className="mt-2 line-clamp-2 text-[12px] leading-relaxed text-white/62">{item.description}</p>
+            </div>
+          </div>
         </FinderCard>
       ))}
-    </FinderGrid>
+    </div>
   );
 };
 
