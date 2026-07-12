@@ -1,15 +1,34 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import Draggable from "react-draggable";
 import { 
   CalendarDays, Laptop, User
 } from "lucide-react";
 import { PERSONAL_INFO, PROJECTS } from "@/data/portfolio-data";
+import { useDraggable } from "@/hooks/useDraggable";
 
 const widgetClass = "rounded-[22px] border border-white/24 bg-black/30 text-white shadow-[0_18px_45px_rgba(0,0,0,0.32)] backdrop-blur-2xl backdrop-saturate-200 ring-1 ring-white/10 transition duration-300 hover:bg-black/36 hover:shadow-[0_22px_60px_rgba(0,0,0,0.38)]";
 const STORAGE_KEY = "portfolio-widget-positions";
 type WidgetPositions = Record<string, { x: number; y: number }>;
+
+const safeParsePositions = (value: string | null) => {
+  if (!value) return null;
+  try {
+    return JSON.parse(value) as WidgetPositions;
+  } catch {
+    return null;
+  }
+};
+
+const getDefaultPositions = () => {
+  const right = Math.max(24, window.innerWidth - 340);
+  return {
+    clock: { x: right, y: 32 },
+    calendar: { x: Math.min(window.innerWidth - 164, right + 160), y: 32 },
+    profile: { x: right, y: 208 },
+    project: { x: right, y: 404 },
+  };
+};
 
 // ==========================================
 // 2. Analog Clock Widget
@@ -152,18 +171,13 @@ const NowBuildingWidget: React.FC = () => {
 };
 
 export const DesktopWidgets: React.FC = () => {
+  const boundsRef = React.useRef<HTMLDivElement>(null);
   const [positions, setPositions] = useState<WidgetPositions>({});
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
-      const saved = window.localStorage.getItem(STORAGE_KEY);
-      const right = Math.max(24, window.innerWidth - 340);
-      setPositions(saved ? JSON.parse(saved) : {
-        clock: { x: right, y: 32 },
-        calendar: { x: right + 160, y: 32 },
-        profile: { x: right, y: 208 },
-        project: { x: right, y: 404 },
-      });
+      const saved = safeParsePositions(window.localStorage.getItem(STORAGE_KEY));
+      setPositions({ ...getDefaultPositions(), ...saved });
     });
     return () => cancelAnimationFrame(frame);
   }, []);
@@ -175,11 +189,11 @@ export const DesktopWidgets: React.FC = () => {
   };
 
   return (
-    <div className="absolute inset-0 z-0 pointer-events-none select-none">
-      <WidgetShell id="clock" positions={positions} onDrag={setPositions} onStop={save}><AnalogClockWidget /></WidgetShell>
-      <WidgetShell id="calendar" positions={positions} onDrag={setPositions} onStop={save}><CalendarGridWidget /></WidgetShell>
-      <WidgetShell id="profile" positions={positions} onDrag={setPositions} onStop={save}><ProfileWidget /></WidgetShell>
-      <WidgetShell id="project" positions={positions} onDrag={setPositions} onStop={save}><NowBuildingWidget /></WidgetShell>
+    <div ref={boundsRef} className="absolute inset-0 z-0 pointer-events-none select-none">
+      <WidgetShell id="clock" positions={positions} boundsRef={boundsRef} onDrag={setPositions} onStop={save}><AnalogClockWidget /></WidgetShell>
+      <WidgetShell id="calendar" positions={positions} boundsRef={boundsRef} onDrag={setPositions} onStop={save}><CalendarGridWidget /></WidgetShell>
+      <WidgetShell id="profile" positions={positions} boundsRef={boundsRef} onDrag={setPositions} onStop={save}><ProfileWidget /></WidgetShell>
+      <WidgetShell id="project" positions={positions} boundsRef={boundsRef} onDrag={setPositions} onStop={save}><NowBuildingWidget /></WidgetShell>
     </div>
   );
 };
@@ -187,29 +201,39 @@ export const DesktopWidgets: React.FC = () => {
 const WidgetShell = ({
   id,
   positions,
+  boundsRef,
   onDrag,
   onStop,
   children,
 }: {
   id: string;
   positions: WidgetPositions;
+  boundsRef: React.RefObject<HTMLDivElement | null>;
   onDrag: React.Dispatch<React.SetStateAction<WidgetPositions>>;
   onStop: (id: string, pos: { x: number; y: number }) => void;
   children: React.ReactNode;
 }) => {
-  const ref = React.useRef<HTMLDivElement>(null);
   const position = positions[id];
+  const { ref, style, isDragging, dragHandlers } = useDraggable({
+    position: position ?? { x: 0, y: 0 },
+    boundsRef,
+    grid: 10,
+    onDrag: (pos) => onDrag((prev) => ({ ...prev, [id]: pos })),
+    onDragEnd: (pos) => onStop(id, pos),
+  });
+
   if (!position) return null;
 
   return (
-    <Draggable
-      nodeRef={ref}
-      bounds="parent"
-      position={position}
-      onDrag={(_, data) => onDrag((prev) => ({ ...prev, [id]: { x: data.x, y: data.y } }))}
-      onStop={(_, data) => onStop(id, { x: Math.round(data.x / 10) * 10, y: Math.round(data.y / 10) * 10 })}
+    <div
+      ref={ref}
+      style={style}
+      {...dragHandlers}
+      className={`absolute left-0 top-0 pointer-events-auto touch-none cursor-default transition-transform ${
+        isDragging ? "z-20" : ""
+      }`}
     >
-      <div ref={ref} className="absolute pointer-events-auto cursor-default">{children}</div>
-    </Draggable>
+      {children}
+    </div>
   );
 };

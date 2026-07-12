@@ -33,10 +33,16 @@ export const Window: React.FC<WindowProps> = ({ id, title, children }) => {
 
   const isFocused = focusedWindowId === id;
   const isMaximized = win.isMaximized;
+  const viewportSize = typeof window === "undefined"
+    ? { width: 1200, height: 800 }
+    : { width: window.innerWidth, height: window.innerHeight };
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const handleDrag = (e: any, data: { x: number; y: number }) => {
-    updateWindowPosition(id, { x: data.x, y: data.y });
+    updateWindowPosition(id, {
+      x: Math.max(0, Math.min(data.x, viewportSize.width - win.size.width)),
+      y: Math.max(28, Math.min(data.y, viewportSize.height - 72 - win.size.height)),
+    });
   };
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -59,44 +65,77 @@ export const Window: React.FC<WindowProps> = ({ id, title, children }) => {
     ? `${dockCenter.x}px ${dockCenter.y}px`
     : "50% 100%";
 
+  const windowCenter = isMaximized
+    ? { x: viewportSize.width / 2, y: (viewportSize.height - 72 + 28) / 2 }
+    : {
+        x: win.position.x + win.size.width / 2,
+        y: win.position.y + win.size.height / 2,
+      };
+
+  const minimizeDelta = dockCenter
+    ? {
+        x: dockCenter.x - windowCenter.x,
+        y: dockCenter.y - windowCenter.y,
+      }
+    : { x: 0, y: 120 };
+
+  const dragBounds = {
+    left: 0,
+    top: 28,
+    right: Math.max(0, viewportSize.width - win.size.width),
+    bottom: Math.max(28, viewportSize.height - 72 - win.size.height),
+  };
+
   const windowVariants: Variants = {
     hidden: {
       opacity: 0,
       scale: 0.08,
+      x: minimizeDelta.x,
       y: 24,
       filter: "blur(10px)",
       borderRadius: 28,
+      skewX: -5,
     },
     visible: {
       opacity: 1,
       scale: 1,
+      x: 0,
       y: 0,
       filter: "blur(0px)",
       borderRadius: 12,
+      skewX: 0,
+      clipPath: "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)",
       transition: {
-        duration: 0.38,
-        ease: [0.22, 1, 0.36, 1],
+        duration: 0.46,
+        ease: [0.18, 0.86, 0.28, 1],
       }
     },
     minimized: {
       opacity: 0,
-      scale: 0.045,
-      y: 28,
-      filter: "blur(8px)",
+      scale: 0.06,
+      x: minimizeDelta.x,
+      y: minimizeDelta.y,
+      filter: "blur(7px)",
       borderRadius: 32,
+      skewX: minimizeDelta.x > 0 ? -8 : 8,
+      clipPath: minimizeDelta.x > 0
+        ? "polygon(0% 0%, 100% 18%, 100% 100%, 0% 78%)"
+        : "polygon(0% 18%, 100% 0%, 100% 78%, 0% 100%)",
       transition: {
-        duration: 0.42,
-        ease: [0.2, 0.9, 0.2, 1],
+        duration: 0.54,
+        ease: [0.16, 0.9, 0.22, 1],
       }
     },
     exit: {
       opacity: 0,
-      scale: 0.045,
-      y: 28,
+      scale: 0.08,
+      x: minimizeDelta.x,
+      y: minimizeDelta.y,
       filter: "blur(8px)",
       borderRadius: 32,
+      skewX: minimizeDelta.x > 0 ? -6 : 6,
       transition: {
-        duration: 0.28,
+        duration: 0.3,
         ease: [0.55, 0, 1, 0.45]
       }
     }
@@ -192,7 +231,7 @@ export const Window: React.FC<WindowProps> = ({ id, title, children }) => {
             position={win.position}
             onDrag={handleDrag}
             onStart={() => focusApp(id)}
-            bounds={{ top: 28, left: -200, right: 1200, bottom: 800 }}
+            bounds={dragBounds}
           >
             <Resizable
               width={win.size.width}

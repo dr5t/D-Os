@@ -6,16 +6,20 @@ import { useWorkspaceStore } from "@/stores/workspace-store";
 export const Wallpaper: React.FC = () => {
   const wallpaper = useWorkspaceStore((state) => state.wallpaper);
   const theme = useWorkspaceStore((state) => state.theme);
+  const [loadedSrc, setLoadedSrc] = React.useState<string | null>(null);
 
   const isImageWallpaper = wallpaper === "joker" || wallpaper.startsWith("/");
   const imageSrc = wallpaper === "joker" ? "/joker.jpeg" : wallpaper;
+  const loaded = !isImageWallpaper || loadedSrc === imageSrc;
 
   useEffect(() => {
     if (isImageWallpaper) {
       const img = new window.Image();
+      img.onload = () => setLoadedSrc(imageSrc);
       img.src = imageSrc;
       img.onerror = () => {
         console.error(`Failed to load wallpaper image: ${imageSrc}`);
+        setLoadedSrc(imageSrc);
       };
     }
   }, [isImageWallpaper, imageSrc]);
@@ -47,7 +51,7 @@ export const Wallpaper: React.FC = () => {
     >
       {isImageWallpaper ? (
         <div
-          className="w-full h-full"
+          className={`w-full h-full transition-opacity duration-700 ease-out ${loaded ? "opacity-100" : "opacity-0"}`}
           style={{
             backgroundImage: `url('${imageSrc}')`,
             backgroundSize: "cover",
@@ -56,8 +60,9 @@ export const Wallpaper: React.FC = () => {
             backgroundColor: "#000000"
           }}
         >
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_42%_26%,rgba(255,255,255,0.12),transparent_30%)]" />
-          <div className="absolute inset-0 bg-black/5" />
+          <div className="absolute inset-0 bg-black/24" />
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_78%_18%,rgba(0,0,0,0.08),rgba(0,0,0,0.34)_58%,rgba(0,0,0,0.48)_100%)]" />
+          <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(0,0,0,0.18),transparent_30%,transparent_58%,rgba(0,0,0,0.32))]" />
         </div>
       ) : (
         <div className={`w-full h-full ${getWallpaperStyle()}`}>

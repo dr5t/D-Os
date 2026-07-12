@@ -180,7 +180,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
     let newFocusedId = focusedWindowId;
     if (focusedWindowId === id) {
       // Find remaining window with highest zIndex
-      const remaining = updatedWindows.filter((w) => !w.isMinimized);
+      const remaining = updatedWindows.filter((w) => w.isOpen && !w.isMinimized);
       if (remaining.length > 0) {
         const sorted = [...remaining].sort((a, b) => b.zIndex - a.zIndex);
         newFocusedId = sorted[0].id;
@@ -212,7 +212,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
     );
     
     // Find another window to focus
-    const remaining = updatedWindows.filter((w) => w.id !== id && !w.isMinimized);
+    const remaining = updatedWindows.filter((w) => w.id !== id && w.isOpen && !w.isMinimized);
     let newFocusedId = null;
     if (remaining.length > 0) {
       const sorted = [...remaining].sort((a, b) => b.zIndex - a.zIndex);
