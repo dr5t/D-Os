@@ -831,29 +831,35 @@ const SkillsFinder = ({ onSelect, onContextMenu, viewMode = "grid" }: { onSelect
 );
 
 const PhotosFinder = ({ onSelect, onContextMenu, openPhotos, viewMode = "grid" }: { onSelect: (item: PreviewItem) => void; onContextMenu?: (e: React.MouseEvent, item: PreviewItem) => void; openPhotos: () => void; viewMode?: "grid" | "list" }) => {
-  const albums = ["Hackathons", "College Events", "Esports Tournaments", "Certificates", "Personal Highlights"];
+  const albums = [
+    { title: "Hackathons", image: "/albums/hackathons.png" },
+    { title: "College Events", image: "/albums/college_events.png" },
+    { title: "Esports Tournaments", image: "/albums/esports.png" },
+    { title: "Certificates", image: "/albums/certificates.png" },
+    { title: "Personal Highlights", image: "/albums/personal_highlights.png" }
+  ];
   return (
     <FinderGrid minCardWidth={viewMode === "grid" ? 90 : 320}>
       {albums.map((album, index) => {
         const item: PreviewItem = {
-          id: `album-${album}`,
-          title: album,
+          id: `album-${album.title}`,
+          title: album.title,
           subtitle: `${6 + index * 2} items`,
-          image: index % 2 === 0 ? "/wallpaper.png" : "/login-icon.jpeg",
+          image: album.image,
           kicker: "Photo Album",
-          description: `${album} album in the Photos library. Click to preview, double-click to open Photos.`,
+          description: `${album.title} album in the Photos library. Click to preview, double-click to open Photos.`,
           actions: [{ label: "Open Photos", onClick: openPhotos }],
         };
         return (
-          <FinderCard key={album} item={item} onSelect={onSelect} onContextMenu={onContextMenu} transparent={true} className="w-full">
+          <FinderCard key={album.title} item={item} onSelect={onSelect} onContextMenu={onContextMenu} transparent={true} className="w-full">
             <div onDoubleClick={openPhotos} className="h-full">
               {viewMode === "grid" ? (
                 <SmallFinderTile item={item} />
               ) : (
                 <>
-                  <VisualImage src={item.image} alt={album} className="h-36 bg-white/[0.04]" />
+                  <VisualImage src={item.image} alt={album.title} className="h-36 bg-white/[0.04]" />
                   <div className="p-4">
-                    <h3 className="text-base font-bold text-white">{album}</h3>
+                    <h3 className="text-base font-bold text-white">{album.title}</h3>
                     <p className="mt-1 text-[12px] text-white/52">{item.subtitle}</p>
                   </div>
                 </>
