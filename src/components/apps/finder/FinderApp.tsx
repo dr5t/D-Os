@@ -401,7 +401,7 @@ export const FinderApp: React.FC = () => {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
               transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-              className="min-w-[420px] flex-1 overflow-auto p-5"
+              className="min-w-0 flex-1 overflow-auto p-5"
             >
               {renderSection()}
             </motion.div>
@@ -423,7 +423,7 @@ const FinderGrid = ({
 }) => (
   <div
     className="grid gap-4"
-    style={{ gridTemplateColumns: `repeat(auto-fill, minmax(${minCardWidth}px, 1fr))` }}
+    style={{ gridTemplateColumns: `repeat(auto-fill, minmax(min(100%, ${minCardWidth}px), 1fr))` }}
   >
     {children}
   </div>
@@ -443,7 +443,7 @@ const SmallFinderTile = ({ item }: { item: PreviewItem }) => (
 const ProjectsFinder = ({ items, onSelect }: { items: PreviewItem[]; onSelect: (item: PreviewItem) => void }) => (
   <FinderGrid>
     {items.map((item) => (
-      <FinderCard key={item.id} item={item} onSelect={onSelect} className="min-h-[310px] min-w-[320px]">
+      <FinderCard key={item.id} item={item} onSelect={onSelect} className="min-h-[310px] w-full">
         <VisualImage src={item.image} alt={item.title} className="h-40 bg-white/[0.04]" />
         <div className="p-4">
           <div className="flex items-center justify-between gap-3">
@@ -469,9 +469,9 @@ const ProjectsFinder = ({ items, onSelect }: { items: PreviewItem[]; onSelect: (
 );
 
 const AchievementsFinder = ({ items, onSelect }: { items: PreviewItem[]; onSelect: (item: PreviewItem) => void }) => (
-  <div className="grid gap-4" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(320px, 1fr))" }}>
+  <div className="grid gap-4" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 320px), 1fr))" }}>
     {items.map((item, index) => (
-      <FinderCard key={item.id} item={item} onSelect={onSelect} className="min-w-[320px]">
+      <FinderCard key={item.id} item={item} onSelect={onSelect} className="w-full">
         <div className="flex min-h-[132px] gap-4 p-4">
           <VisualImage src={item.image} alt={item.title} className="h-24 w-24 shrink-0 rounded-2xl bg-white/[0.06]" imgClassName="object-contain p-4" />
           <div className="min-w-0 flex-1">
@@ -491,9 +491,9 @@ const AchievementsFinder = ({ items, onSelect }: { items: PreviewItem[]; onSelec
 );
 
 const TimelineFinder = ({ items, onSelect }: { items: PreviewItem[]; onSelect: (item: PreviewItem) => void }) => (
-  <div className="relative grid gap-4 pl-5 before:absolute before:bottom-4 before:left-2 before:top-4 before:w-px before:bg-white/12" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(320px, 1fr))" }}>
+  <div className="relative grid gap-4 pl-5 before:absolute before:bottom-4 before:left-2 before:top-4 before:w-px before:bg-white/12" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 320px), 1fr))" }}>
     {items.map((item) => (
-      <div key={item.id} className="relative min-w-[320px] before:absolute before:-left-[18px] before:top-6 before:h-3 before:w-3 before:rounded-full before:border before:border-sky-200/80 before:bg-[#0f1115]">
+      <div key={item.id} className="relative w-full before:absolute before:-left-[18px] before:top-6 before:h-3 before:w-3 before:rounded-full before:border before:border-sky-200/80 before:bg-[#0f1115]">
         <FinderCard item={item} onSelect={onSelect}>
           <div className="flex gap-4 p-4">
             <VisualImage src={item.image} alt={item.title} className="h-24 w-28 shrink-0 rounded-2xl bg-white/[0.06]" imgClassName="object-contain p-4" />
@@ -515,26 +515,28 @@ const TimelineFinder = ({ items, onSelect }: { items: PreviewItem[]; onSelect: (
 
 const EducationFinder = ({ item, onSelect }: { item: PreviewItem; onSelect: (item: PreviewItem) => void }) => {
   const getCertImage = (cert: string) => {
-    if (cert.includes("AWS")) return "/certifications/aws-cloud.png";
-    if (cert.includes("Google") || cert.includes("Gemini")) return "/certifications/google.png";
-    if (cert.includes("CodeAlpha")) return "/certifications/code-alpha.png";
+    if (cert.includes("AWS")) return "/brands/aws cloud-modified.png";
+    if (cert.includes("Google") || cert.includes("Gemini")) return "/brands/google-modified.png";
+    if (cert.includes("CodeAlpha")) return "/brands/code alpha-modified.png";
     return "/wallpaper.png";
   };
 
   return (
     <div className="space-y-4">
       <FinderCard item={item} onSelect={onSelect}>
-        <div className="relative h-56">
-          <VisualImage src={item.image} alt={item.title} className="absolute inset-0" />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/82 via-black/28 to-transparent" />
-          <div className="absolute bottom-5 left-5 right-5">
-            <div className="mb-2 inline-flex items-center gap-2 rounded-full bg-white/12 px-3 py-1 text-[11px] font-bold text-white backdrop-blur-xl">
-              <MapPin className="h-3.5 w-3.5" />
-              Dehradun, Uttarakhand
+        <div className="p-5">
+          <div className="flex items-center gap-4">
+            <VisualImage src={item.image} alt={item.title} className="h-20 w-20 shrink-0 rounded-2xl bg-white/[0.06]" imgClassName="object-contain p-2" />
+            <div className="min-w-0 flex-1">
+              <div className="mb-1.5 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-0.5 text-[10px] font-bold text-white">
+                <MapPin className="h-3 w-3" />
+                Dehradun, Uttarakhand
+              </div>
+              <h2 className="text-xl font-bold text-white truncate">{item.title}</h2>
+              <p className="mt-1 text-sm font-semibold text-sky-200/80 truncate">{item.subtitle}</p>
             </div>
-            <h2 className="text-2xl font-bold text-white">{item.title}</h2>
-            <p className="mt-1 text-sm font-semibold text-white/72">{item.subtitle}</p>
           </div>
+          <p className="mt-4 text-sm leading-relaxed text-white/68">{item.description}</p>
         </div>
       </FinderCard>
       <FinderGrid>
@@ -576,8 +578,8 @@ const EducationFinder = ({ item, onSelect }: { item: PreviewItem; onSelect: (ite
 };
 
 const AboutFinder = ({ item, onSelect }: { item: PreviewItem; onSelect: (item: PreviewItem) => void }) => (
-  <div className="grid min-w-[420px] gap-4" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(420px, 1fr))" }}>
-    <FinderCard item={item} onSelect={onSelect} className="min-w-[420px]">
+  <div className="grid gap-4" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 420px), 1fr))" }}>
+    <FinderCard item={item} onSelect={onSelect} className="w-full">
       <div className="p-5">
         <div className="flex items-center gap-4">
           <VisualImage src={item.image} alt={item.title} className="h-24 w-24 shrink-0 rounded-full border border-white/18 bg-white/[0.06]" />
@@ -676,7 +678,7 @@ const PhotosFinder = ({ onSelect, openPhotos }: { onSelect: (item: PreviewItem) 
 };
 
 const ResumeFinder = ({ item, onSelect }: { item: PreviewItem; onSelect: (item: PreviewItem) => void }) => (
-  <FinderCard item={item} onSelect={onSelect} className="min-w-[420px] max-w-2xl">
+  <FinderCard item={item} onSelect={onSelect} className="w-full max-w-2xl">
     <div className="bg-white p-7 text-neutral-900">
       <div className="border-b border-neutral-200 pb-4 text-center">
         <h2 className="text-2xl font-bold uppercase tracking-tight">{PERSONAL_INFO.name}</h2>
@@ -716,7 +718,7 @@ const PreviewPanel = ({ item, onClose }: { item: PreviewItem | null; onClose: ()
         animate={{ x: 0, opacity: 1 }}
         exit={{ x: 340, opacity: 0 }}
         transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-        className="w-[400px] min-w-[400px] shrink-0 overflow-auto border-l border-white/10 bg-[#151821] p-4 shadow-[-18px_0_44px_rgba(0,0,0,0.2)]"
+        className="w-[30%] min-w-[280px] max-w-[400px] shrink-0 overflow-auto border-l border-white/10 bg-[#151821] p-4 shadow-[-18px_0_44px_rgba(0,0,0,0.2)]"
       >
         <div className="mb-4 flex items-center justify-between">
           <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-white/38">Preview</div>
