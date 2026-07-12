@@ -79,24 +79,26 @@ const imageForCompany = (company: string) => {
 
 const imageForSkill = (skillName: string) => {
   const key = skillName.toLowerCase();
-  if (key.includes("html")) return "https://img.icons8.com/color/512/html-5.png";
-  if (key.includes("css") && !key.includes("tailwind")) return "https://img.icons8.com/color/512/css3.png";
-  if (key.includes("javascript")) return "https://img.icons8.com/color/512/javascript.png";
-  if (key.includes("typescript")) return "https://img.icons8.com/color/512/typescript.png";
-  if (key.includes("react")) return "https://img.icons8.com/color/512/react-native.png";
-  if (key.includes("next")) return "https://img.icons8.com/color/512/nextjs.png";
-  if (key.includes("tailwind")) return "https://img.icons8.com/color/512/tailwindcss.png";
-  if (key.includes("node")) return "https://img.icons8.com/color/512/nodejs.png";
-  if (key.includes("express")) return "https://img.icons8.com/ios/512/express-js.png";
-  if (key.includes("mongodb")) return "https://img.icons8.com/color/512/mongodb.png";
-  if (key.includes("postgres")) return "https://img.icons8.com/color/512/postgreesql.png";
-  if (key.includes("firebase")) return "https://img.icons8.com/color/512/firebase.png";
-  if (key.includes("mysql")) return "https://img.icons8.com/color/512/mysql-logo.png";
-  if (key.includes("docker")) return "https://img.icons8.com/color/512/docker.png";
-  if (key.includes("figma")) return "https://img.icons8.com/color/512/figma.png";
-  if (key.includes("github") || key.includes("git")) return "https://img.icons8.com/ios-filled/512/github.png";
-  if (key === "go") return "https://img.icons8.com/color/512/golang.png";
-  return "https://img.icons8.com/color/512/code.png";
+  if (key.includes("html")) return "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/html5/html5-original.svg";
+  if (key.includes("css") && !key.includes("tailwind")) return "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/css3/css3-original.svg";
+  if (key.includes("javascript")) return "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/javascript/javascript-original.svg";
+  if (key.includes("typescript")) return "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/typescript/typescript-original.svg";
+  if (key.includes("react")) return "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/react/react-original.svg";
+  if (key.includes("next")) return "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nextjs/nextjs-original.svg";
+  if (key.includes("tailwind")) return "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/tailwindcss/tailwindcss-original.svg";
+  if (key.includes("node")) return "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nodejs/nodejs-original.svg";
+  if (key.includes("express")) return "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/express/express-original.svg";
+  if (key.includes("mongodb")) return "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/mongodb/mongodb-original.svg";
+  if (key.includes("postgres")) return "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/postgresql/postgresql-original.svg";
+  if (key.includes("firebase")) return "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/firebase/firebase-original.svg";
+  if (key.includes("mysql")) return "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/mysql/mysql-original.svg";
+  if (key.includes("prisma")) return "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/prisma/prisma-original.svg";
+  if (key.includes("graphql")) return "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/graphql/graphql-plain.svg";
+  if (key.includes("docker")) return "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/docker/docker-original.svg";
+  if (key.includes("figma")) return "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/figma/figma-original.svg";
+  if (key.includes("github") || key.includes("git")) return "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/github/github-original.svg";
+  if (key === "go") return "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/go/go-original.svg";
+  return "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/devicon/devicon-original.svg";
 };
 
 const VisualImage = ({
@@ -429,9 +431,19 @@ const FinderGrid = ({
   </div>
 );
 
-const SmallFinderTile = ({ item }: { item: PreviewItem }) => (
+const SmallFinderTile = ({ item, isSkill = false }: { item: PreviewItem; isSkill?: boolean }) => (
   <div className="flex h-full flex-col p-4">
-    <VisualImage src={item.image} alt={item.title} className="aspect-square w-full shrink-0 rounded-xl bg-white/[0.04]" imgClassName="object-cover" />
+    {isSkill ? (
+      <motion.div
+        animate={{ y: [0, -6, 0] }}
+        transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut" }}
+        className="aspect-square w-full shrink-0 rounded-xl bg-white/[0.04] flex items-center justify-center p-6"
+      >
+        <VisualImage src={item.image} alt={item.title} className="w-full h-full" imgClassName="object-contain drop-shadow-lg" />
+      </motion.div>
+    ) : (
+      <VisualImage src={item.image} alt={item.title} className="aspect-square w-full shrink-0 rounded-xl bg-white/[0.04]" imgClassName="object-cover" />
+    )}
     <div className="mt-4 flex flex-1 flex-col justify-center text-center">
       <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-sky-300/80">{item.kicker}</div>
       <h3 className="mt-1 line-clamp-2 text-[13px] font-bold leading-tight text-white">{item.title}</h3>
@@ -705,6 +717,13 @@ const SkillsFinder = ({ onSelect, viewMode = "grid" }: { onSelect: (item: Previe
         <h3 className="mb-3 text-[11px] font-bold uppercase tracking-[0.16em] text-white/44">{category.category}</h3>
           <div className="grid gap-3" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(180px, 1fr))" }}>
           {category.items.map((skill) => {
+            const skillLower = skill.skill_name.toLowerCase();
+            const matchingProjects = PROJECTS.filter(p => p.techStack?.some(t => t.toLowerCase().includes(skillLower) || skillLower.includes(t.toLowerCase())));
+            
+            const projectBullets = matchingProjects.length > 0 
+              ? matchingProjects.map(p => `Used in project: ${p.title}`)
+              : ["Used in various academic and personal projects."];
+
             const item: PreviewItem = {
               id: `skill-${skill.skill_name}`,
               title: skill.skill_name,
@@ -713,15 +732,24 @@ const SkillsFinder = ({ onSelect, viewMode = "grid" }: { onSelect: (item: Previe
               kicker: "Skill",
               description: `${skill.skill_name} experience level: ${skill.level ?? 85}%.`,
               meta: `${skill.level ?? 85}%`,
-              bullets: ["Production practice", "Portfolio project usage", "Continuous learning"],
+              bullets: projectBullets,
+              actions: matchingProjects.map(p => ({
+                label: `View ${p.title}`,
+                href: p.github || p.link
+              }))
             };
             return (
               <FinderCard key={skill.skill_name} item={item} onSelect={onSelect} className="w-full">
                 {viewMode === "grid" ? (
-                  <SmallFinderTile item={item} />
+                  <SmallFinderTile item={item} isSkill />
                 ) : (
                   <div className="p-4">
-                    <VisualImage src={item.image} alt={skill.skill_name} className="h-14 w-14 rounded-2xl bg-white/[0.06]" imgClassName="object-contain p-3" />
+                    <motion.div
+                      animate={{ y: [0, -4, 0] }}
+                      transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut" }}
+                    >
+                      <VisualImage src={item.image} alt={skill.skill_name} className="h-14 w-14 rounded-2xl bg-white/[0.06]" imgClassName="object-contain p-3 drop-shadow-md" />
+                    </motion.div>
                     <h4 className="mt-4 text-sm font-bold text-white">{skill.skill_name}</h4>
                     <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/10">
                       <div className="h-full rounded-full bg-sky-300" style={{ width: `${skill.level ?? 85}%` }} />
