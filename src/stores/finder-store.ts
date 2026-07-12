@@ -3,7 +3,7 @@ import { FinderSection } from "@/types";
 
 interface FinderState {
   activeSection: FinderSection;
-  viewMode: "grid" | "list";
+  viewModes: Record<string, "grid" | "list">;
   searchQuery: string;
   history: FinderSection[];
   historyIndex: number;
@@ -17,7 +17,10 @@ interface FinderState {
 
 export const useFinderStore = create<FinderState>((set, get) => ({
   activeSection: "recents",
-  viewMode: "grid",
+  viewModes: {
+    education: "list",
+    experience: "list",
+  },
   searchQuery: "",
   history: ["recents"],
   historyIndex: 0,
@@ -41,7 +44,9 @@ export const useFinderStore = create<FinderState>((set, get) => ({
     });
   },
   
-  setViewMode: (viewMode) => set({ viewMode }),
+  setViewMode: (mode) => set((state) => ({ 
+    viewModes: { ...state.viewModes, [state.activeSection]: mode } 
+  })),
   
   setSearchQuery: (searchQuery) => set({ searchQuery }),
   

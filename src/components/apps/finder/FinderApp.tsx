@@ -157,7 +157,7 @@ const FinderCard = ({
 export const FinderApp: React.FC = () => {
   const {
     activeSection,
-    viewMode,
+    viewModes,
     searchQuery,
     history,
     historyIndex,
@@ -171,6 +171,7 @@ export const FinderApp: React.FC = () => {
   const [preview, setPreview] = React.useState<PreviewItem | null>(null);
 
   const activeLabel = sidebarItems.find((item) => item.id === activeSection)?.label ?? "Finder";
+  const currentViewMode = viewModes[activeSection] || "grid";
 
   const projectItems: PreviewItem[] = PROJECTS.map((project, index) => ({
     id: `project-${index}`,
@@ -289,23 +290,23 @@ export const FinderApp: React.FC = () => {
 
     switch (activeSection) {
       case "about":
-        return <AboutFinder item={aboutItem} onSelect={setPreview} viewMode={viewMode} />;
+        return <AboutFinder item={aboutItem} onSelect={setPreview} viewMode={currentViewMode} />;
       case "education":
-        return <EducationFinder item={educationItem} onSelect={setPreview} viewMode={viewMode} />;
+        return <EducationFinder item={educationItem} onSelect={setPreview} viewMode={currentViewMode} />;
       case "experience":
-        return <TimelineFinder items={experienceItems} onSelect={setPreview} viewMode={viewMode} />;
+        return <TimelineFinder items={experienceItems} onSelect={setPreview} viewMode={currentViewMode} />;
       case "skills":
-        return <SkillsFinder onSelect={setPreview} viewMode={viewMode} />;
+        return <SkillsFinder onSelect={setPreview} viewMode={currentViewMode} />;
       case "projects":
-        return <ProjectsFinder items={projectItems} onSelect={setPreview} viewMode={viewMode} />;
+        return <ProjectsFinder items={projectItems} onSelect={setPreview} viewMode={currentViewMode} />;
       case "photos":
-        return <PhotosFinder onSelect={setPreview} openPhotos={() => openApp("photos")} viewMode={viewMode} />;
+        return <PhotosFinder onSelect={setPreview} openPhotos={() => openApp("photos")} viewMode={currentViewMode} />;
       case "resume":
-        return <ResumeFinder item={resumeItem} onSelect={setPreview} viewMode={viewMode} />;
+        return <ResumeFinder item={resumeItem} onSelect={setPreview} viewMode={currentViewMode} />;
       case "achievements":
-        return <AchievementsFinder items={achievementItems} onSelect={setPreview} viewMode={viewMode} />;
+        return <AchievementsFinder items={achievementItems} onSelect={setPreview} viewMode={currentViewMode} />;
       case "contact":
-        return <ContactFinder onSelect={setPreview} viewMode={viewMode} />;
+        return <ContactFinder onSelect={setPreview} viewMode={currentViewMode} />;
       case "recents":
       default:
         return (
@@ -376,10 +377,10 @@ export const FinderApp: React.FC = () => {
 
           <div className="flex items-center gap-3">
             <div className="flex rounded-lg border border-white/10 bg-white/[0.06] p-0.5">
-              <button onClick={() => setViewMode("grid")} className={`rounded-md p-1.5 transition ${viewMode === "grid" ? "bg-white/14" : "text-white/48"}`}>
+              <button onClick={() => setViewMode("grid")} className={`rounded-md p-1.5 transition ${currentViewMode === "grid" ? "bg-white/14" : "text-white/48"}`}>
                 <Grid className="h-3.5 w-3.5" />
               </button>
-              <button onClick={() => setViewMode("list")} className={`rounded-md p-1.5 transition ${viewMode === "list" ? "bg-white/14" : "text-white/48"}`}>
+              <button onClick={() => setViewMode("list")} className={`rounded-md p-1.5 transition ${currentViewMode === "list" ? "bg-white/14" : "text-white/48"}`}>
                 <List className="h-3.5 w-3.5" />
               </button>
             </div>
