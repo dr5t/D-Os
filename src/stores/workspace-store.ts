@@ -3,8 +3,8 @@ import { AppID, AppWindow, SystemNotification } from "@/types";
 import { APPS_REGISTRY } from "@/data/apps-registry";
 
 interface WorkspaceState {
-  phase: "boot" | "lock" | "desktop";
-  setPhase: (phase: "boot" | "lock" | "desktop") => void;
+  phase: "boot" | "lock" | "desktop" | "shutdown";
+  setPhase: (phase: "boot" | "lock" | "desktop" | "shutdown") => void;
   
   windows: AppWindow[];
   openApps: AppID[];
@@ -299,7 +299,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
   
   restartWorkspace: () => {
     set({
-      phase: "boot",
+      phase: "shutdown",
       windows: [],
       openApps: [],
       focusedWindowId: null,

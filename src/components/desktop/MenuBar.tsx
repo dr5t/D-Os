@@ -142,7 +142,7 @@ export const MenuBar: React.FC = () => {
   return (
     <div
       ref={dropdownRef}
-      className="fixed top-0 left-0 right-0 h-7 bg-white/10 dark:bg-black/15 backdrop-blur-md border-b border-black/5 dark:border-white/5 z-30 flex items-center justify-between px-4 text-xs font-semibold text-neutral-800 dark:text-neutral-200 select-none shadow-sm"
+      className="fixed top-0 left-0 right-0 h-7 bg-white/20 dark:bg-[#1a1a24]/40 backdrop-blur-2xl border-b border-white/20 dark:border-white/10 z-30 flex items-center justify-between px-4 text-xs font-semibold text-neutral-800 dark:text-neutral-100 select-none shadow-sm"
     >
       {/* Left Menu Items */}
       <div className="flex items-center gap-4">

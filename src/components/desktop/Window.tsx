@@ -51,8 +51,8 @@ export const Window: React.FC<WindowProps> = ({ id, title, children }) => {
   const windowVariants: Variants = {
     hidden: {
       opacity: 0,
-      scale: 0.65,
-      y: 60,
+      scale: 0.96,
+      y: 0,
     },
     visible: {
       opacity: 1,
@@ -60,8 +60,8 @@ export const Window: React.FC<WindowProps> = ({ id, title, children }) => {
       y: 0,
       transition: {
         type: "spring",
-        stiffness: 300,
-        damping: 24,
+        stiffness: 400,
+        damping: 30,
       }
     },
     minimized: {
@@ -76,11 +76,11 @@ export const Window: React.FC<WindowProps> = ({ id, title, children }) => {
     },
     exit: {
       opacity: 0,
-      scale: 0.65,
-      y: 60,
+      scale: 0.96,
+      y: 0,
       transition: {
-        duration: 0.2,
-        ease: "easeInOut"
+        duration: 0.15,
+        ease: "easeOut"
       }
     }
   };

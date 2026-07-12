@@ -5,6 +5,7 @@ import { useWorkspaceStore } from "@/stores/workspace-store";
 import { BootScreen } from "@/components/boot/BootScreen";
 import { LockScreen } from "@/components/lock/LockScreen";
 import { Desktop } from "@/components/desktop/Desktop";
+import { ShutdownScreen } from "@/components/boot/ShutdownScreen";
 
 export default function Home() {
   const phase = useWorkspaceStore((state) => state.phase);
@@ -25,6 +26,12 @@ export default function Home() {
       {phase === "boot" && <BootScreen />}
       {phase === "lock" && <LockScreen />}
       {phase === "desktop" && <Desktop />}
+      {phase === "shutdown" && (
+        <>
+          <Desktop />
+          <ShutdownScreen />
+        </>
+      )}
     </main>
   );
 }
