@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useWorkspaceStore } from "@/stores/workspace-store";
 import Image from "next/image";
 
-let bootAudioPlayed = false;
+let lastBootAudioAt = 0;
 
 export const BootScreen: React.FC = () => {
   const setPhase = useWorkspaceStore((state) => state.setPhase);
@@ -16,18 +16,18 @@ export const BootScreen: React.FC = () => {
     let timer: NodeJS.Timeout;
     
     const initDelay = setTimeout(() => {
-      if (!bootAudioPlayed) {
-        bootAudioPlayed = true;
+      if (Date.now() - lastBootAudioAt > 2500) {
+        lastBootAudioAt = Date.now();
         const audio = new Audio("/mac_startup.mp3");
         audio.preload = "auto";
         audio.loop = false;
         audio.volume = 0.7;
         audio.addEventListener("canplaythrough", () => {
-          console.log("Boot audio loaded");
+          console.log("Startup audio loaded");
         }, { once: true });
         audio.load();
         audio.play()
-          .then(() => console.log("Boot audio playing"))
+          .then(() => console.log("Startup audio playing"))
           .catch((err) => {
             console.warn("Autoplay blocked or audio failed:", err);
           });

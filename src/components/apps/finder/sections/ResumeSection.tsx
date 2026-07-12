@@ -93,7 +93,7 @@ export const ResumeSection: React.FC = () => {
             <span>B.Sc in Information Technology</span>
             <span className="font-semibold text-neutral-500">Uttaranchal University</span>
           </div>
-          <p className="text-[10px] text-neutral-500 mt-0.5">2024 - Present | GPA: 8.5/10.0</p>
+          <p className="text-[10px] text-neutral-500 mt-0.5">2024 - Present</p>
         </div>
       </div>
     </div>

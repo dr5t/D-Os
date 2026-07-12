@@ -48,6 +48,31 @@ export const FinderApp: React.FC = () => {
   }
 
   const renderSectionContent = () => {
+    if (searchQuery.trim()) {
+      const matches = sidebarItems.filter((item) =>
+        `${item.label} ${item.id}`.toLowerCase().includes(searchQuery.toLowerCase())
+      );
+
+      return (
+        <div className="flex flex-col gap-2">
+          {matches.map((item) => {
+            const Icon = item.icon;
+            return (
+              <button
+                key={item.id}
+                onClick={() => setActiveSection(item.id as FinderSection)}
+                className="flex items-center gap-3 rounded-lg px-3 py-2 text-left text-sm font-semibold hover:bg-neutral-200/60 dark:hover:bg-neutral-800/40"
+              >
+                <Icon className="h-4 w-4 text-neutral-500" />
+                {item.label}
+              </button>
+            );
+          })}
+          {matches.length === 0 && <div className="p-4 text-sm opacity-60">No results</div>}
+        </div>
+      );
+    }
+
     switch (activeSection) {
       case "recents":
         return <RecentsSection />;

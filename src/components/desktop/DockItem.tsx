@@ -45,7 +45,7 @@ export const DockItem: React.FC<DockItemProps> = ({ id, name, mouseX }) => {
     return val - centerX;
   });
 
-  const scaleTransform = useTransform(distance, [-140, -58, 0, 58, 140], [1, 1.25, 1.5, 1.25, 1]);
+  const scaleTransform = useTransform(distance, [-150, -92, -46, 0, 46, 92, 150], [1, 1.1, 1.2, 1.4, 1.2, 1.1, 1]);
 
   const scale = useSpring(scaleTransform, {
     mass: 0.1,
@@ -82,7 +82,7 @@ export const DockItem: React.FC<DockItemProps> = ({ id, name, mouseX }) => {
   const imageName = iconMap[id] || id;
 
   return (
-    <div ref={ref} className="relative flex h-[58px] w-[56px] shrink-0 flex-col items-center justify-end group select-none">
+    <div ref={ref} className="relative flex h-[52px] w-[50px] shrink-0 flex-col items-center justify-end group select-none">
       {/* Tooltip */}
       <div className="absolute bottom-[64px] opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 transform translate-y-2 group-hover:translate-y-0 z-50">
         <div className="bg-neutral-950/72 text-white border border-white/18 backdrop-blur-xl text-[11px] font-semibold px-2.5 py-1 rounded-md shadow-lg whitespace-nowrap">
@@ -93,7 +93,7 @@ export const DockItem: React.FC<DockItemProps> = ({ id, name, mouseX }) => {
       {/* App Icon Container */}
       <motion.button
         onClick={handleClick}
-        style={{ width: 48, height: 48, scale }}
+        style={{ width: 40, height: 40, scale }}
         animate={isBouncing ? {
           y: [0, -25, 0, -12, 0, -5, 0],
         } : { y: 0 }}

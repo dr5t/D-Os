@@ -1,12 +1,15 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import Draggable from "react-draggable";
 import { 
-  Briefcase, CalendarDays, Laptop, Target, User
+  CalendarDays, Laptop, User
 } from "lucide-react";
 import { PERSONAL_INFO, PROJECTS } from "@/data/portfolio-data";
 
 const widgetClass = "rounded-[22px] border border-white/24 bg-black/30 text-white shadow-[0_18px_45px_rgba(0,0,0,0.32)] backdrop-blur-2xl backdrop-saturate-200 ring-1 ring-white/10 transition duration-300 hover:bg-black/36 hover:shadow-[0_22px_60px_rgba(0,0,0,0.38)]";
+const STORAGE_KEY = "portfolio-widget-positions";
+type WidgetPositions = Record<string, { x: number; y: number }>;
 
 // ==========================================
 // 2. Analog Clock Widget
@@ -130,24 +133,6 @@ const CalendarGridWidget: React.FC = () => {
   );
 };
 
-// ==========================================
-// 5. Current Focus Widget
-// ==========================================
-const CurrentFocusWidget: React.FC = () => {
-  return (
-    <div className={`w-[140px] h-[140px] p-4 flex flex-col justify-center items-center select-none ${widgetClass}`}>
-      <div className="w-12 h-12 rounded-full bg-indigo-400/22 flex items-center justify-center mb-2 text-indigo-100 shadow-[0_0_22px_rgba(129,140,248,0.32)]">
-        <Target className="w-6 h-6" />
-      </div>
-      <span className="font-bold text-xs">Current Focus</span>
-      <span className="mt-1 text-center text-[12px] leading-snug text-white/70">Next.js, system design, and developer communities</span>
-    </div>
-  );
-};
-
-// ==========================================
-// 6. Now Building Widget
-// ==========================================
 const NowBuildingWidget: React.FC = () => {
   const featuredProject = PROJECTS[0];
 
@@ -166,65 +151,65 @@ const NowBuildingWidget: React.FC = () => {
   );
 };
 
-const DateWidget: React.FC = () => {
-  const now = new Date();
-
-  return (
-    <div className={`w-[140px] h-[140px] p-4 flex flex-col justify-between select-none ${widgetClass}`}>
-      <div className="text-[12px] font-bold uppercase tracking-wider text-white/62">
-        {now.toLocaleDateString("en-US", { weekday: "long" })}
-      </div>
-      <div>
-        <div className="text-5xl font-semibold leading-none tabular-nums">{now.getDate()}</div>
-        <div className="mt-1 text-[13px] font-semibold text-white/70">
-          {now.toLocaleDateString("en-US", { month: "long", year: "numeric" })}
-        </div>
-      </div>
-    </div>
-  );
-};
-
-const RecentActivityWidget: React.FC = () => {
-  const items = [
-    PROJECTS[0].title,
-    PROJECTS[1].title,
-    PERSONAL_INFO.education.degree
-  ];
-
-  return (
-    <div className={`w-[292px] min-h-[146px] p-4 select-none ${widgetClass}`}>
-      <div className="flex items-center gap-1.5 text-[12px] font-bold uppercase tracking-wider text-sky-200">
-        <Briefcase className="w-3.5 h-3.5" />
-        Portfolio
-      </div>
-      <div className="mt-3 space-y-2.5">
-        {items.map((item, index) => (
-          <div key={item} className="flex items-center justify-between gap-3 text-[13px]">
-            <span className="truncate font-semibold text-white/88">{item}</span>
-            <span className="shrink-0 text-[12px] text-white/55">
-              {index < 2 ? "Project" : "Education"}
-            </span>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-};
-
 export const DesktopWidgets: React.FC = () => {
+  const [positions, setPositions] = useState<WidgetPositions>({});
+
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      const saved = window.localStorage.getItem(STORAGE_KEY);
+      const right = Math.max(24, window.innerWidth - 340);
+      setPositions(saved ? JSON.parse(saved) : {
+        clock: { x: right, y: 32 },
+        calendar: { x: right + 160, y: 32 },
+        profile: { x: right, y: 208 },
+        project: { x: right, y: 404 },
+      });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, []);
+
+  const save = (id: string, pos: { x: number; y: number }) => {
+    const next = { ...positions, [id]: pos };
+    setPositions(next);
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+  };
+
   return (
-    <div className="absolute left-6 top-7 bottom-24 w-[304px] overflow-y-auto pr-2 pb-12 select-none pointer-events-auto flex flex-col gap-4 widgets-scrollbar z-0">
-      <div className="flex gap-3">
-        <AnalogClockWidget />
-        <CurrentFocusWidget />
-      </div>
-      <ProfileWidget />
-      <div className="flex gap-3">
-        <CalendarGridWidget />
-        <DateWidget />
-      </div>
-      <NowBuildingWidget />
-      <RecentActivityWidget />
+    <div className="absolute inset-0 z-0 pointer-events-none select-none">
+      <WidgetShell id="clock" positions={positions} onDrag={setPositions} onStop={save}><AnalogClockWidget /></WidgetShell>
+      <WidgetShell id="calendar" positions={positions} onDrag={setPositions} onStop={save}><CalendarGridWidget /></WidgetShell>
+      <WidgetShell id="profile" positions={positions} onDrag={setPositions} onStop={save}><ProfileWidget /></WidgetShell>
+      <WidgetShell id="project" positions={positions} onDrag={setPositions} onStop={save}><NowBuildingWidget /></WidgetShell>
     </div>
+  );
+};
+
+const WidgetShell = ({
+  id,
+  positions,
+  onDrag,
+  onStop,
+  children,
+}: {
+  id: string;
+  positions: WidgetPositions;
+  onDrag: React.Dispatch<React.SetStateAction<WidgetPositions>>;
+  onStop: (id: string, pos: { x: number; y: number }) => void;
+  children: React.ReactNode;
+}) => {
+  const ref = React.useRef<HTMLDivElement>(null);
+  const position = positions[id];
+  if (!position) return null;
+
+  return (
+    <Draggable
+      nodeRef={ref}
+      bounds="parent"
+      position={position}
+      onDrag={(_, data) => onDrag((prev) => ({ ...prev, [id]: { x: data.x, y: data.y } }))}
+      onStop={(_, data) => onStop(id, { x: Math.round(data.x / 10) * 10, y: Math.round(data.y / 10) * 10 })}
+    >
+      <div ref={ref} className="absolute pointer-events-auto cursor-default">{children}</div>
+    </Draggable>
   );
 };

@@ -49,7 +49,7 @@ export const Dock: React.FC = () => {
         transition={{ delay: 0.22, duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
-        className="flex h-[76px] items-end gap-1.5 px-[15px] pt-2 pb-3 rounded-[22px] dock-glass pointer-events-auto max-w-[calc(100vw-24px)]"
+        className="flex h-[72px] items-end gap-2 px-[15px] pt-2 pb-3 rounded-[22px] dock-glass pointer-events-auto max-w-[calc(100vw-24px)]"
       >
         {apps.map((app) => (
           <DockItem key={app.id} id={app.id} name={app.name} mouseX={mouseX} />
