@@ -1,0 +1,41 @@
+"use client";
+
+import React from "react";
+import { useWorkspaceStore } from "@/stores/workspace-store";
+
+export const Wallpaper: React.FC = () => {
+  const wallpaper = useWorkspaceStore((state) => state.wallpaper);
+  const theme = useWorkspaceStore((state) => state.theme);
+
+  // Map wallpaper keys to CSS styles
+  const getWallpaperStyle = () => {
+    switch (wallpaper) {
+      case "coding":
+        return "bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-zinc-800 via-gray-900 to-black";
+      case "gaming":
+        return "bg-gradient-to-tr from-red-950 via-purple-950 to-neutral-950";
+      case "college":
+        return "bg-gradient-to-tr from-sky-900 via-blue-950 to-indigo-950";
+      case "minimal":
+        return "bg-gradient-to-br from-indigo-950 via-slate-900 to-emerald-950/20";
+      case "dynamic":
+        // Dynamic wallpaper style based on theme
+        return theme === "light"
+          ? "bg-gradient-to-br from-orange-200 via-rose-100 to-sky-200"
+          : "bg-gradient-to-br from-slate-950 via-purple-950 to-blue-950";
+      default:
+        return "bg-gradient-to-br from-slate-950 via-purple-950 to-blue-950";
+    }
+  };
+
+  return (
+    <div
+      className={`fixed inset-0 -z-10 w-full h-full transition-all duration-1000 ease-in-out ${getWallpaperStyle()}`}
+    >
+      {/* Mesh gradients for extra premium look */}
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(139,92,246,0.15),transparent_40%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_60%,rgba(59,130,246,0.15),transparent_40%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_80%,rgba(236,72,153,0.1),transparent_45%)]" />
+    </div>
+  );
+};

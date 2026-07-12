@@ -1,0 +1,280 @@
+"use client";
+
+import React, { useState, useEffect, useRef } from "react";
+import { useWorkspaceStore } from "@/stores/workspace-store";
+import { useFinderStore } from "@/stores/finder-store";
+import { DLogo } from "../boot/DLogo";
+import { 
+  Wifi, WifiOff, Volume2, VolumeX, Battery, BatteryCharging, 
+  Search, Sun, Moon, Bell, ChevronRight, Laptop, Settings as SettingsIcon,
+  Unlock, RotateCcw
+} from "lucide-react";
+import { AppID, FinderSection } from "@/types";
+
+export const MenuBar: React.FC = () => {
+  const {
+    theme, setTheme, wifiOn, setWifiOn, soundVolume, setSoundVolume,
+    batteryLevel, batteryCharging, setPhase, restartWorkspace, openApp,
+    setSpotlightOpen, setNotificationCenterOpen, notificationCenterOpen,
+    notifications
+  } = useWorkspaceStore();
+
+  const setActiveSection = useFinderStore((state) => state.setActiveSection);
+
+  const [timeStr, setTimeStr] = useState("");
+  const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  // Live clock
+  useEffect(() => {
+    const updateTime = () => {
+      const now = new Date();
+      setTimeStr(
+        now.toLocaleTimeString("en-US", {
+          hour: "numeric",
+          minute: "2-digit",
+          second: "2-digit",
+          hour12: true,
+        })
+      );
+    };
+    updateTime();
+    const interval = setInterval(updateTime, 1000);
+    return () => clearInterval(interval);
+  }, []);
+
+  // Close dropdown on click outside
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+        setActiveDropdown(null);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  const toggleDropdown = (menuName: string) => {
+    setActiveDropdown(activeDropdown === menuName ? null : menuName);
+  };
+
+  const handleMenuClick = (action: () => void) => {
+    action();
+    setActiveDropdown(null);
+  };
+
+  const handleOpenFinderSection = (section: FinderSection) => {
+    setActiveSection(section);
+    openApp("finder");
+  };
+
+  const leftMenus = [
+    {
+      name: "D",
+      isLogo: true,
+      items: [
+        { label: "About Shaurya", action: () => handleOpenFinderSection("about") },
+        { label: "Projects Info", action: () => openApp("projects") },
+        { label: "View Resume", action: () => handleOpenFinderSection("resume") },
+        { label: "Education Timeline", action: () => handleOpenFinderSection("education") },
+        { label: "Experience Details", action: () => handleOpenFinderSection("experience") },
+        { label: "Key Achievements", action: () => handleOpenFinderSection("achievements") },
+        { type: "separator" },
+        { label: "System Settings...", icon: SettingsIcon, action: () => openApp("settings") },
+        { type: "separator" },
+        { label: "Lock Screen", icon: Unlock, action: () => setPhase("lock") },
+        { label: "Restart Workspace...", icon: RotateCcw, action: () => restartWorkspace() },
+      ],
+    },
+    {
+      name: "File",
+      items: [
+        { label: "New Window", action: () => openApp("finder") },
+        { label: "Close Active App", action: () => {} },
+      ],
+    },
+    {
+      name: "Edit",
+      items: [
+        { label: "Undo", action: () => {} },
+        { label: "Redo", action: () => {} },
+        { type: "separator" },
+        { label: "Cut", action: () => {} },
+        { label: "Copy", action: () => {} },
+        { label: "Paste", action: () => {} },
+      ],
+    },
+    {
+      name: "View",
+      items: [
+        { label: "Use Grid View", action: () => {} },
+        { label: "Use List View", action: () => {} },
+      ],
+    },
+    {
+      name: "Go",
+      items: [
+        { label: "Go to Finder", action: () => openApp("finder") },
+        { label: "Go to Terminal", action: () => openApp("terminal") },
+        { label: "Go to Settings", action: () => openApp("settings") },
+      ],
+    },
+    {
+      name: "Window",
+      items: [
+        { label: "Minimize Window", action: () => {} },
+        { label: "Zoom Window", action: () => {} },
+      ],
+    },
+    {
+      name: "Help",
+      items: [
+        { label: "Dr-D OS Help", action: () => handleOpenFinderSection("contact") },
+      ],
+    },
+  ];
+
+  return (
+    <div
+      ref={dropdownRef}
+      className="fixed top-0 left-0 right-0 h-7 bg-black/20 dark:bg-white/10 backdrop-blur-md border-b border-black/10 dark:border-white/10 z-30 flex items-center justify-between px-4 text-xs font-semibold text-neutral-800 dark:text-neutral-200 select-none shadow-sm"
+    >
+      {/* Left Menu Items */}
+      <div className="flex items-center gap-4">
+        {leftMenus.map((menu) => (
+          <div key={menu.name} className="relative">
+            <button
+              onClick={() => toggleDropdown(menu.name)}
+              className={`px-2 py-0.5 rounded cursor-pointer transition-colors duration-150 flex items-center ${
+                activeDropdown === menu.name
+                  ? "bg-black/10 dark:bg-white/20"
+                  : "hover:bg-black/5 dark:hover:bg-white/10"
+              }`}
+            >
+              {menu.isLogo ? (
+                <DLogo size={14} className="text-neutral-800 dark:text-neutral-200" />
+              ) : (
+                menu.name
+              )}
+            </button>
+
+            {/* Menu Dropdown */}
+            {activeDropdown === menu.name && (
+              <div className="absolute left-0 mt-1 w-52 bg-white/80 dark:bg-[#1a1a24]/80 backdrop-blur-xl border border-neutral-200 dark:border-neutral-800 rounded-lg shadow-2xl py-1 z-40 text-neutral-800 dark:text-neutral-200 animate-in fade-in slide-in-from-top-1 duration-150">
+                {menu.items.map((item, idx) => {
+                  if ("type" in item && item.type === "separator") {
+                    return (
+                      <div
+                        key={`sep-${idx}`}
+                        className="my-1 border-t border-neutral-200 dark:border-neutral-800"
+                      />
+                    );
+                  }
+
+                  const activeItem = item as { label: string; action: () => void; icon?: React.ComponentType<{className?: string}> };
+                  return (
+                    <button
+                      key={activeItem.label}
+                      onClick={() => handleMenuClick(activeItem.action)}
+                      className="w-full text-left px-3 py-1.5 hover:bg-indigo-600 hover:text-white transition-colors duration-100 flex items-center justify-between cursor-pointer rounded-sm"
+                    >
+                      <span>{activeItem.label}</span>
+                      {activeItem.icon && <activeItem.icon className="w-3.5 h-3.5 opacity-60" />}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+
+      {/* Right Menu Items (System Tray) */}
+      <div className="flex items-center gap-4">
+        {/* Spotlight Icon */}
+        <button
+          onClick={() => setSpotlightOpen(true)}
+          className="hover:bg-black/5 dark:hover:bg-white/10 p-1 rounded cursor-pointer transition-colors"
+          title="Spotlight Search (Cmd + Space)"
+        >
+          <Search className="w-3.5 h-3.5" />
+        </button>
+
+        {/* Wifi Icon */}
+        <button
+          onClick={() => setWifiOn(!wifiOn)}
+          className="hover:bg-black/5 dark:hover:bg-white/10 p-1 rounded cursor-pointer transition-colors"
+          title={wifiOn ? "Wi-Fi Connected" : "Wi-Fi Off"}
+        >
+          {wifiOn ? <Wifi className="w-3.5 h-3.5 text-indigo-400" /> : <WifiOff className="w-3.5 h-3.5 opacity-55" />}
+        </button>
+
+        {/* Volume Icon */}
+        <div className="relative group flex items-center">
+          <button
+            onClick={() => setSoundVolume(soundVolume > 0 ? 0 : 80)}
+            className="hover:bg-black/5 dark:hover:bg-white/10 p-1 rounded cursor-pointer transition-colors"
+          >
+            {soundVolume > 0 ? (
+              <Volume2 className="w-3.5 h-3.5" />
+            ) : (
+              <VolumeX className="w-3.5 h-3.5 opacity-55" />
+            )}
+          </button>
+          {/* Quick Slider on Hover */}
+          <div className="absolute right-0 top-6 hidden group-hover:block bg-white dark:bg-[#1a1a24] border border-neutral-200 dark:border-neutral-800 p-2 rounded shadow-lg z-50">
+            <input
+              type="range"
+              min="0"
+              max="100"
+              value={soundVolume}
+              onChange={(e) => setSoundVolume(Number(e.target.value))}
+              className="w-20 h-1 accent-indigo-600 bg-neutral-200 dark:bg-neutral-800 rounded-lg cursor-pointer"
+            />
+          </div>
+        </div>
+
+        {/* Theme Toggle */}
+        <button
+          onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+          className="hover:bg-black/5 dark:hover:bg-white/10 p-1 rounded cursor-pointer transition-colors"
+          title="Toggle Light/Dark Theme"
+        >
+          {theme === "dark" ? (
+            <Sun className="w-3.5 h-3.5 text-yellow-400" />
+          ) : (
+            <Moon className="w-3.5 h-3.5 text-indigo-600" />
+          )}
+        </button>
+
+        {/* Battery Status */}
+        <div className="flex items-center gap-1.5" title={batteryCharging ? "Charging" : `${batteryLevel}% Remaining`}>
+          {batteryCharging ? (
+            <BatteryCharging className="w-4 h-4 text-emerald-400 animate-pulse" />
+          ) : (
+            <Battery className="w-4 h-4 text-neutral-700 dark:text-neutral-300" />
+          )}
+          <span className="text-[10px] tabular-nums">{batteryLevel}%</span>
+        </div>
+
+        {/* Notification Bell */}
+        <button
+          onClick={() => setNotificationCenterOpen(!notificationCenterOpen)}
+          className={`hover:bg-black/5 dark:hover:bg-white/10 p-1 rounded cursor-pointer transition-colors relative ${
+            notificationCenterOpen ? "bg-black/10 dark:bg-white/20" : ""
+          }`}
+        >
+          <Bell className="w-3.5 h-3.5" />
+          {notifications.length > 0 && (
+            <span className="absolute top-0.5 right-0.5 w-1.5 h-1.5 bg-rose-500 rounded-full" />
+          )}
+        </button>
+
+        {/* Live Clock */}
+        <div className="text-[11px] font-medium tracking-tight pl-1 select-all cursor-default text-neutral-800 dark:text-neutral-200">
+          {timeStr}
+        </div>
+      </div>
+    </div>
+  );
+};
