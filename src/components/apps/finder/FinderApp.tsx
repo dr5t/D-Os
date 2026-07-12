@@ -25,7 +25,7 @@ import {
   Mail,
   MapPin,
   Search,
-  Sparkles,
+
   User,
   X,
 } from "lucide-react";
@@ -111,18 +111,20 @@ const VisualImage = ({
   alt,
   className = "",
   imgClassName = "object-cover",
+  style,
 }: {
   src: string;
   alt: string;
   className?: string;
   imgClassName?: string;
+  style?: React.CSSProperties;
 }) => {
   const [failed, setFailed] = React.useState(false);
   const source = failed ? fallbackImage : src;
 
   if (source.startsWith("/")) {
     return (
-      <div className={`relative overflow-hidden ${className}`}>
+      <div className={`relative overflow-hidden ${className}`} style={style}>
         <Image src={source} alt={alt} fill sizes="420px" className={imgClassName} onError={() => setFailed(true)} unoptimized />
       </div>
     );
@@ -292,25 +294,27 @@ export const FinderApp: React.FC = () => {
   const renderSection = () => {
     if (searchQuery.trim()) return renderSearchResults();
 
+    const handleContextMenu = (e: React.MouseEvent, itm: PreviewItem) => { e.preventDefault(); e.stopPropagation(); setContextMenu({x: e.clientX, y: e.clientY, item: itm}); };
+
     switch (activeSection) {
       case "about":
-        return <AboutFinder item={aboutItem} onSelect={setPreview} viewMode={currentViewMode} />;
+        return <AboutFinder item={aboutItem} onSelect={setPreview} onContextMenu={handleContextMenu} viewMode={currentViewMode} />;
       case "education":
-        return <EducationFinder item={educationItem} onSelect={setPreview} viewMode={currentViewMode} />;
+        return <EducationFinder item={educationItem} onSelect={setPreview} onContextMenu={handleContextMenu} viewMode={currentViewMode} />;
       case "experience":
-        return <TimelineFinder items={experienceItems} onSelect={setPreview} viewMode={currentViewMode} />;
+        return <TimelineFinder items={experienceItems} onSelect={setPreview} onContextMenu={handleContextMenu} viewMode={currentViewMode} />;
       case "skills":
-        return <SkillsFinder onSelect={setPreview} viewMode={currentViewMode} />;
+        return <SkillsFinder onSelect={setPreview} onContextMenu={handleContextMenu} viewMode={currentViewMode} />;
       case "projects":
-        return <ProjectsFinder items={projectItems} onSelect={setPreview} viewMode={currentViewMode} />;
+        return <ProjectsFinder items={projectItems} onSelect={setPreview} onContextMenu={handleContextMenu} viewMode={currentViewMode} />;
       case "photos":
-        return <PhotosFinder onSelect={setPreview} openPhotos={() => openApp("photos")} viewMode={currentViewMode} />;
+        return <PhotosFinder onSelect={setPreview} onContextMenu={handleContextMenu} openPhotos={() => openApp("photos")} viewMode={currentViewMode} />;
       case "resume":
-        return <ResumeFinder item={resumeItem} onSelect={setPreview} viewMode={currentViewMode} />;
+        return <ResumeFinder item={resumeItem} onSelect={setPreview} onContextMenu={handleContextMenu} viewMode={currentViewMode} />;
       case "achievements":
-        return <AchievementsFinder items={achievementItems} onSelect={setPreview} viewMode={currentViewMode} />;
+        return <AchievementsFinder items={achievementItems} onSelect={setPreview} onContextMenu={handleContextMenu} viewMode={currentViewMode} />;
       case "contact":
-        return <ContactFinder onSelect={setPreview} viewMode={currentViewMode} />;
+        return <ContactFinder onSelect={setPreview} onContextMenu={handleContextMenu} viewMode={currentViewMode} />;
       case "recents":
       default:
         return (
@@ -500,11 +504,11 @@ const SmallFinderTile = ({ item, isSkill = false }: { item: PreviewItem; isSkill
   </div>
 );
 
-const ProjectsFinder = ({ items, onSelect, viewMode = "grid" }: { items: PreviewItem[]; onSelect: (item: PreviewItem) => void; viewMode?: "grid" | "list" }) => (
+const ProjectsFinder = ({ items, onSelect, onContextMenu, viewMode = "grid" }: { items: PreviewItem[]; onSelect: (item: PreviewItem) => void; onContextMenu?: (e: React.MouseEvent, item: PreviewItem) => void; viewMode?: "grid" | "list" }) => (
   viewMode === "grid" ? (
     <FinderGrid minCardWidth={90}>
       {items.map((item) => (
-        <FinderCard key={item.id} item={item} onSelect={onSelect} onContextMenu={(e, itm) => { e.preventDefault(); e.stopPropagation(); setContextMenu({x: e.clientX, y: e.clientY, item: itm}); }} transparent={true} className="w-full">
+        <FinderCard key={item.id} item={item} onSelect={onSelect} onContextMenu={onContextMenu} transparent={true} className="w-full">
           <SmallFinderTile item={item} />
         </FinderCard>
       ))}
@@ -512,7 +516,7 @@ const ProjectsFinder = ({ items, onSelect, viewMode = "grid" }: { items: Preview
   ) : (
     <FinderGrid>
       {items.map((item) => (
-        <FinderCard key={item.id} item={item} onSelect={onSelect} onContextMenu={(e, itm) => { e.preventDefault(); e.stopPropagation(); setContextMenu({x: e.clientX, y: e.clientY, item: itm}); }} className="min-h-[310px] w-full">
+        <FinderCard key={item.id} item={item} onSelect={onSelect} onContextMenu={onContextMenu} className="min-h-[310px] w-full">
           <VisualImage src={item.image} alt={item.title} className="h-40 bg-white/[0.04]" style={item.imageStyle} />
           <div className="p-4">
             <div className="flex items-center justify-between gap-3">
@@ -543,11 +547,11 @@ const ProjectsFinder = ({ items, onSelect, viewMode = "grid" }: { items: Preview
   )
 );
 
-const AchievementsFinder = ({ items, onSelect, viewMode = "grid" }: { items: PreviewItem[]; onSelect: (item: PreviewItem) => void; viewMode?: "grid" | "list" }) => (
+const AchievementsFinder = ({ items, onSelect, onContextMenu, viewMode = "grid" }: { items: PreviewItem[]; onSelect: (item: PreviewItem) => void; onContextMenu?: (e: React.MouseEvent, item: PreviewItem) => void; viewMode?: "grid" | "list" }) => (
   viewMode === "grid" ? (
     <FinderGrid minCardWidth={90}>
       {items.map((item) => (
-        <FinderCard key={item.id} item={item} onSelect={onSelect} onContextMenu={(e, itm) => { e.preventDefault(); e.stopPropagation(); setContextMenu({x: e.clientX, y: e.clientY, item: itm}); }} transparent={true} className="w-full">
+        <FinderCard key={item.id} item={item} onSelect={onSelect} onContextMenu={onContextMenu} transparent={true} className="w-full">
           <SmallFinderTile item={item} />
         </FinderCard>
       ))}
@@ -555,7 +559,7 @@ const AchievementsFinder = ({ items, onSelect, viewMode = "grid" }: { items: Pre
   ) : (
     <div className="grid gap-4" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 320px), 1fr))" }}>
       {items.map((item) => (
-        <FinderCard key={item.id} item={item} onSelect={onSelect} onContextMenu={(e, itm) => { e.preventDefault(); e.stopPropagation(); setContextMenu({x: e.clientX, y: e.clientY, item: itm}); }} transparent={true} className="w-full">
+        <FinderCard key={item.id} item={item} onSelect={onSelect} onContextMenu={onContextMenu} transparent={true} className="w-full">
           <div className="flex min-h-[132px] gap-4 p-4">
             <VisualImage src={item.image} alt={item.title} className="h-24 w-24 shrink-0 rounded-2xl bg-white/[0.06]" imgClassName="object-contain p-4" style={item.imageStyle} />
             <div className="min-w-0 flex-1">
@@ -580,11 +584,11 @@ const AchievementsFinder = ({ items, onSelect, viewMode = "grid" }: { items: Pre
   )
 );
 
-const TimelineFinder = ({ items, onSelect, viewMode = "grid" }: { items: PreviewItem[]; onSelect: (item: PreviewItem) => void; viewMode?: "grid" | "list" }) => (
+const TimelineFinder = ({ items, onSelect, onContextMenu, viewMode = "grid" }: { items: PreviewItem[]; onSelect: (item: PreviewItem) => void; onContextMenu?: (e: React.MouseEvent, item: PreviewItem) => void; viewMode?: "grid" | "list" }) => (
   viewMode === "grid" ? (
     <FinderGrid minCardWidth={90}>
       {items.map((item) => (
-        <FinderCard key={item.id} item={item} onSelect={onSelect} onContextMenu={(e, itm) => { e.preventDefault(); e.stopPropagation(); setContextMenu({x: e.clientX, y: e.clientY, item: itm}); }} transparent={true} className="w-full">
+        <FinderCard key={item.id} item={item} onSelect={onSelect} onContextMenu={onContextMenu} transparent={true} className="w-full">
           <SmallFinderTile item={item} />
         </FinderCard>
       ))}
@@ -593,7 +597,7 @@ const TimelineFinder = ({ items, onSelect, viewMode = "grid" }: { items: Preview
     <div className="relative grid gap-4 pl-5 before:absolute before:bottom-4 before:left-2 before:top-4 before:w-px before:bg-white/12" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 320px), 1fr))" }}>
       {items.map((item) => (
         <div key={item.id} className="relative w-full before:absolute before:-left-[18px] before:top-6 before:h-3 before:w-3 before:rounded-full before:border before:border-sky-200/80 before:bg-[#0f1115]">
-          <FinderCard item={item} onSelect={onSelect} onContextMenu={(e, itm) => { e.preventDefault(); e.stopPropagation(); setContextMenu({x: e.clientX, y: e.clientY, item: itm}); }}>
+          <FinderCard item={item} onSelect={onSelect} onContextMenu={onContextMenu}>
             <div className="flex gap-4 p-4">
               <VisualImage src={item.image} alt={item.title} className="h-24 w-28 shrink-0 rounded-2xl bg-white/[0.06]" imgClassName="object-contain p-4" style={item.imageStyle} />
               <div>
@@ -613,7 +617,7 @@ const TimelineFinder = ({ items, onSelect, viewMode = "grid" }: { items: Preview
   )
 );
 
-const EducationFinder = ({ item, onSelect, viewMode = "grid" }: { item: PreviewItem; onSelect: (item: PreviewItem) => void; viewMode?: "grid" | "list" }) => {
+const EducationFinder = ({ item, onSelect, onContextMenu, viewMode = "grid" }: { item: PreviewItem; onSelect: (item: PreviewItem) => void; onContextMenu?: (e: React.MouseEvent, item: PreviewItem) => void; viewMode?: "grid" | "list" }) => {
   const getCertImage = (cert: string) => {
     if (cert.includes("AWS")) return "/brands/aws cloud-modified.png";
     if (cert.includes("Google") || cert.includes("Gemini")) return "/brands/google-modified.png";
@@ -640,7 +644,7 @@ const EducationFinder = ({ item, onSelect, viewMode = "grid" }: { item: PreviewI
     return (
       <FinderGrid minCardWidth={90}>
         {items.map((itm) => (
-          <FinderCard key={itm.id} item={itm} onSelect={onSelect} onContextMenu={(e, itm) => { e.preventDefault(); e.stopPropagation(); setContextMenu({x: e.clientX, y: e.clientY, item: itm}); }} transparent={true} className="w-full">
+          <FinderCard key={itm.id} item={itm} onSelect={onSelect} onContextMenu={onContextMenu} transparent={true} className="w-full">
             <SmallFinderTile item={itm} />
           </FinderCard>
         ))}
@@ -650,7 +654,7 @@ const EducationFinder = ({ item, onSelect, viewMode = "grid" }: { item: PreviewI
 
   return (
     <div className="space-y-4">
-      <FinderCard item={item} onSelect={onSelect} onContextMenu={(e, itm) => { e.preventDefault(); e.stopPropagation(); setContextMenu({x: e.clientX, y: e.clientY, item: itm}); }}>
+      <FinderCard item={item} onSelect={onSelect} onContextMenu={onContextMenu}>
         <div className="p-5">
           <div className="flex items-center gap-4">
             <VisualImage src={item.image} alt={item.title} className="h-20 w-20 shrink-0 rounded-2xl bg-white/[0.06]" imgClassName="object-contain p-2" style={item.imageStyle} />
@@ -679,7 +683,7 @@ const EducationFinder = ({ item, onSelect, viewMode = "grid" }: { item: PreviewI
             image: "/certifications/uu-logo.png"
           }}
           onSelect={onSelect}
-          onContextMenu={(e, itm) => { e.preventDefault(); e.stopPropagation(); setContextMenu({x: e.clientX, y: e.clientY, item: itm}); }}
+          onContextMenu={onContextMenu}
         >
           <div className="p-4">
             <VisualImage src="/certifications/uu-logo.png" alt="University Logo" className="h-12 w-12 rounded-xl bg-white/[0.06]" imgClassName="object-contain p-2" />
@@ -692,7 +696,7 @@ const EducationFinder = ({ item, onSelect, viewMode = "grid" }: { item: PreviewI
             key={cert}
             item={{ ...item, id: `cert-${index}`, title: cert, subtitle: "Professional Certification", description: cert, kicker: "Certificate", image: getCertImage(cert) }}
             onSelect={onSelect}
-            onContextMenu={(e, itm) => { e.preventDefault(); e.stopPropagation(); setContextMenu({x: e.clientX, y: e.clientY, item: itm}); }}
+            onContextMenu={onContextMenu}
           >
             <div className="p-4">
               <VisualImage src={getCertImage(cert)} alt={cert} className="h-12 w-12 rounded-xl bg-white/[0.06]" imgClassName="object-contain p-2" />
@@ -706,14 +710,13 @@ const EducationFinder = ({ item, onSelect, viewMode = "grid" }: { item: PreviewI
   );
 };
 
-const AboutFinder = ({ item, onSelect, viewMode = "grid" }: { item: PreviewItem; onSelect: (item: PreviewItem) => void; viewMode?: "grid" | "list" }) => {
+const AboutFinder = ({ item, onSelect, onContextMenu, viewMode = "grid" }: { item: PreviewItem; onSelect: (item: PreviewItem) => void; onContextMenu?: (e: React.MouseEvent, item: PreviewItem) => void; viewMode?: "grid" | "list" }) => {
   const stats = [
     { title: "Experience", body: "Internships, hackathons, and campus leadership.", image: "https://img.icons8.com/color/512/briefcase.png" },
     { title: "Achievements", body: `${AMBASSADOR_ROLES.length}+ ambassador and community roles.`, image: "https://img.icons8.com/color/512/trophy.png" },
     { title: "Projects", body: `${PROJECTS.length} shipped portfolio projects.`, image: "https://img.icons8.com/color/512/code.png" },
     { title: "Location", body: PERSONAL_INFO.address, image: "https://img.icons8.com/color/512/marker.png" },
   ];
-
   if (viewMode === "grid") {
     const items = [
       item,
@@ -731,7 +734,7 @@ const AboutFinder = ({ item, onSelect, viewMode = "grid" }: { item: PreviewItem;
     return (
       <FinderGrid minCardWidth={90}>
         {items.map((itm) => (
-          <FinderCard key={itm.id} item={itm} onSelect={onSelect} onContextMenu={(e, itm) => { e.preventDefault(); e.stopPropagation(); setContextMenu({x: e.clientX, y: e.clientY, item: itm}); }} transparent={true} className="w-full">
+          <FinderCard key={itm.id} item={itm} onSelect={onSelect} onContextMenu={onContextMenu} transparent={true} className="w-full">
             <SmallFinderTile item={itm} />
           </FinderCard>
         ))}
@@ -741,7 +744,7 @@ const AboutFinder = ({ item, onSelect, viewMode = "grid" }: { item: PreviewItem;
 
   return (
     <div className="grid gap-4" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 420px), 1fr))" }}>
-      <FinderCard item={item} onSelect={onSelect} onContextMenu={(e, itm) => { e.preventDefault(); e.stopPropagation(); setContextMenu({x: e.clientX, y: e.clientY, item: itm}); }} transparent={true} className="w-full">
+      <FinderCard item={item} onSelect={onSelect} onContextMenu={onContextMenu} transparent={true} className="w-full">
         <div className="p-5">
           <div className="flex items-center gap-4">
             <VisualImage src={item.image} alt={item.title} className="h-24 w-24 shrink-0 rounded-full border border-white/18 bg-white/[0.06]" style={item.imageStyle} />
@@ -754,13 +757,15 @@ const AboutFinder = ({ item, onSelect, viewMode = "grid" }: { item: PreviewItem;
           <p className="mt-5 text-sm leading-relaxed text-white/68">{item.description}</p>
         </div>
       </FinderCard>
-      <FinderGrid minCardWidth={90}>
+      <FinderGrid minCardWidth={160}>
         {stats.map(({ title, body, image }) => (
-          <FinderCard key={title} item={{ ...item, id: `stat-${title}`, title, subtitle: "Quick Stat", description: body, kicker: "Profile", image, bullets: [body, "Click for more details in the respective section."] }} onSelect={onSelect} onContextMenu={(e, itm) => { e.preventDefault(); e.stopPropagation(); setContextMenu({x: e.clientX, y: e.clientY, item: itm}); }}>
-            <div className="p-4">
-              <img src={image} alt={title} className="h-7 w-7 object-contain drop-shadow-md" />
-              <h3 className="mt-3 text-base font-bold text-white">{title}</h3>
-              <p className="mt-1 text-[12px] leading-relaxed text-white/58">{body}</p>
+          <FinderCard key={title} item={{ ...item, id: `stat-${title}`, title, subtitle: "Quick Stat", description: body, kicker: "Profile", image, bullets: [body, "Click for more details in the respective section."] }} onSelect={onSelect} onContextMenu={onContextMenu}>
+            <div className="flex h-full flex-col justify-between p-4">
+              <div>
+                <VisualImage src={image} alt={title} className="h-8 w-8 bg-transparent" imgClassName="object-contain drop-shadow-md" />
+                <h3 className="mt-4 text-base font-bold text-white">{title}</h3>
+              </div>
+              <p className="mt-2 text-[12px] leading-relaxed text-white/58">{body}</p>
             </div>
           </FinderCard>
         ))}
@@ -769,7 +774,7 @@ const AboutFinder = ({ item, onSelect, viewMode = "grid" }: { item: PreviewItem;
   );
 };
 
-const SkillsFinder = ({ onSelect, viewMode = "grid" }: { onSelect: (item: PreviewItem) => void; viewMode?: "grid" | "list" }) => (
+const SkillsFinder = ({ onSelect, onContextMenu, viewMode = "grid" }: { onSelect: (item: PreviewItem) => void; onContextMenu?: (e: React.MouseEvent, item: PreviewItem) => void; viewMode?: "grid" | "list" }) => (
   <div className="space-y-5">
     {SKILLS.map((category) => (
       <div key={category.category}>
@@ -798,7 +803,7 @@ const SkillsFinder = ({ onSelect, viewMode = "grid" }: { onSelect: (item: Previe
               }))
             };
             return (
-              <FinderCard key={skill.skill_name} item={item} onSelect={onSelect} onContextMenu={(e, itm) => { e.preventDefault(); e.stopPropagation(); setContextMenu({x: e.clientX, y: e.clientY, item: itm}); }} transparent={true} className="w-full">
+              <FinderCard key={skill.skill_name} item={item} onSelect={onSelect} onContextMenu={onContextMenu} transparent={true} className="w-full">
                 {viewMode === "grid" ? (
                   <SmallFinderTile item={item} isSkill />
                 ) : (
@@ -825,7 +830,7 @@ const SkillsFinder = ({ onSelect, viewMode = "grid" }: { onSelect: (item: Previe
   </div>
 );
 
-const PhotosFinder = ({ onSelect, openPhotos, viewMode = "grid" }: { onSelect: (item: PreviewItem) => void; openPhotos: () => void; viewMode?: "grid" | "list" }) => {
+const PhotosFinder = ({ onSelect, onContextMenu, openPhotos, viewMode = "grid" }: { onSelect: (item: PreviewItem) => void; onContextMenu?: (e: React.MouseEvent, item: PreviewItem) => void; openPhotos: () => void; viewMode?: "grid" | "list" }) => {
   const albums = ["Hackathons", "College Events", "Esports Tournaments", "Certificates", "Personal Highlights"];
   return (
     <FinderGrid minCardWidth={viewMode === "grid" ? 90 : 320}>
@@ -840,7 +845,7 @@ const PhotosFinder = ({ onSelect, openPhotos, viewMode = "grid" }: { onSelect: (
           actions: [{ label: "Open Photos", onClick: openPhotos }],
         };
         return (
-          <FinderCard key={album} item={item} onSelect={onSelect} onContextMenu={(e, itm) => { e.preventDefault(); e.stopPropagation(); setContextMenu({x: e.clientX, y: e.clientY, item: itm}); }} transparent={true} className="w-full">
+          <FinderCard key={album} item={item} onSelect={onSelect} onContextMenu={onContextMenu} transparent={true} className="w-full">
             <div onDoubleClick={openPhotos} className="h-full">
               {viewMode === "grid" ? (
                 <SmallFinderTile item={item} />
@@ -861,15 +866,15 @@ const PhotosFinder = ({ onSelect, openPhotos, viewMode = "grid" }: { onSelect: (
   );
 };
 
-const ResumeFinder = ({ item, onSelect, viewMode = "grid" }: { item: PreviewItem; onSelect: (item: PreviewItem) => void; viewMode?: "grid" | "list" }) => (
+const ResumeFinder = ({ item, onSelect, onContextMenu, viewMode = "grid" }: { item: PreviewItem; onSelect: (item: PreviewItem) => void; onContextMenu?: (e: React.MouseEvent, item: PreviewItem) => void; viewMode?: "grid" | "list" }) => (
   viewMode === "grid" ? (
     <FinderGrid minCardWidth={90}>
-      <FinderCard item={item} onSelect={onSelect} onContextMenu={(e, itm) => { e.preventDefault(); e.stopPropagation(); setContextMenu({x: e.clientX, y: e.clientY, item: itm}); }} transparent={true} className="w-full">
+      <FinderCard item={item} onSelect={onSelect} onContextMenu={onContextMenu} transparent={true} className="w-full">
         <SmallFinderTile item={item} />
       </FinderCard>
     </FinderGrid>
   ) : (
-    <FinderCard item={item} onSelect={onSelect} onContextMenu={(e, itm) => { e.preventDefault(); e.stopPropagation(); setContextMenu({x: e.clientX, y: e.clientY, item: itm}); }} className="w-full max-w-2xl">
+    <FinderCard item={item} onSelect={onSelect} onContextMenu={onContextMenu} className="w-full max-w-2xl">
       <div className="bg-white p-7 text-neutral-900">
         <div className="border-b border-neutral-200 pb-4 text-center">
           <h2 className="text-2xl font-bold uppercase tracking-tight">{PERSONAL_INFO.name}</h2>
@@ -885,7 +890,7 @@ const ResumeFinder = ({ item, onSelect, viewMode = "grid" }: { item: PreviewItem
   )
 );
 
-const ContactFinder = ({ onSelect, viewMode = "grid" }: { onSelect: (item: PreviewItem) => void; viewMode?: "grid" | "list" }) => {
+const ContactFinder = ({ onSelect, onContextMenu, viewMode = "grid" }: { onSelect: (item: PreviewItem) => void; onContextMenu?: (e: React.MouseEvent, item: PreviewItem) => void; viewMode?: "grid" | "list" }) => {
   const items: PreviewItem[] = [
     { id: "contact-email", title: SOCIALS.email, subtitle: "Email", image: "/icons/mail.png", kicker: "Contact", description: "Primary email for project, internship, and collaboration inquiries.", actions: [{ label: "Send Email", href: `mailto:${SOCIALS.email}` }] },
     { id: "contact-github", title: "GitHub", subtitle: "@dr5t", image: "/icons/github.png", kicker: "Social", description: "Source code, experiments, and shipped repositories.", actions: [{ label: "Open GitHub", href: SOCIALS.github }] },
@@ -896,7 +901,7 @@ const ContactFinder = ({ onSelect, viewMode = "grid" }: { onSelect: (item: Previ
     return (
       <FinderGrid minCardWidth={90}>
         {items.map((item) => (
-          <FinderCard key={item.id} item={item} onSelect={onSelect} onContextMenu={(e, itm) => { e.preventDefault(); e.stopPropagation(); setContextMenu({x: e.clientX, y: e.clientY, item: itm}); }} transparent={true} className="w-full">
+          <FinderCard key={item.id} item={item} onSelect={onSelect} onContextMenu={onContextMenu} transparent={true} className="w-full">
             <SmallFinderTile item={item} />
           </FinderCard>
         ))}
@@ -907,7 +912,7 @@ const ContactFinder = ({ onSelect, viewMode = "grid" }: { onSelect: (item: Previ
   return (
     <div className="grid gap-4" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 320px), 1fr))" }}>
       {items.map((item) => (
-        <FinderCard key={item.id} item={item} onSelect={onSelect} onContextMenu={(e, itm) => { e.preventDefault(); e.stopPropagation(); setContextMenu({x: e.clientX, y: e.clientY, item: itm}); }} transparent={true} className="w-full">
+        <FinderCard key={item.id} item={item} onSelect={onSelect} onContextMenu={onContextMenu} transparent={true} className="w-full">
           <div className="flex min-h-[132px] gap-4 p-4">
             <VisualImage src={item.image} alt={item.title} className="h-24 w-24 shrink-0 rounded-2xl bg-white/[0.06]" imgClassName="object-contain p-4" />
             <div className="min-w-0 flex-1">

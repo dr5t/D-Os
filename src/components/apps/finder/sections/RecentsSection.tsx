@@ -77,7 +77,7 @@ export const RecentsSection: React.FC = () => {
     openApp(file.targetApp);
   };
 
-  const viewMode = useFinderStore((state) => state.viewMode);
+  const viewMode = useFinderStore((state) => state.viewModes["recents"] || "grid");
 
   if (viewMode === "list") {
     return (
