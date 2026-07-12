@@ -7,7 +7,7 @@ import Image from "next/image";
 import { 
   Wifi, WifiOff, Volume2, VolumeX, Battery, BatteryCharging, 
   Search, Sun, Moon, Bell, Settings as SettingsIcon,
-  Unlock, RotateCcw, SlidersHorizontal
+  Unlock, RotateCcw, SlidersHorizontal, Bluetooth, BluetoothOff
 } from "lucide-react";
 import { FinderSection } from "@/types";
 
@@ -19,6 +19,8 @@ interface MenuBarProps {
 export const MenuBar: React.FC<MenuBarProps> = ({ isFullscreen, onToggleFullscreen }) => {
   const {
     theme, setTheme, wifiOn, setWifiOn, soundVolume, setSoundVolume,
+    bluetoothOn, setBluetoothOn, desktopBrightness, setDesktopBrightness,
+    wallpaperSharpness, setWallpaperSharpness, desktopWidgetsEnabled, setDesktopWidgetsEnabled,
     batteryLevel, batteryCharging, setPhase, restartWorkspace, openApp,
     setSpotlightOpen, setNotificationCenterOpen, notificationCenterOpen,
     notifications, focusedWindowId, minimizeApp, maximizeApp
@@ -221,13 +223,84 @@ export const MenuBar: React.FC<MenuBarProps> = ({ isFullscreen, onToggleFullscre
           <Search className="w-3.5 h-3.5" />
         </button>
 
-        <button
-          onClick={() => openApp("settings")}
-          className="hover:bg-white/12 p-1 rounded cursor-pointer transition-colors"
-          title="Control Center"
-        >
-          <SlidersHorizontal className="w-3.5 h-3.5" />
-        </button>
+        <div className="relative">
+          <button
+            onClick={() => toggleDropdown("Control Center")}
+            className={`hover:bg-white/12 p-1 rounded cursor-pointer transition-colors ${
+              activeDropdown === "Control Center" ? "bg-white/18" : ""
+            }`}
+            title="Control Center"
+          >
+            <SlidersHorizontal className="w-3.5 h-3.5" />
+          </button>
+
+          {activeDropdown === "Control Center" && (
+            <div className="absolute right-0 top-7 w-[318px] rounded-[18px] border border-white/18 bg-neutral-950/72 p-3 text-white shadow-[0_24px_70px_rgba(0,0,0,0.42)] backdrop-blur-2xl backdrop-saturate-200">
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  onClick={() => setWifiOn(!wifiOn)}
+                  className={`flex items-center gap-2 rounded-[14px] p-3 text-left transition ${
+                    wifiOn ? "bg-sky-500 text-white" : "bg-white/10 text-white/72 hover:bg-white/14"
+                  }`}
+                >
+                  {wifiOn ? <Wifi className="h-4 w-4" /> : <WifiOff className="h-4 w-4" />}
+                  <span className="text-[13px] font-semibold">Wi-Fi</span>
+                </button>
+                <button
+                  onClick={() => setBluetoothOn(!bluetoothOn)}
+                  className={`flex items-center gap-2 rounded-[14px] p-3 text-left transition ${
+                    bluetoothOn ? "bg-sky-500 text-white" : "bg-white/10 text-white/72 hover:bg-white/14"
+                  }`}
+                >
+                  {bluetoothOn ? <Bluetooth className="h-4 w-4" /> : <BluetoothOff className="h-4 w-4" />}
+                  <span className="text-[13px] font-semibold">Bluetooth</span>
+                </button>
+              </div>
+
+              <div className="mt-3 rounded-[14px] bg-white/10 p-3">
+                <div className="mb-2 flex items-center justify-between text-[12px] font-semibold text-white/84">
+                  <span>Desktop Brightness</span>
+                  <span className="tabular-nums">{desktopBrightness}%</span>
+                </div>
+                <input
+                  type="range"
+                  min="50"
+                  max="125"
+                  step="25"
+                  value={desktopBrightness}
+                  onChange={(e) => setDesktopBrightness(Number(e.target.value))}
+                  className="w-full accent-white"
+                />
+              </div>
+
+              <div className="mt-2 rounded-[14px] bg-white/10 p-3">
+                <div className="mb-2 flex items-center justify-between text-[12px] font-semibold text-white/84">
+                  <span>Wallpaper Sharpness</span>
+                  <span className="tabular-nums">{wallpaperSharpness}px</span>
+                </div>
+                <input
+                  type="range"
+                  min="0"
+                  max="2"
+                  step="1"
+                  value={wallpaperSharpness}
+                  onChange={(e) => setWallpaperSharpness(Number(e.target.value))}
+                  className="w-full accent-white"
+                />
+              </div>
+
+              <button
+                onClick={() => setDesktopWidgetsEnabled(!desktopWidgetsEnabled)}
+                className={`mt-2 flex w-full items-center justify-between rounded-[14px] p-3 text-[13px] font-semibold transition ${
+                  desktopWidgetsEnabled ? "bg-sky-500 text-white" : "bg-white/10 text-white/78 hover:bg-white/14"
+                }`}
+              >
+                <span>Desktop Widgets</span>
+                <span>{desktopWidgetsEnabled ? "Enabled" : "Disabled"}</span>
+              </button>
+            </div>
+          )}
+        </div>
 
         <button
           onClick={() => setWifiOn(!wifiOn)}

@@ -2,7 +2,7 @@
 
 import React from "react";
 import { useWorkspaceStore } from "@/stores/workspace-store";
-import { Folder, Settings, RefreshCw, Moon, Sun, Trash2 } from "lucide-react";
+import { Settings, Image as ImageIcon, PanelTop, Plus } from "lucide-react";
 
 interface ContextMenuProps {
   x: number;
@@ -11,17 +11,11 @@ interface ContextMenuProps {
 }
 
 export const ContextMenu: React.FC<ContextMenuProps> = ({ x, y, onClose }) => {
-  const { openApp, theme, setTheme, restartWorkspace, windows, closeApp } = useWorkspaceStore();
+  const { openApp, desktopWidgetsEnabled, setDesktopWidgetsEnabled } = useWorkspaceStore();
 
   const handleAction = (action: () => void) => {
     action();
     onClose();
-  };
-
-  const closeAll = () => {
-    windows.forEach((win) => {
-      if (win.isOpen) closeApp(win.id);
-    });
   };
 
   return (
@@ -33,8 +27,24 @@ export const ContextMenu: React.FC<ContextMenuProps> = ({ x, y, onClose }) => {
         onClick={() => handleAction(() => openApp("finder"))}
         className="w-full text-left px-3 py-1.5 hover:bg-indigo-600 hover:text-white transition-colors flex items-center gap-2 cursor-pointer"
       >
-        <Folder className="w-3.5 h-3.5" />
-        <span>Open Finder</span>
+        <Plus className="w-3.5 h-3.5" />
+        <span>New Folder</span>
+      </button>
+
+      <button
+        onClick={() => handleAction(() => openApp("settings"))}
+        className="w-full text-left px-3 py-1.5 hover:bg-indigo-600 hover:text-white transition-colors flex items-center gap-2 cursor-pointer"
+      >
+        <ImageIcon className="w-3.5 h-3.5" />
+        <span>Change Wallpaper</span>
+      </button>
+
+      <button
+        onClick={() => handleAction(() => setDesktopWidgetsEnabled(!desktopWidgetsEnabled))}
+        className="w-full text-left px-3 py-1.5 hover:bg-indigo-600 hover:text-white transition-colors flex items-center gap-2 cursor-pointer"
+      >
+        <PanelTop className="w-3.5 h-3.5" />
+        <span>{desktopWidgetsEnabled ? "Hide Widgets" : "Show Widgets"}</span>
       </button>
 
       <button
@@ -42,42 +52,7 @@ export const ContextMenu: React.FC<ContextMenuProps> = ({ x, y, onClose }) => {
         className="w-full text-left px-3 py-1.5 hover:bg-indigo-600 hover:text-white transition-colors flex items-center gap-2 cursor-pointer"
       >
         <Settings className="w-3.5 h-3.5" />
-        <span>System Settings</span>
-      </button>
-
-      <button
-        onClick={() => handleAction(() => setTheme(theme === "dark" ? "light" : "dark"))}
-        className="w-full text-left px-3 py-1.5 hover:bg-indigo-600 hover:text-white transition-colors flex items-center gap-2 cursor-pointer"
-      >
-        {theme === "dark" ? (
-          <>
-            <Sun className="w-3.5 h-3.5" />
-            <span>Switch to Light Mode</span>
-          </>
-        ) : (
-          <>
-            <Moon className="w-3.5 h-3.5" />
-            <span>Switch to Dark Mode</span>
-          </>
-        )}
-      </button>
-
-      <div className="my-1 border-t border-neutral-200 dark:border-neutral-800" />
-
-      <button
-        onClick={() => handleAction(closeAll)}
-        className="w-full text-left px-3 py-1.5 hover:bg-indigo-600 hover:text-white transition-colors flex items-center gap-2 cursor-pointer text-red-500 hover:text-white"
-      >
-        <Trash2 className="w-3.5 h-3.5" />
-        <span>Close All Windows</span>
-      </button>
-
-      <button
-        onClick={() => handleAction(() => restartWorkspace())}
-        className="w-full text-left px-3 py-1.5 hover:bg-indigo-600 hover:text-white transition-colors flex items-center gap-2 cursor-pointer"
-      >
-        <RefreshCw className="w-3.5 h-3.5" />
-        <span>Restart Workspace</span>
+        <span>Desktop Settings</span>
       </button>
     </div>
   );

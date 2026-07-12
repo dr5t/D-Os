@@ -1,230 +1,732 @@
 "use client";
 
 import React from "react";
+import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import { useFinderStore } from "@/stores/finder-store";
+import { useWorkspaceStore } from "@/stores/workspace-store";
 import { FinderSection } from "@/types";
-import { 
-  ChevronLeft, ChevronRight, Grid, List, Search,
-  Clock, User, GraduationCap, Briefcase, Award, Code, Image as ImageIcon, FileText,
-  Mail
+import {
+  Award,
+  Briefcase,
+  Calendar,
+  ChevronLeft,
+  ChevronRight,
+  Code,
+  ExternalLink,
+  FileText,
+  Folder,
+  GraduationCap,
+  Grid,
+  Image as ImageIcon,
+  Info,
+  Link as LinkIcon,
+  List,
+  Mail,
+  MapPin,
+  Search,
+  Sparkles,
+  User,
+  X,
 } from "lucide-react";
+import {
+  AMBASSADOR_ROLES,
+  EXPERIENCE,
+  INTERNSHIPS,
+  PERSONAL_INFO,
+  PROJECTS,
+  SKILLS,
+  SOCIALS,
+} from "@/data/portfolio-data";
 
-// Import sections
-import { RecentsSection } from "./sections/RecentsSection";
-import { AboutSection } from "./sections/AboutSection";
-import { EducationSection } from "./sections/EducationSection";
-import { ExperienceSection } from "./sections/ExperienceSection";
-import { SkillsSection } from "./sections/SkillsSection";
-import { ProjectsSection } from "./sections/ProjectsSection";
-import { PhotosSection } from "./sections/PhotosSection";
-import { ResumeSection } from "./sections/ResumeSection";
-import { AchievementsSection } from "./sections/AchievementsSection";
-import { ContactSection } from "./sections/ContactSection";
+type PreviewItem = {
+  id: string;
+  title: string;
+  subtitle: string;
+  image: string;
+  kicker: string;
+  description: string;
+  meta?: string;
+  bullets?: string[];
+  actions?: { label: string; href?: string; onClick?: () => void }[];
+};
 
-export const FinderApp: React.FC = () => {
-  const { 
-    activeSection, viewMode, searchQuery, history, historyIndex,
-    setActiveSection, setViewMode, setSearchQuery, navigateBack, navigateForward 
-  } = useFinderStore();
+const fallbackImage = "/wallpaper.png";
 
-  const sidebarItems = [
-    { id: "recents", label: "Recents", icon: Clock },
-    { id: "about", label: "About Me", icon: User },
-    { id: "education", label: "Education", icon: GraduationCap },
-    { id: "experience", label: "Experience", icon: Briefcase },
-    { id: "skills", label: "Skills", icon: Code },
-    { id: "projects", label: "Projects", icon: FolderGridIcon },
-    { id: "photos", label: "Photos", icon: ImageIcon },
-    { id: "resume", label: "Resume", icon: FileText },
-    { id: "achievements", label: "Achievements", icon: Award },
-    { id: "contact", label: "Contact", icon: Mail }
-  ] as const;
+const sidebarItems = [
+  { id: "recents", label: "Recents", icon: Folder },
+  { id: "about", label: "About Me", icon: User },
+  { id: "education", label: "Education", icon: GraduationCap },
+  { id: "experience", label: "Experience", icon: Briefcase },
+  { id: "skills", label: "Skills", icon: Code },
+  { id: "projects", label: "Projects", icon: Grid },
+  { id: "photos", label: "Photos", icon: ImageIcon },
+  { id: "resume", label: "Resume", icon: FileText },
+  { id: "achievements", label: "Achievements", icon: Award },
+  { id: "contact", label: "Contact", icon: Mail },
+] as const;
 
-  // Custom helper icon
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  function FolderGridIcon(props: any) {
-    return <Code {...props} />;
+const imageForCompany = (company: string) => {
+  const key = company.toLowerCase();
+  if (key.includes("google")) return "https://img.icons8.com/color/512/google-logo.png";
+  if (key.includes("microsoft")) return "https://img.icons8.com/color/512/microsoft.png";
+  if (key.includes("paytm")) return "https://img.icons8.com/color/512/paytm.png";
+  if (key.includes("aws")) return "https://img.icons8.com/color/512/amazon-web-services.png";
+  if (key.includes("bgmi")) return "https://img.icons8.com/color/512/controller.png";
+  if (key.includes("oneplus")) return "https://img.icons8.com/color/512/smartphone.png";
+  return "https://img.icons8.com/color/512/code.png";
+};
+
+const imageForSkill = (skillName: string) => {
+  const key = skillName.toLowerCase();
+  if (key.includes("html")) return "https://img.icons8.com/color/512/html-5.png";
+  if (key.includes("css") && !key.includes("tailwind")) return "https://img.icons8.com/color/512/css3.png";
+  if (key.includes("javascript")) return "https://img.icons8.com/color/512/javascript.png";
+  if (key.includes("typescript")) return "https://img.icons8.com/color/512/typescript.png";
+  if (key.includes("react")) return "https://img.icons8.com/color/512/react-native.png";
+  if (key.includes("next")) return "https://img.icons8.com/color/512/nextjs.png";
+  if (key.includes("tailwind")) return "https://img.icons8.com/color/512/tailwindcss.png";
+  if (key.includes("node")) return "https://img.icons8.com/color/512/nodejs.png";
+  if (key.includes("express")) return "https://img.icons8.com/ios/512/express-js.png";
+  if (key.includes("mongodb")) return "https://img.icons8.com/color/512/mongodb.png";
+  if (key.includes("postgres")) return "https://img.icons8.com/color/512/postgreesql.png";
+  if (key.includes("firebase")) return "https://img.icons8.com/color/512/firebase.png";
+  if (key.includes("mysql")) return "https://img.icons8.com/color/512/mysql-logo.png";
+  if (key.includes("docker")) return "https://img.icons8.com/color/512/docker.png";
+  if (key.includes("figma")) return "https://img.icons8.com/color/512/figma.png";
+  if (key.includes("github") || key.includes("git")) return "https://img.icons8.com/ios-filled/512/github.png";
+  if (key === "go") return "https://img.icons8.com/color/512/golang.png";
+  return "https://img.icons8.com/color/512/code.png";
+};
+
+const VisualImage = ({
+  src,
+  alt,
+  className = "",
+  imgClassName = "object-cover",
+}: {
+  src: string;
+  alt: string;
+  className?: string;
+  imgClassName?: string;
+}) => {
+  const [failed, setFailed] = React.useState(false);
+  const source = failed ? fallbackImage : src;
+
+  if (source.startsWith("/")) {
+    return (
+      <div className={`relative overflow-hidden ${className}`}>
+        <Image src={source} alt={alt} fill sizes="420px" className={imgClassName} onError={() => setFailed(true)} unoptimized />
+      </div>
+    );
   }
 
-  const renderSectionContent = () => {
-    if (searchQuery.trim()) {
-      const matches = sidebarItems.filter((item) =>
-        `${item.label} ${item.id}`.toLowerCase().includes(searchQuery.toLowerCase())
-      );
+  return (
+    <div className={`relative overflow-hidden ${className}`}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={source} alt={alt} onError={() => setFailed(true)} className={`h-full w-full ${imgClassName}`} />
+    </div>
+  );
+};
 
-      return (
-        <div className="flex flex-col gap-2">
-          {matches.map((item) => {
-            const Icon = item.icon;
-            return (
-              <button
-                key={item.id}
-                onClick={() => setActiveSection(item.id as FinderSection)}
-                className="flex items-center gap-3 rounded-lg px-3 py-2 text-left text-sm font-semibold hover:bg-neutral-200/60 dark:hover:bg-neutral-800/40"
-              >
-                <Icon className="h-4 w-4 text-neutral-500" />
-                {item.label}
-              </button>
-            );
-          })}
-          {matches.length === 0 && <div className="p-4 text-sm opacity-60">No results</div>}
-        </div>
-      );
-    }
+const FinderCard = ({
+  item,
+  onSelect,
+  children,
+  className = "",
+}: {
+  item: PreviewItem;
+  onSelect: (item: PreviewItem) => void;
+  children: React.ReactNode;
+  className?: string;
+}) => (
+  <motion.button
+    type="button"
+    whileHover={{ scale: 1.02 }}
+    whileTap={{ scale: 0.985 }}
+    transition={{ type: "spring", stiffness: 360, damping: 28 }}
+    onClick={() => onSelect(item)}
+    className={`group cursor-pointer overflow-hidden rounded-2xl border border-white/10 bg-white/[0.055] text-left shadow-[0_14px_34px_rgba(0,0,0,0.24)] transition duration-200 hover:border-sky-300/35 hover:bg-white/[0.085] hover:shadow-[0_18px_46px_rgba(56,189,248,0.13)] ${className}`}
+  >
+    {children}
+  </motion.button>
+);
+
+export const FinderApp: React.FC = () => {
+  const {
+    activeSection,
+    viewMode,
+    searchQuery,
+    history,
+    historyIndex,
+    setActiveSection,
+    setViewMode,
+    setSearchQuery,
+    navigateBack,
+    navigateForward,
+  } = useFinderStore();
+  const openApp = useWorkspaceStore((state) => state.openApp);
+  const [preview, setPreview] = React.useState<PreviewItem | null>(null);
+
+  const activeLabel = sidebarItems.find((item) => item.id === activeSection)?.label ?? "Finder";
+
+  const projectItems: PreviewItem[] = PROJECTS.map((project, index) => ({
+    id: `project-${index}`,
+    title: project.title,
+    subtitle: project.techStack?.join(" • ") ?? "Project",
+    image: project.image,
+    kicker: "Project",
+    description: project.details ?? project.description,
+    meta: project.featured ? "Featured build" : "Portfolio build",
+    bullets: [
+      project.description,
+      `Stack: ${project.techStack?.join(", ") ?? "Modern web stack"}`,
+      "Designed as a polished, production-facing experience.",
+    ],
+    actions: [
+      { label: "Open Project", href: project.link },
+      { label: "Source", href: project.github },
+    ],
+  }));
+
+  const achievementItems: PreviewItem[] = AMBASSADOR_ROLES.map((role, index) => ({
+    id: `achievement-${index}`,
+    title: role.title,
+    subtitle: role.company,
+    image: role.icon || imageForCompany(role.company),
+    kicker: "Achievement",
+    description: role.description,
+    meta: "Campus leadership",
+    bullets: [
+      "Brand representation and student outreach.",
+      "Community activation, awareness, and peer enablement.",
+      "Impact through workshops, campaigns, and participation drives.",
+    ],
+    actions: [{ label: "View Details" }, { label: "Certificate" }],
+  }));
+
+  const experienceItems: PreviewItem[] = [...INTERNSHIPS, ...EXPERIENCE].map((item, index) => {
+    const meta = "date" in item && typeof item.date === "string" ? item.date : "Internship";
+
+    return {
+      id: `experience-${index}`,
+      title: item.title,
+      subtitle: item.company,
+      image: item.icon,
+      kicker: index < INTERNSHIPS.length ? "Work Experience" : "Hackathon",
+      description: item.description,
+      meta,
+      bullets: [
+        "Hands-on practical work across modern development workflows.",
+        "Collaboration, delivery, and technical learning under real constraints.",
+      ],
+      actions: [{ label: "View Details" }],
+    };
+  });
+
+  const educationItem: PreviewItem = {
+    id: "education-main",
+    title: PERSONAL_INFO.education.university,
+    subtitle: PERSONAL_INFO.education.degree,
+    image: "/wallpaper.png",
+    kicker: "Education",
+    description: `${PERSONAL_INFO.education.degree}, focused on software engineering, web development, databases, and modern system architecture.`,
+    meta: PERSONAL_INFO.education.timeline,
+    bullets: PERSONAL_INFO.education.courses,
+    actions: [{ label: "View Courses" }],
+  };
+
+  const aboutItem: PreviewItem = {
+    id: "about-main",
+    title: PERSONAL_INFO.name,
+    subtitle: PERSONAL_INFO.subtitle,
+    image: "/login-icon.jpeg",
+    kicker: "Profile",
+    description: PERSONAL_INFO.about.intro,
+    meta: PERSONAL_INFO.address,
+    bullets: [PERSONAL_INFO.about.goals, PERSONAL_INFO.about.focus, PERSONAL_INFO.about.journey],
+    actions: [
+      { label: "GitHub", href: SOCIALS.github },
+      { label: "LinkedIn", href: SOCIALS.linkedin },
+      { label: "Contact", href: `mailto:${SOCIALS.email}` },
+    ],
+  };
+
+  const resumeItem: PreviewItem = {
+    id: "resume-main",
+    title: "Shaurya_Tiwari_Resume.pdf",
+    subtitle: PERSONAL_INFO.subtitle,
+    image: "/icons/notes.png",
+    kicker: "Resume",
+    description: "A compact professional summary covering education, internships, leadership roles, projects, and contact channels.",
+    meta: "PDF document",
+    bullets: ["Full-stack developer", "Google Gemini Campus Ambassador", "AWS Builder Group Lead"],
+    actions: [{ label: "Download", href: "/resume.pdf" }, { label: "Print", onClick: () => window.print() }],
+  };
+
+  const renderSearchResults = () => {
+    const query = searchQuery.toLowerCase();
+    const matches = [...projectItems, ...achievementItems, ...experienceItems, educationItem, aboutItem, resumeItem].filter((item) =>
+      `${item.title} ${item.subtitle} ${item.description}`.toLowerCase().includes(query)
+    );
+
+    return (
+      <FinderGrid>
+        {matches.map((item) => (
+          <FinderCard key={item.id} item={item} onSelect={setPreview}>
+            <SmallFinderTile item={item} />
+          </FinderCard>
+        ))}
+        {matches.length === 0 && <div className="p-4 text-sm text-white/52">No Finder items match your search.</div>}
+      </FinderGrid>
+    );
+  };
+
+  const renderSection = () => {
+    if (searchQuery.trim()) return renderSearchResults();
 
     switch (activeSection) {
-      case "recents":
-        return <RecentsSection />;
       case "about":
-        return <AboutSection />;
+        return <AboutFinder item={aboutItem} onSelect={setPreview} />;
       case "education":
-        return <EducationSection />;
+        return <EducationFinder item={educationItem} onSelect={setPreview} />;
       case "experience":
-        return <ExperienceSection />;
+        return <TimelineFinder items={experienceItems} onSelect={setPreview} />;
       case "skills":
-        return <SkillsSection />;
+        return <SkillsFinder onSelect={setPreview} />;
       case "projects":
-        return <ProjectsSection />;
+        return <ProjectsFinder items={projectItems} onSelect={setPreview} />;
       case "photos":
-        return <PhotosSection />;
+        return <PhotosFinder onSelect={setPreview} openPhotos={() => openApp("photos")} />;
       case "resume":
-        return <ResumeSection />;
+        return <ResumeFinder item={resumeItem} onSelect={setPreview} />;
       case "achievements":
-        return <AchievementsSection />;
+        return <AchievementsFinder items={achievementItems} onSelect={setPreview} />;
       case "contact":
-        return <ContactSection />;
+        return <ContactFinder onSelect={setPreview} />;
+      case "recents":
       default:
-        return <RecentsSection />;
+        return (
+          <FinderGrid>
+            {[aboutItem, projectItems[0], projectItems[1], achievementItems[0], educationItem, resumeItem].map((item) => (
+              <FinderCard key={item.id} item={item} onSelect={setPreview}>
+                <SmallFinderTile item={item} />
+              </FinderCard>
+            ))}
+          </FinderGrid>
+        );
     }
   };
 
-  // Generate breadcrumb layout: "Finder > Section"
-  const activeLabel = sidebarItems.find(item => item.id === activeSection)?.label ?? "Finder";
-
   return (
-    <div className="flex h-full text-neutral-800 dark:text-neutral-200 text-xs">
-      {/* Sidebar Navigation */}
-      <div className="w-48 bg-neutral-200/30 dark:bg-neutral-950/20 border-r border-neutral-300/30 dark:border-neutral-800/35 p-3 flex flex-col justify-between shrink-0 select-none">
-        <div className="flex flex-col gap-4">
-          {/* Favorites Group */}
-          <div>
-            <div className="text-[10px] font-bold text-neutral-400 uppercase tracking-wider px-2 mb-1">
-              Favorites
-            </div>
-            <div className="flex flex-col gap-0.5">
-              {sidebarItems.map((item) => {
-                const Icon = item.icon;
-                const isSelected = activeSection === item.id;
-                return (
-                  <motion.button
-                    key={item.id}
-                    whileHover={{ x: 3 }}
-                    whileTap={{ scale: 0.98 }}
-                    onClick={() => setActiveSection(item.id as FinderSection)}
-                    className={`w-full text-left px-2.5 py-1.5 rounded-md flex items-center gap-2 cursor-pointer transition-colors duration-150 ${
-                      isSelected
-                        ? "bg-indigo-600 text-white font-bold"
-                        : "hover:bg-neutral-200/70 dark:hover:bg-neutral-800/30"
-                    }`}
-                  >
-                    <Icon className="w-3.5 h-3.5" />
-                    <span>{item.label}</span>
-                  </motion.button>
-                );
-              })}
-            </div>
+    <div className="flex h-full overflow-hidden bg-[#0f1115] text-xs text-white">
+      <aside className="flex w-52 shrink-0 flex-col justify-between border-r border-white/10 bg-[#16181f] p-3 select-none">
+        <div>
+          <div className="px-2 pb-2 text-[10px] font-bold uppercase tracking-[0.14em] text-white/38">Favorites</div>
+          <div className="space-y-1">
+            {sidebarItems.map((item) => {
+              const Icon = item.icon;
+              const selected = activeSection === item.id;
+              return (
+                <motion.button
+                  key={item.id}
+                  whileHover={{ x: 2 }}
+                  transition={{ duration: 0.2 }}
+                  onClick={() => {
+                    setActiveSection(item.id as FinderSection);
+                    setPreview(null);
+                  }}
+                  className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left transition duration-200 ${
+                    selected
+                      ? "bg-white/14 text-white shadow-[0_0_24px_rgba(125,211,252,0.16),inset_0_1px_0_rgba(255,255,255,0.16)] backdrop-blur-xl"
+                      : "text-white/58 hover:bg-white/[0.08] hover:text-white/86"
+                  }`}
+                >
+                  <Icon className={`h-4 w-4 ${selected ? "text-sky-300" : "text-white/46"}`} />
+                  <span className="font-semibold">{item.label}</span>
+                </motion.button>
+              );
+            })}
           </div>
         </div>
 
-        {/* Small storage stats at bottom */}
-        <div className="px-2 opacity-50 text-[10px] leading-tight select-none">
-          Mac HD: 84 GB free / 512 GB
+        <div className="rounded-xl border border-white/8 bg-white/[0.04] p-3 text-[10px] leading-relaxed text-white/44">
+          Mac HD<br />
+          84 GB free / 512 GB
         </div>
-      </div>
+      </aside>
 
-      {/* Main Content Area */}
-      <div className="flex-1 flex flex-col overflow-hidden bg-white/40 dark:bg-neutral-900/10">
-        {/* Toolbar */}
-        <div className="h-12 bg-neutral-200/40 dark:bg-neutral-900/50 border-b border-neutral-300/30 dark:border-neutral-800/40 flex items-center justify-between px-4 shrink-0 select-none">
-          {/* Back & Forward + Breadcrumbs */}
+      <section className="flex min-w-0 flex-1 flex-col overflow-hidden">
+        <div className="flex h-12 shrink-0 items-center justify-between border-b border-white/10 bg-[#111318] px-4">
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-1">
-              <button
-                onClick={navigateBack}
-                disabled={historyIndex <= 0}
-                className="p-1 hover:bg-black/5 dark:hover:bg-white/10 rounded cursor-pointer disabled:opacity-30 disabled:cursor-default transition-colors"
-              >
-                <ChevronLeft className="w-4 h-4" />
+              <button onClick={navigateBack} disabled={historyIndex <= 0} className="rounded-lg p-1.5 text-white/76 transition hover:bg-white/8 disabled:opacity-28">
+                <ChevronLeft className="h-4 w-4" />
               </button>
-              <button
-                onClick={navigateForward}
-                disabled={historyIndex >= history.length - 1}
-                className="p-1 hover:bg-black/5 dark:hover:bg-white/10 rounded cursor-pointer disabled:opacity-30 disabled:cursor-default transition-colors"
-              >
-                <ChevronRight className="w-4 h-4" />
+              <button onClick={navigateForward} disabled={historyIndex >= history.length - 1} className="rounded-lg p-1.5 text-white/76 transition hover:bg-white/8 disabled:opacity-28">
+                <ChevronRight className="h-4 w-4" />
               </button>
             </div>
-            
-            {/* Breadcrumb Trail */}
-            <div className="text-[10px] font-semibold text-neutral-500 tracking-wider">
-              Finder &gt; <span className="text-neutral-700 dark:text-neutral-300 font-bold">{activeLabel}</span>
+            <div className="font-semibold text-white/70">
+              Finder <span className="text-white/30">/</span> <span className="text-white">{activeLabel}</span>
             </div>
           </div>
 
-          {/* View Toggles + Search */}
           <div className="flex items-center gap-3">
-            {/* View Grid / List Toggle */}
-            <div className="flex bg-neutral-300/45 dark:bg-neutral-800/40 p-0.5 rounded-lg border border-neutral-300/25 dark:border-neutral-700/20">
-              <button
-                onClick={() => setViewMode("grid")}
-                className={`p-1 rounded-md transition-colors cursor-pointer ${
-                  viewMode === "grid" ? "bg-white dark:bg-neutral-700 shadow-sm" : "opacity-60"
-                }`}
-              >
-                <Grid className="w-3.5 h-3.5" />
+            <div className="flex rounded-lg border border-white/10 bg-white/[0.06] p-0.5">
+              <button onClick={() => setViewMode("grid")} className={`rounded-md p-1.5 transition ${viewMode === "grid" ? "bg-white/14" : "text-white/48"}`}>
+                <Grid className="h-3.5 w-3.5" />
               </button>
-              <button
-                onClick={() => setViewMode("list")}
-                className={`p-1 rounded-md transition-colors cursor-pointer ${
-                  viewMode === "list" ? "bg-white dark:bg-neutral-700 shadow-sm" : "opacity-60"
-                }`}
-              >
-                <List className="w-3.5 h-3.5" />
+              <button onClick={() => setViewMode("list")} className={`rounded-md p-1.5 transition ${viewMode === "list" ? "bg-white/14" : "text-white/48"}`}>
+                <List className="h-3.5 w-3.5" />
               </button>
             </div>
-
-            {/* Quick search input */}
-            <div className="relative flex items-center">
-              <Search className="absolute left-2.5 w-3 h-3 opacity-55" />
+            <div className="relative">
+              <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-white/38" />
               <input
-                type="text"
-                placeholder="Search..."
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-7 pr-3 py-1 bg-neutral-300/45 dark:bg-neutral-800/40 border border-neutral-300/25 dark:border-neutral-700/20 rounded-lg outline-none w-32 focus:w-40 transition-all duration-200 text-xs"
+                onChange={(event) => setSearchQuery(event.target.value)}
+                placeholder="Search"
+                className="h-8 w-40 rounded-lg border border-white/10 bg-white/[0.06] pl-8 pr-3 text-[12px] font-medium text-white outline-none transition focus:w-52 focus:border-sky-300/40"
               />
             </div>
           </div>
         </div>
 
-        {/* Dynamic section renderer */}
-        <div className="flex-1 overflow-hidden bg-white/20 dark:bg-neutral-900/5">
+        <div className="relative flex min-h-0 flex-1 overflow-hidden bg-[#0f1115] bg-[radial-gradient(circle_at_18%_0%,rgba(56,189,248,0.08),transparent_26%)]">
           <AnimatePresence mode="wait">
             <motion.div
-              key={activeSection}
-              initial={{ opacity: 0, y: 10 }}
+              key={`${activeSection}-${searchQuery ? "search" : "section"}`}
+              initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.2, ease: "easeOut" }}
-              className="h-full overflow-auto p-4"
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+              className="min-w-0 flex-1 overflow-auto p-5"
             >
-              {renderSectionContent()}
+              {renderSection()}
             </motion.div>
           </AnimatePresence>
+
+          <PreviewPanel item={preview} onClose={() => setPreview(null)} />
         </div>
-      </div>
+      </section>
     </div>
   );
 };
+
+const FinderGrid = ({ children }: { children: React.ReactNode }) => (
+  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">{children}</div>
+);
+
+const SmallFinderTile = ({ item }: { item: PreviewItem }) => (
+  <div className="p-3">
+    <VisualImage src={item.image} alt={item.title} className="h-32 rounded-xl bg-white/[0.04]" imgClassName="object-cover" />
+    <div className="mt-3">
+      <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-sky-300/80">{item.kicker}</div>
+      <h3 className="mt-1 truncate text-sm font-bold text-white">{item.title}</h3>
+      <p className="mt-1 line-clamp-2 text-[12px] leading-relaxed text-white/58">{item.description}</p>
+    </div>
+  </div>
+);
+
+const ProjectsFinder = ({ items, onSelect }: { items: PreviewItem[]; onSelect: (item: PreviewItem) => void }) => (
+  <FinderGrid>
+    {items.map((item) => (
+      <FinderCard key={item.id} item={item} onSelect={onSelect} className="min-h-[310px]">
+        <VisualImage src={item.image} alt={item.title} className="h-40 bg-white/[0.04]" />
+        <div className="p-4">
+          <div className="flex items-center justify-between gap-3">
+            <h3 className="text-lg font-bold tracking-tight text-white">{item.title}</h3>
+            <span className="rounded-full bg-emerald-400/12 px-2 py-1 text-[10px] font-bold text-emerald-200">{item.meta}</span>
+          </div>
+          <p className="mt-2 line-clamp-2 text-[12px] leading-relaxed text-white/62">{item.description}</p>
+          <div className="mt-3 flex flex-wrap gap-1.5">
+            {item.subtitle.split(" • ").slice(0, 4).map((tech) => (
+              <span key={tech} className="rounded-full border border-white/10 bg-white/[0.06] px-2 py-1 text-[10px] font-semibold text-white/70">
+                {tech}
+              </span>
+            ))}
+          </div>
+          <div className="mt-4 flex gap-2">
+            <span className="rounded-lg bg-sky-400 px-3 py-1.5 text-[11px] font-bold text-sky-950">Open Project</span>
+            <span className="rounded-lg bg-white/10 px-3 py-1.5 text-[11px] font-bold text-white/82">View Details</span>
+          </div>
+        </div>
+      </FinderCard>
+    ))}
+  </FinderGrid>
+);
+
+const AchievementsFinder = ({ items, onSelect }: { items: PreviewItem[]; onSelect: (item: PreviewItem) => void }) => (
+  <div className="space-y-4">
+    {items.map((item, index) => (
+      <FinderCard key={item.id} item={item} onSelect={onSelect}>
+        <div className="flex min-h-[132px] gap-4 p-4">
+          <VisualImage src={item.image} alt={item.title} className="h-24 w-24 shrink-0 rounded-2xl bg-white/[0.06]" imgClassName="object-contain p-4" />
+          <div className="min-w-0 flex-1">
+            <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-amber-200">Timeline {String(index + 1).padStart(2, "0")}</div>
+            <h3 className="mt-1 text-base font-bold text-white">{item.title}</h3>
+            <p className="mt-1 text-[12px] font-semibold text-white/52">{item.subtitle}</p>
+            <p className="mt-2 line-clamp-2 text-[12px] leading-relaxed text-white/62">{item.description}</p>
+          </div>
+          <div className="hidden items-end gap-2 sm:flex">
+            <span className="rounded-lg bg-white/10 px-3 py-1.5 text-[11px] font-bold text-white/78">Certificate</span>
+            <span className="rounded-lg bg-sky-400 px-3 py-1.5 text-[11px] font-bold text-sky-950">View Details</span>
+          </div>
+        </div>
+      </FinderCard>
+    ))}
+  </div>
+);
+
+const TimelineFinder = ({ items, onSelect }: { items: PreviewItem[]; onSelect: (item: PreviewItem) => void }) => (
+  <div className="relative space-y-4 pl-5 before:absolute before:bottom-4 before:left-2 before:top-4 before:w-px before:bg-white/12">
+    {items.map((item) => (
+      <div key={item.id} className="relative before:absolute before:-left-[18px] before:top-6 before:h-3 before:w-3 before:rounded-full before:border before:border-sky-200/80 before:bg-[#0f1115]">
+        <FinderCard item={item} onSelect={onSelect}>
+          <div className="flex gap-4 p-4">
+            <VisualImage src={item.image} alt={item.title} className="h-24 w-28 shrink-0 rounded-2xl bg-white/[0.06]" imgClassName="object-contain p-4" />
+            <div>
+              <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.14em] text-sky-300/80">
+                <Calendar className="h-3 w-3" />
+                {item.meta}
+              </div>
+              <h3 className="mt-1 text-base font-bold text-white">{item.title}</h3>
+              <p className="mt-1 text-[12px] font-semibold text-white/50">{item.subtitle}</p>
+              <p className="mt-2 line-clamp-2 text-[12px] leading-relaxed text-white/62">{item.description}</p>
+            </div>
+          </div>
+        </FinderCard>
+      </div>
+    ))}
+  </div>
+);
+
+const EducationFinder = ({ item, onSelect }: { item: PreviewItem; onSelect: (item: PreviewItem) => void }) => (
+  <div className="space-y-4">
+    <FinderCard item={item} onSelect={onSelect}>
+      <div className="relative h-56">
+        <VisualImage src={item.image} alt={item.title} className="absolute inset-0" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/82 via-black/28 to-transparent" />
+        <div className="absolute bottom-5 left-5 right-5">
+          <div className="mb-2 inline-flex items-center gap-2 rounded-full bg-white/12 px-3 py-1 text-[11px] font-bold text-white backdrop-blur-xl">
+            <MapPin className="h-3.5 w-3.5" />
+            Dehradun, Uttarakhand
+          </div>
+          <h2 className="text-2xl font-bold text-white">{item.title}</h2>
+          <p className="mt-1 text-sm font-semibold text-white/72">{item.subtitle}</p>
+        </div>
+      </div>
+    </FinderCard>
+    <FinderGrid>
+      {PERSONAL_INFO.education.certifications.map((cert, index) => (
+        <FinderCard
+          key={cert}
+          item={{ ...item, id: `cert-${index}`, title: cert, subtitle: "Professional Certification", description: cert, kicker: "Certificate" }}
+          onSelect={onSelect}
+        >
+          <div className="p-4">
+            <Award className="h-8 w-8 text-amber-200" />
+            <h3 className="mt-3 text-sm font-bold text-white">{cert}</h3>
+            <p className="mt-2 text-[12px] text-white/54">Click for Finder preview.</p>
+          </div>
+        </FinderCard>
+      ))}
+    </FinderGrid>
+  </div>
+);
+
+const AboutFinder = ({ item, onSelect }: { item: PreviewItem; onSelect: (item: PreviewItem) => void }) => (
+  <div className="grid gap-4 xl:grid-cols-[1.05fr_0.95fr]">
+    <FinderCard item={item} onSelect={onSelect}>
+      <div className="p-5">
+        <div className="flex items-center gap-4">
+          <VisualImage src={item.image} alt={item.title} className="h-24 w-24 shrink-0 rounded-full border border-white/18 bg-white/[0.06]" />
+          <div>
+            <h2 className="text-2xl font-bold text-white">{item.title}</h2>
+            <p className="mt-1 text-sm font-semibold text-sky-200/80">{item.subtitle}</p>
+            <p className="mt-2 text-[12px] text-white/52">{item.meta}</p>
+          </div>
+        </div>
+        <p className="mt-5 text-sm leading-relaxed text-white/68">{item.description}</p>
+      </div>
+    </FinderCard>
+    <FinderGrid>
+      {[
+        ["Experience", "Internships, hackathons, and campus leadership."],
+        ["Achievements", `${AMBASSADOR_ROLES.length}+ ambassador and community roles.`],
+        ["Projects", `${PROJECTS.length} shipped portfolio projects.`],
+        ["Location", PERSONAL_INFO.address],
+      ].map(([title, body]) => (
+        <FinderCard key={title} item={{ ...item, id: `stat-${title}`, title, subtitle: "Quick Stat", description: body, kicker: "Profile" }} onSelect={onSelect}>
+          <div className="p-4">
+            <Sparkles className="h-6 w-6 text-sky-200" />
+            <h3 className="mt-3 text-base font-bold text-white">{title}</h3>
+            <p className="mt-1 text-[12px] leading-relaxed text-white/58">{body}</p>
+          </div>
+        </FinderCard>
+      ))}
+    </FinderGrid>
+  </div>
+);
+
+const SkillsFinder = ({ onSelect }: { onSelect: (item: PreviewItem) => void }) => (
+  <div className="space-y-5">
+    {SKILLS.map((category) => (
+      <div key={category.category}>
+        <h3 className="mb-3 text-[11px] font-bold uppercase tracking-[0.16em] text-white/44">{category.category}</h3>
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
+          {category.items.map((skill) => {
+            const item: PreviewItem = {
+              id: `skill-${skill.skill_name}`,
+              title: skill.skill_name,
+              subtitle: category.category,
+              image: imageForSkill(skill.skill_name),
+              kicker: "Skill",
+              description: `${skill.skill_name} experience level: ${skill.level ?? 85}%.`,
+              meta: `${skill.level ?? 85}%`,
+              bullets: ["Production practice", "Portfolio project usage", "Continuous learning"],
+            };
+            return (
+              <FinderCard key={skill.skill_name} item={item} onSelect={onSelect}>
+                <div className="p-4">
+                  <VisualImage src={item.image} alt={skill.skill_name} className="h-14 w-14 rounded-2xl bg-white/[0.06]" imgClassName="object-contain p-3" />
+                  <h4 className="mt-4 text-sm font-bold text-white">{skill.skill_name}</h4>
+                  <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/10">
+                    <div className="h-full rounded-full bg-sky-300" style={{ width: `${skill.level ?? 85}%` }} />
+                  </div>
+                  <p className="mt-2 text-[11px] font-semibold text-white/48">{skill.level ?? 85}% experience</p>
+                </div>
+              </FinderCard>
+            );
+          })}
+        </div>
+      </div>
+    ))}
+  </div>
+);
+
+const PhotosFinder = ({ onSelect, openPhotos }: { onSelect: (item: PreviewItem) => void; openPhotos: () => void }) => {
+  const albums = ["Hackathons", "College Events", "Esports Tournaments", "Certificates", "Personal Highlights"];
+  return (
+    <FinderGrid>
+      {albums.map((album, index) => {
+        const item: PreviewItem = {
+          id: `album-${album}`,
+          title: album,
+          subtitle: `${6 + index * 2} items`,
+          image: index % 2 === 0 ? "/wallpaper.png" : "/login-icon.jpeg",
+          kicker: "Photo Album",
+          description: `${album} album in the Photos library. Click to preview, double-click to open Photos.`,
+          actions: [{ label: "Open Photos", onClick: openPhotos }],
+        };
+        return (
+          <FinderCard key={album} item={item} onSelect={onSelect}>
+            <div onDoubleClick={openPhotos}>
+              <VisualImage src={item.image} alt={album} className="h-36 bg-white/[0.04]" />
+              <div className="p-4">
+                <h3 className="text-base font-bold text-white">{album}</h3>
+                <p className="mt-1 text-[12px] text-white/52">{item.subtitle}</p>
+              </div>
+            </div>
+          </FinderCard>
+        );
+      })}
+    </FinderGrid>
+  );
+};
+
+const ResumeFinder = ({ item, onSelect }: { item: PreviewItem; onSelect: (item: PreviewItem) => void }) => (
+  <FinderCard item={item} onSelect={onSelect} className="max-w-2xl">
+    <div className="bg-white p-7 text-neutral-900">
+      <div className="border-b border-neutral-200 pb-4 text-center">
+        <h2 className="text-2xl font-bold uppercase tracking-tight">{PERSONAL_INFO.name}</h2>
+        <p className="mt-1 text-[11px] font-semibold uppercase tracking-wide text-neutral-500">{PERSONAL_INFO.subtitle}</p>
+      </div>
+      <div className="mt-5 space-y-4 text-[12px] leading-relaxed text-neutral-600">
+        <p>{item.description}</p>
+        <p>{PERSONAL_INFO.about.goals}</p>
+        <p className="font-semibold text-neutral-900">Click to open Finder preview, or use Download/Print from the preview panel.</p>
+      </div>
+    </div>
+  </FinderCard>
+);
+
+const ContactFinder = ({ onSelect }: { onSelect: (item: PreviewItem) => void }) => {
+  const items: PreviewItem[] = [
+    { id: "contact-email", title: SOCIALS.email, subtitle: "Email", image: "/icons/mail.png", kicker: "Contact", description: "Primary email for project, internship, and collaboration inquiries.", actions: [{ label: "Send Email", href: `mailto:${SOCIALS.email}` }] },
+    { id: "contact-github", title: "GitHub", subtitle: "@dr5t", image: "/icons/github.png", kicker: "Social", description: "Source code, experiments, and shipped repositories.", actions: [{ label: "Open GitHub", href: SOCIALS.github }] },
+    { id: "contact-linkedin", title: "LinkedIn", subtitle: "Professional profile", image: "/icons/linkedin.png", kicker: "Social", description: "Professional updates, roles, and connection channel.", actions: [{ label: "Open LinkedIn", href: SOCIALS.linkedin }] },
+  ];
+  return (
+    <FinderGrid>
+      {items.map((item) => (
+        <FinderCard key={item.id} item={item} onSelect={onSelect}>
+          <SmallFinderTile item={item} />
+        </FinderCard>
+      ))}
+    </FinderGrid>
+  );
+};
+
+const PreviewPanel = ({ item, onClose }: { item: PreviewItem | null; onClose: () => void }) => (
+  <AnimatePresence>
+    {item && (
+      <motion.aside
+        initial={{ x: 340, opacity: 0 }}
+        animate={{ x: 0, opacity: 1 }}
+        exit={{ x: 340, opacity: 0 }}
+        transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+        className="w-[330px] shrink-0 overflow-auto border-l border-white/10 bg-[#151821] p-4 shadow-[-18px_0_44px_rgba(0,0,0,0.2)]"
+      >
+        <div className="mb-4 flex items-center justify-between">
+          <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-white/38">Preview</div>
+          <button onClick={onClose} className="rounded-lg p-1.5 text-white/52 transition hover:bg-white/10 hover:text-white">
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+        <VisualImage src={item.image} alt={item.title} className="h-44 rounded-2xl bg-white/[0.06]" imgClassName="object-cover" />
+        <div className="mt-4">
+          <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-sky-300/80">{item.kicker}</div>
+          <h2 className="mt-1 text-xl font-bold leading-tight text-white">{item.title}</h2>
+          <p className="mt-1 text-[12px] font-semibold text-white/50">{item.subtitle}</p>
+          {item.meta && (
+            <div className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.06] px-3 py-1 text-[11px] font-bold text-white/64">
+              <Info className="h-3.5 w-3.5" />
+              {item.meta}
+            </div>
+          )}
+          <p className="mt-4 text-[13px] leading-relaxed text-white/66">{item.description}</p>
+          {item.bullets && (
+            <div className="mt-4 space-y-2">
+              {item.bullets.map((bullet) => (
+                <div key={bullet} className="rounded-xl border border-white/8 bg-white/[0.045] p-3 text-[12px] leading-relaxed text-white/62">
+                  {bullet}
+                </div>
+              ))}
+            </div>
+          )}
+          {item.actions && (
+            <div className="mt-5 flex flex-wrap gap-2">
+              {item.actions.map((action) =>
+                action.href ? (
+                  <a key={action.label} href={action.href} target={action.href.startsWith("mailto:") ? undefined : "_blank"} rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-lg bg-sky-400 px-3 py-2 text-[11px] font-bold text-sky-950">
+                    {action.label}
+                    <ExternalLink className="h-3 w-3" />
+                  </a>
+                ) : (
+                  <button key={action.label} onClick={action.onClick} className="inline-flex items-center gap-1.5 rounded-lg bg-white/10 px-3 py-2 text-[11px] font-bold text-white/78 transition hover:bg-white/14">
+                    {action.label}
+                    <LinkIcon className="h-3 w-3" />
+                  </button>
+                )
+              )}
+            </div>
+          )}
+        </div>
+      </motion.aside>
+    )}
+  </AnimatePresence>
+);
+
 export default FinderApp;

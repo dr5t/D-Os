@@ -11,7 +11,7 @@ export const Wallpaper: React.FC = () => {
   const [loadedSrc, setLoadedSrc] = React.useState<string | null>(null);
 
   const isImageWallpaper = wallpaper === "joker" || wallpaper.startsWith("/");
-  const imageSrc = wallpaper === "joker" ? "/joker.jpeg" : wallpaper;
+  const imageSrc = wallpaper === "joker" ? "/wallpaper.png" : wallpaper;
   const loaded = !isImageWallpaper || loadedSrc === imageSrc;
 
   useEffect(() => {
@@ -55,14 +55,16 @@ export const Wallpaper: React.FC = () => {
         <div
           className={`w-full h-full transition-opacity duration-700 ease-out ${loaded ? "opacity-100" : "opacity-0"}`}
           style={{
+            "--desktop-brightness": `${desktopBrightness / 100}`,
+            "--wallpaper-sharpness": `${wallpaperSharpness}px`,
             backgroundImage: `url('${imageSrc}')`,
             backgroundSize: "cover",
             backgroundPosition: "center",
             backgroundRepeat: "no-repeat",
             backgroundColor: "#000000",
-            filter: `brightness(${desktopBrightness / 100}) contrast(1.05) saturate(1.05) blur(${wallpaperSharpness}px)`,
+            filter: "brightness(var(--desktop-brightness)) contrast(1.05) saturate(1.05) blur(var(--wallpaper-sharpness))",
             transform: wallpaperSharpness > 0 ? "scale(1.01)" : "scale(1)"
-          }}
+          } as React.CSSProperties}
         >
         </div>
       ) : (

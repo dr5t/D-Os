@@ -136,7 +136,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
   dockIconRects: {},
   
   theme: "dark",
-  wallpaper: "joker", // default wallpaper option
+  wallpaper: "/wallpaper.png",
   
   soundVolume: 80,
   wifiOn: true,

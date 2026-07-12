@@ -183,19 +183,19 @@ export const SettingsApp: React.FC = () => {
             <h3 className="font-bold text-sm">Desktop Wallpaper</h3>
             <div className="grid grid-cols-2 gap-4">
               <button
-                onClick={() => setWallpaper("joker")}
+                onClick={() => setWallpaper("/wallpaper.png")}
                 className={`overflow-hidden rounded-2xl border text-left cursor-pointer transition-all hover:brightness-110 ${
-                  wallpaper === "joker"
+                  wallpaper === "/wallpaper.png" || wallpaper === "joker"
                     ? "border-indigo-500 shadow-[0_0_0_3px_rgba(99,102,241,0.18)]"
                     : "border-neutral-200/50 dark:border-neutral-800/55"
                 }`}
               >
                 <div
                   className="h-28 bg-cover bg-center"
-                  style={{ backgroundImage: "url('/joker.jpeg')" }}
+                  style={{ backgroundImage: "url('/wallpaper.png')" }}
                 />
                 <div className="p-3 bg-neutral-100/80 dark:bg-neutral-900/80">
-                  <div className="text-xs font-bold">joker.jpeg</div>
+                  <div className="text-xs font-bold">wallpaper.png</div>
                   <div className="mt-0.5 text-[10px] text-neutral-500 dark:text-neutral-400">
                     Active workspace wallpaper
                   </div>

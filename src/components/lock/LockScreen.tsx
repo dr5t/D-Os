@@ -55,8 +55,8 @@ export const LockScreen: React.FC = () => {
 
   useEffect(() => {
     const img = new window.Image();
-    img.src = "/joker.jpeg";
-    img.onerror = () => console.error("Failed to load login wallpaper image: /joker.jpeg");
+    img.src = "/wallpaper.png";
+    img.onerror = () => console.error("Failed to load login wallpaper image: /wallpaper.png");
   }, []);
 
   const handleLoginAction = () => {
@@ -147,7 +147,7 @@ export const LockScreen: React.FC = () => {
               animate={{ scale: isLoggingIn ? 1.16 : 1.1 }}
               transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
               style={{
-                backgroundImage: "url('/joker.jpeg')",
+                backgroundImage: "url('/wallpaper.png')",
                 backgroundSize: "cover",
                 backgroundPosition: "center",
                 backgroundRepeat: "no-repeat"
