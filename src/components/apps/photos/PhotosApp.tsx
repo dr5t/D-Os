@@ -1,8 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
-import { Image as ImageIcon, ChevronLeft, Folder, Maximize2 } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { ChevronLeft, Folder, Maximize2 } from "lucide-react";
+import Image from "next/image";
 
 interface Photo {
   id: string;
@@ -107,9 +107,11 @@ export const PhotosApp: React.FC = () => {
                 className="flex flex-col bg-white dark:bg-[#1a1a24] border border-neutral-200 dark:border-neutral-800/55 p-2 rounded-xl shadow-sm cursor-pointer hover:scale-103 transition-all group relative"
               >
                 <div className="w-full aspect-video rounded-lg overflow-hidden relative bg-neutral-300 dark:bg-neutral-800">
-                  <img
+                  <Image
                     src={photo.url}
                     alt={photo.caption}
+                    fill
+                    unoptimized
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                   />
                   <div className="absolute right-2 bottom-2 p-1 bg-black/60 backdrop-blur rounded text-white opacity-0 group-hover:opacity-100 transition-opacity">
@@ -144,10 +146,12 @@ export const PhotosApp: React.FC = () => {
 
           {/* Centered Image */}
           <div className="flex-1 flex items-center justify-center p-4">
-            <img
+            <Image
               src={selectedPhoto.url}
               alt={selectedPhoto.caption}
-              className="max-w-[85vw] max-h-[70vh] rounded-lg shadow-2xl object-contain border border-white/10"
+              fill
+              unoptimized
+              className="max-w-[90%] max-h-[85vh] object-contain rounded-sm shadow-2xl"
             />
           </div>
 

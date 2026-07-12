@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import { SOCIALS } from "@/data/portfolio-data";
-import { MessageSquare, Users, UserPlus, Compass, ExternalLink, ShieldCheck } from "lucide-react";
+import { MessageSquare, Users, ExternalLink, ShieldCheck } from "lucide-react";
 
 export const DiscordApp: React.FC = () => {
   const servers = [
@@ -91,7 +91,7 @@ export const DiscordApp: React.FC = () => {
               <span>Welcome to dr.5_t community</span>
             </h3>
             <p className="text-xs leading-relaxed opacity-85">
-              This is Shaurya's official Discord workspace. Connect here to talk about web development, AI integration, and esports collaborations.
+              This is Shaurya&apos;s official Discord workspace. Connect here to talk about web development, AI integration, and esports collaborations.
             </p>
           </div>
 

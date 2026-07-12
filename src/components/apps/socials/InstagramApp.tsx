@@ -2,7 +2,8 @@
 
 import React, { useState } from "react";
 import { SOCIALS } from "@/data/portfolio-data";
-import { Grid as GridIcon, Film, Bookmark, User, Heart, MessageCircle, ExternalLink } from "lucide-react";
+import { Grid as GridIcon, Film, Heart, MessageCircle, ExternalLink } from "lucide-react";
+import Image from "next/image";
 import { InstagramIcon } from "@/components/icons/BrandIcons";
 
 interface InstaPost {
@@ -110,9 +111,11 @@ export const InstagramApp: React.FC = () => {
                 onMouseLeave={() => setHoveredPost(null)}
                 className="aspect-square bg-neutral-200 dark:bg-neutral-800 rounded-lg overflow-hidden relative cursor-pointer border border-neutral-200/20 dark:border-neutral-800/20 group"
               >
-                <img
+                <Image
                   src={post.url}
                   alt={post.caption}
+                  fill
+                  unoptimized
                   className="w-full h-full object-cover group-hover:scale-103 transition-transform duration-300"
                 />
                 

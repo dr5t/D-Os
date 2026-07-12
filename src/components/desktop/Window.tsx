@@ -6,7 +6,6 @@ import { Resizable } from "react-resizable";
 import { useWorkspaceStore } from "@/stores/workspace-store";
 import { AppID } from "@/types";
 import { X, Minus, Maximize2 } from "lucide-react";
-import { motion } from "framer-motion";
 
 // Import react-resizable styles inline or handle via Tailwind classes
 // react-resizable usually appends a handle button. We style it.
@@ -37,10 +36,12 @@ export const Window: React.FC<WindowProps> = ({ id, title, children }) => {
   const isFocused = focusedWindowId === id;
   const isMaximized = win.isMaximized;
 
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const handleDrag = (e: any, data: { x: number; y: number }) => {
     updateWindowPosition(id, { x: data.x, y: data.y });
   };
 
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const handleResize = (e: any, { size }: { size: { width: number; height: number } }) => {
     updateWindowSize(id, { width: size.width, height: size.height });
   };

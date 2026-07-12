@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef } from "react";
+import React, {} from "react";
 import Draggable from "react-draggable";
 import { useWorkspaceStore } from "@/stores/workspace-store";
 import { useFinderStore } from "@/stores/finder-store";

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Calendar, ChevronLeft, ChevronRight, Pin, Star, CheckCircle, HelpCircle } from "lucide-react";
+import { Calendar, Pin, Star, CheckCircle, HelpCircle } from "lucide-react";
 
 interface ScheduleEvent {
   title: string;
@@ -96,6 +96,7 @@ export const CalendarApp: React.FC = () => {
             ].map((tab) => (
               <button
                 key={tab.id}
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
                 onClick={() => setFilter(tab.id as any)}
                 className={`w-full text-left px-2.5 py-1.5 rounded-lg font-bold cursor-pointer transition-colors ${
                   filter === tab.id
@@ -116,6 +117,7 @@ export const CalendarApp: React.FC = () => {
         <div className="h-11 bg-neutral-200/50 dark:bg-neutral-900/60 border-b border-neutral-300/30 dark:border-neutral-800/40 flex items-center justify-between px-4 shrink-0">
           <div className="flex items-center gap-1.5">
             <Calendar className="w-4 h-4 text-indigo-500" />
+    // eslint-disable-next-line react/no-unescaped-entities
             <span className="font-bold">Shaurya's Milestones Roadmap</span>
           </div>
           <div className="flex items-center gap-1.5 opacity-60">

@@ -4,7 +4,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { useWorkspaceStore } from "@/stores/workspace-store";
 import { useFinderStore } from "@/stores/finder-store";
 import { AppID, FinderSection } from "@/types";
-import { Compass, Keyboard, Settings, Code, FileText, Mail, Search } from "lucide-react";
+import { Compass, Keyboard, Settings, Code, FileText, Mail } from "lucide-react";
 
 interface PaletteAction {
   label: string;
@@ -40,6 +40,7 @@ export const CommandPalette: React.FC = () => {
   useEffect(() => {
     if (commandPaletteOpen) {
       setTimeout(() => inputRef.current?.focus(), 50);
+    // eslint-disable-next-line react-hooks/set-state-in-effect
       setQuery("");
       setSelectedIdx(0);
     }

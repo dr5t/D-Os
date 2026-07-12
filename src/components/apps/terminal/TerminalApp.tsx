@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { useTerminalStore, TerminalLine } from "@/stores/terminal-store";
-import { PERSONAL_INFO, PROJECTS, SKILLS, SYSTEM_DETAILS, SOCIALS, AMBASSADOR_ROLES } from "@/data/portfolio-data";
+import { PERSONAL_INFO, PROJECTS, SKILLS, SOCIALS, AMBASSADOR_ROLES } from "@/data/portfolio-data";
 
 export const TerminalApp: React.FC = () => {
   const { lines, history, historyIndex, currentDir, addLine, addLines, clearLines, addHistory, setHistoryIndex } = useTerminalStore();

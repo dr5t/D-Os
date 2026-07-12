@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { EXPERIENCE, INTERNSHIPS } from "@/data/portfolio-data";
-import { Briefcase, Calendar, Award, Star } from "lucide-react";
+import { Briefcase, Calendar, Star } from "lucide-react";
 
 export const ExperienceSection: React.FC = () => {
   const [tab, setTab] = useState<"internships" | "hackathons">("internships");

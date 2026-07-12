@@ -2,7 +2,7 @@
 
 import React from "react";
 import { PERSONAL_INFO } from "@/data/portfolio-data";
-import { Download, Printer, ExternalLink } from "lucide-react";
+import { Download, Printer } from "lucide-react";
 import { useWorkspaceStore } from "@/stores/workspace-store";
 
 export const ResumeSection: React.FC = () => {

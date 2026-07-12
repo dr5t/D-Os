@@ -114,7 +114,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
     const existingWindow = windows.find((w) => w.id === id);
     
     let updatedWindows = [...windows];
-    let updatedOpenApps = [...openApps];
+    const updatedOpenApps = [...openApps];
     
     if (existingWindow) {
       // If it exists, make sure it is open, unminimize it, and bring to focus

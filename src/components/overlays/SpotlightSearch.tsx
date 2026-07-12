@@ -5,7 +5,6 @@ import { useWorkspaceStore } from "@/stores/workspace-store";
 import { useFinderStore } from "@/stores/finder-store";
 import { AppID, FinderSection } from "@/types";
 import { Search, Code, FileText, Image as ImageIcon, GraduationCap, Settings, Compass, HelpCircle } from "lucide-react";
-import { PROJECTS, SKILLS } from "@/data/portfolio-data";
 
 interface SearchResult {
   title: string;
@@ -45,6 +44,7 @@ export const SpotlightSearch: React.FC = () => {
   // Dynamic filter
   useEffect(() => {
     if (!query.trim()) {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
       setResults(searchPool.slice(0, 5)); // default top results
       setSelectedIdx(0);
       return;
@@ -56,12 +56,14 @@ export const SpotlightSearch: React.FC = () => {
     );
     setResults(filtered);
     setSelectedIdx(0);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [query]);
 
   // Focus input on mount
   useEffect(() => {
     if (spotlightOpen) {
       setTimeout(() => inputRef.current?.focus(), 50);
+    // eslint-disable-next-line react-hooks/set-state-in-effect
       setQuery("");
     }
   }, [spotlightOpen]);

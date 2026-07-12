@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { SOCIALS } from "@/data/portfolio-data";
-import { Mail, Send, Check, Copy, MessageSquare } from "lucide-react";
+import { Mail, Send, Check, Copy } from "lucide-react";
 
 export const ContactSection: React.FC = () => {
   const [copied, setCopied] = useState(false);

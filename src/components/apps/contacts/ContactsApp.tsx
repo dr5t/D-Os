@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { SOCIALS } from "@/data/portfolio-data";
-import { Users, Mail, Compass, ExternalLink, MessageCircle } from "lucide-react";
+import { Mail, ExternalLink, MessageCircle } from "lucide-react";
 import { GithubIcon, LinkedinIcon, InstagramIcon } from "@/components/icons/BrandIcons";
 import { AppID } from "@/types";
 import { useWorkspaceStore } from "@/stores/workspace-store";

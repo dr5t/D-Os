@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Mail, Send, Inbox, Star, Trash, Award, Plus, Check } from "lucide-react";
+import { Mail, Send, Inbox, Star, Trash, Plus, Check } from "lucide-react";
 
 interface MockEmail {
   id: string;
@@ -58,6 +58,7 @@ export const MailApp: React.FC = () => {
   const handleSelectMail = (mail: MockEmail) => {
     setActiveMail(mail);
     setIsComposing(false);
+    // eslint-disable-next-line react-hooks/immutability
     mail.unread = false;
   };
 

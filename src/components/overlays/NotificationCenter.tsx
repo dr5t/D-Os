@@ -3,7 +3,7 @@
 import React, { useRef, useEffect } from "react";
 import { useWorkspaceStore } from "@/stores/workspace-store";
 import { motion, AnimatePresence } from "framer-motion";
-import { Bell, X, Trash2, Award, Zap, Code } from "lucide-react";
+import { Bell, X, Trash2, Zap, Code } from "lucide-react";
 
 export const NotificationCenter: React.FC = () => {
   const { 

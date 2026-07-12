@@ -6,10 +6,10 @@ import { useFinderStore } from "@/stores/finder-store";
 import { DLogo } from "../boot/DLogo";
 import { 
   Wifi, WifiOff, Volume2, VolumeX, Battery, BatteryCharging, 
-  Search, Sun, Moon, Bell, ChevronRight, Laptop, Settings as SettingsIcon,
+  Search, Sun, Moon, Bell, Settings as SettingsIcon,
   Unlock, RotateCcw
 } from "lucide-react";
-import { AppID, FinderSection } from "@/types";
+import { FinderSection } from "@/types";
 
 export const MenuBar: React.FC = () => {
   const {

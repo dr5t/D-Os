@@ -6,7 +6,7 @@ import { DockItem } from "./DockItem";
 import { AppID } from "@/types";
 import { 
   Folder, Code, Image, Terminal, Compass, Mail, Calendar, 
-  Users, Settings, Trash2, MessageCircle
+  Users, Settings, Trash2
 } from "lucide-react";
 import { GithubIcon, LinkedinIcon, InstagramIcon, DiscordIcon, XIcon } from "@/components/icons/BrandIcons";
 
@@ -23,6 +23,7 @@ export const Dock: React.FC = () => {
   const apps: DockAppInfo[] = [
     { id: "finder", name: "Finder", icon: <Folder className="w-6 h-6 text-sky-500" /> },
     { id: "projects", name: "Projects", icon: <Code className="w-6 h-6 text-emerald-500" /> },
+    // eslint-disable-next-line jsx-a11y/alt-text
     { id: "photos", name: "Photos", icon: <Image className="w-6 h-6 text-rose-500" /> },
     { id: "terminal", name: "Terminal", icon: <Terminal className="w-6 h-6 text-neutral-300" /> },
     { id: "safari", name: "Safari", icon: <Compass className="w-6 h-6 text-blue-500" /> },

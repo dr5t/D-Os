@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { PROJECTS } from "@/data/portfolio-data";
-import { ExternalLink, Monitor, Tag, Code } from "lucide-react";
+import { ExternalLink, Monitor, Code } from "lucide-react";
 import { GithubIcon } from "@/components/icons/BrandIcons";
 import { motion, AnimatePresence } from "framer-motion";
 

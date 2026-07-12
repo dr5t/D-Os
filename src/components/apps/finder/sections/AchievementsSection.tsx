@@ -2,7 +2,7 @@
 
 import React from "react";
 import { AMBASSADOR_ROLES } from "@/data/portfolio-data";
-import { Award, Compass } from "lucide-react";
+import { Award } from "lucide-react";
 
 export const AchievementsSection: React.FC = () => {
   return (

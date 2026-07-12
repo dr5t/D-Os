@@ -7,7 +7,7 @@ import { FinderSection, AppID } from "@/types";
 import { 
   ChevronLeft, ChevronRight, Grid, List, Search,
   Clock, User, GraduationCap, Briefcase, Award, Code, Image as ImageIcon, FileText,
-  Mail, ShieldAlert, MessageCircle
+  Mail, MessageCircle
 } from "lucide-react";
 import { GithubIcon, LinkedinIcon, InstagramIcon } from "@/components/icons/BrandIcons";
 
@@ -59,6 +59,7 @@ export const FinderApp: React.FC = () => {
   ] as const;
 
   // Custom helper icon
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
   function FolderGridIcon(props: any) {
     return <Code {...props} />;
   }

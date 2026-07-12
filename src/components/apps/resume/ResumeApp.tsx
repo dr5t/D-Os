@@ -1,8 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
-import { PERSONAL_INFO, EXPERIENCE, INTERNSHIPS } from "@/data/portfolio-data";
-import { Download, Printer, FileText, Calendar, GraduationCap, Briefcase } from "lucide-react";
+import { PERSONAL_INFO, INTERNSHIPS } from "@/data/portfolio-data";
+import { Download, Printer, GraduationCap, Briefcase } from "lucide-react";
 
 export const ResumeApp: React.FC = () => {
   const [activeTab, setActiveTab] = useState<"document" | "timeline">("document");
