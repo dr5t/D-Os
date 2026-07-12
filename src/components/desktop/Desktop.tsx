@@ -102,7 +102,7 @@ export const Desktop: React.FC = () => {
     <div
       onContextMenu={handleContextMenu}
       onClick={handleCloseContextMenu}
-      className="relative w-screen h-screen overflow-hidden select-none bg-slate-950 text-neutral-800 dark:text-neutral-200"
+      className="relative w-screen h-screen overflow-hidden select-none bg-black text-neutral-800 dark:text-neutral-200"
     >
       {/* Background Wallpaper */}
       <Wallpaper />

@@ -44,10 +44,8 @@ export const DockItem: React.FC<DockItemProps> = ({ id, name, mouseX }) => {
     return val - centerX;
   });
 
-  // Calculate width/height scale based on cursor distance
-  // If cursor is close, scale goes up to 96; otherwise stays at 56 (macOS Sonoma default)
-  const widthTransform = useTransform(distance, [-150, 0, 150], [56, 96, 56]);
-  const heightTransform = useTransform(distance, [-150, 0, 150], [56, 96, 56]);
+  const widthTransform = useTransform(distance, [-160, -72, 0, 72, 160], [56, 68, 88, 68, 56]);
+  const heightTransform = useTransform(distance, [-160, -72, 0, 72, 160], [56, 68, 88, 68, 56]);
 
   const width = useSpring(widthTransform, {
     mass: 0.1,
@@ -74,8 +72,8 @@ export const DockItem: React.FC<DockItemProps> = ({ id, name, mouseX }) => {
   return (
     <div ref={ref} className="relative flex flex-col items-center group select-none">
       {/* Tooltip */}
-      <div className="absolute bottom-18 opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 transform translate-y-2 group-hover:translate-y-0 z-50">
-        <div className="bg-[#1e1e2e]/90 text-white border border-white/10 backdrop-blur-md text-[11px] font-semibold px-2.5 py-1 rounded-md shadow-lg whitespace-nowrap">
+      <div className="absolute bottom-[76px] opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 transform translate-y-2 group-hover:translate-y-0 z-50">
+        <div className="bg-neutral-950/72 text-white border border-white/18 backdrop-blur-xl text-[11px] font-semibold px-2.5 py-1 rounded-md shadow-lg whitespace-nowrap">
           {name}
         </div>
       </div>
@@ -88,10 +86,10 @@ export const DockItem: React.FC<DockItemProps> = ({ id, name, mouseX }) => {
           y: [0, -25, 0, -12, 0, -5, 0],
         } : { y: 0 }}
         transition={isBouncing ? {
-          duration: 1.2,
+          duration: 0.82,
           ease: "easeInOut",
-          repeat: Infinity,
-          repeatDelay: 0.2
+          repeat: 1,
+          repeatDelay: 0
         } : {}}
         className="flex items-center justify-center cursor-pointer hover:brightness-110 active:scale-95 transition-all duration-150 origin-bottom relative"
       >
@@ -101,7 +99,7 @@ export const DockItem: React.FC<DockItemProps> = ({ id, name, mouseX }) => {
             alt={name}
             fill
             sizes="96px"
-            className="object-contain pointer-events-none drop-shadow-md"
+            className="object-contain pointer-events-none drop-shadow-[0_8px_14px_rgba(0,0,0,0.34)]"
             unoptimized
           />
         </div>

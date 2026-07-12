@@ -54,15 +54,14 @@ export const BootScreen: React.FC = () => {
           initial={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.5, ease: "easeInOut" }}
-          className="fixed inset-0 z-50 flex flex-col items-center pt-[38vh] bg-black select-none"
+          className="fixed inset-0 z-50 flex flex-col items-center bg-black select-none"
         >
-          {/* Centered sourced MacBook Apple logo */}
-          <div className="flex flex-col items-center">
+          <div className="mt-[34vh] flex flex-col items-center">
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 0.95, scale: 1 }}
-              transition={{ duration: 0.8, ease: "easeOut" }}
-              className="relative w-20 h-20"
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+              className="relative w-[82px] h-[82px]"
             >
               <Image 
                 src="/apple-removebg-preview.png"
@@ -74,12 +73,11 @@ export const BootScreen: React.FC = () => {
               />
             </motion.div>
 
-            {/* Sleek, Thin Modern macOS Progress Bar */}
-            <div className="mt-[70px] w-52 h-[3px] bg-neutral-800 rounded-full overflow-hidden">
+            <div className="mt-[76px] w-[214px] h-[3px] bg-white/18 rounded-full overflow-hidden">
               <motion.div
                 className="h-full bg-white rounded-full"
                 style={{ width: `${progress}%` }}
-                transition={{ ease: "linear" }}
+                transition={{ ease: [0.22, 1, 0.36, 1] }}
               />
             </div>
           </div>

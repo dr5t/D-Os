@@ -3,11 +3,11 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useWorkspaceStore } from "@/stores/workspace-store";
 import { useFinderStore } from "@/stores/finder-store";
-import { DLogo } from "../boot/DLogo";
+import Image from "next/image";
 import { 
   Wifi, WifiOff, Volume2, VolumeX, Battery, BatteryCharging, 
   Search, Sun, Moon, Bell, Settings as SettingsIcon,
-  Unlock, RotateCcw, Cloud
+  Unlock, RotateCcw, SlidersHorizontal
 } from "lucide-react";
 import { FinderSection } from "@/types";
 
@@ -25,7 +25,6 @@ export const MenuBar: React.FC = () => {
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  // Live clock matching Sun 12 Jul 3:16 PM
   useEffect(() => {
     const updateTime = () => {
       const now = new Date();
@@ -38,13 +37,14 @@ export const MenuBar: React.FC = () => {
       const timeVal = now.toLocaleTimeString("en-US", {
         hour: "numeric",
         minute: "2-digit",
+        second: "2-digit",
         hour12: true,
       });
 
       setTimeStr(`${dayName} ${dateVal} ${monthName} ${timeVal}`);
     };
     updateTime();
-    const interval = setInterval(updateTime, 60000); // update every minute
+    const interval = setInterval(updateTime, 1000);
     return () => clearInterval(interval);
   }, []);
 
@@ -75,7 +75,7 @@ export const MenuBar: React.FC = () => {
 
   const leftMenus = [
     {
-      name: "D",
+      name: "Apple",
       isLogo: true,
       items: [
         { label: "About Shaurya", action: () => handleOpenFinderSection("about") },
@@ -134,7 +134,7 @@ export const MenuBar: React.FC = () => {
     {
       name: "Help",
       items: [
-        { label: "Dr-D OS Help", action: () => handleOpenFinderSection("contact") },
+        { label: "Workspace Help", action: () => handleOpenFinderSection("contact") },
       ],
     },
   ];
@@ -142,9 +142,8 @@ export const MenuBar: React.FC = () => {
   return (
     <div
       ref={dropdownRef}
-      className="fixed top-0 left-0 right-0 h-7 bg-white/20 dark:bg-[#1a1a24]/40 backdrop-blur-2xl border-b border-white/20 dark:border-white/10 z-30 flex items-center justify-between px-4 text-xs font-semibold text-neutral-800 dark:text-neutral-100 select-none shadow-sm"
+      className="fixed top-0 left-0 right-0 h-7 bg-white/14 dark:bg-black/18 backdrop-blur-2xl backdrop-saturate-200 border-b border-white/18 z-30 flex items-center justify-between px-4 text-xs font-semibold text-white select-none shadow-[0_1px_18px_rgba(0,0,0,0.16)]"
     >
-      {/* Left Menu Items */}
       <div className="flex items-center gap-4">
         {leftMenus.map((menu) => (
           <div key={menu.name} className="relative">
@@ -152,26 +151,32 @@ export const MenuBar: React.FC = () => {
               onClick={() => toggleDropdown(menu.name)}
               className={`px-2 py-0.5 rounded cursor-pointer transition-colors duration-150 flex items-center ${
                 activeDropdown === menu.name
-                  ? "bg-black/10 dark:bg-white/20"
-                  : "hover:bg-black/5 dark:hover:bg-white/10"
+                  ? "bg-white/18"
+                  : "hover:bg-white/12"
               }`}
             >
               {menu.isLogo ? (
-                <DLogo size={14} className="text-neutral-800 dark:text-neutral-200" />
+                <Image
+                  src="/apple-removebg-preview.png"
+                  alt="Apple menu"
+                  width={15}
+                  height={15}
+                  className="brightness-0 invert"
+                  unoptimized
+                />
               ) : (
                 menu.name
               )}
             </button>
 
-            {/* Menu Dropdown */}
             {activeDropdown === menu.name && (
-              <div className="absolute left-0 mt-1 w-52 bg-white/80 dark:bg-[#1a1a24]/80 backdrop-blur-xl border border-neutral-200 dark:border-neutral-800 rounded-lg shadow-2xl py-1 z-40 text-neutral-800 dark:text-neutral-200 animate-in fade-in slide-in-from-top-1 duration-150">
+              <div className="absolute left-0 mt-1 w-52 bg-white/78 dark:bg-neutral-950/72 backdrop-blur-2xl border border-white/20 rounded-xl shadow-2xl py-1 z-40 text-neutral-900 dark:text-neutral-100 animate-in fade-in slide-in-from-top-1 duration-150">
                 {menu.items.map((item, idx) => {
                   if ("type" in item && item.type === "separator") {
                     return (
                       <div
                         key={`sep-${idx}`}
-                        className="my-1 border-t border-neutral-200 dark:border-neutral-800"
+                        className="my-1 border-t border-black/10 dark:border-white/10"
                       />
                     );
                   }
@@ -194,42 +199,35 @@ export const MenuBar: React.FC = () => {
         ))}
       </div>
 
-      {/* Right Menu Items (System Tray) */}
       <div className="flex items-center gap-3.5 text-[11px] font-medium tracking-tight">
-        {/* Weather Menu bar display */}
-        <div className="flex items-center gap-1 cursor-default opacity-85">
-          <Cloud className="w-3.5 h-3.5 text-sky-400" />
-          <span>34°C</span>
-        </div>
-
-        {/* Shaurya Tiwari username */}
-        <span className="hidden sm:inline opacity-85 select-none cursor-default font-semibold text-neutral-800 dark:text-neutral-200">
-          Shaurya Tiwari
-        </span>
-
-        {/* Spotlight Icon */}
         <button
           onClick={() => setSpotlightOpen(true)}
-          className="hover:bg-black/5 dark:hover:bg-white/10 p-1 rounded cursor-pointer transition-colors"
+          className="hover:bg-white/12 p-1 rounded cursor-pointer transition-colors"
           title="Spotlight Search (Cmd + Space)"
         >
           <Search className="w-3.5 h-3.5" />
         </button>
 
-        {/* Wifi Icon */}
         <button
-          onClick={() => setWifiOn(!wifiOn)}
-          className="hover:bg-black/5 dark:hover:bg-white/10 p-1 rounded cursor-pointer transition-colors"
-          title={wifiOn ? "Wi-Fi Connected" : "Wi-Fi Off"}
+          onClick={() => openApp("settings")}
+          className="hover:bg-white/12 p-1 rounded cursor-pointer transition-colors"
+          title="Control Center"
         >
-          {wifiOn ? <Wifi className="w-3.5 h-3.5 text-indigo-400" /> : <WifiOff className="w-3.5 h-3.5 opacity-55" />}
+          <SlidersHorizontal className="w-3.5 h-3.5" />
         </button>
 
-        {/* Volume Icon */}
+        <button
+          onClick={() => setWifiOn(!wifiOn)}
+          className="hover:bg-white/12 p-1 rounded cursor-pointer transition-colors"
+          title={wifiOn ? "Wi-Fi Connected" : "Wi-Fi Off"}
+        >
+          {wifiOn ? <Wifi className="w-3.5 h-3.5" /> : <WifiOff className="w-3.5 h-3.5 opacity-55" />}
+        </button>
+
         <div className="relative group flex items-center">
           <button
             onClick={() => setSoundVolume(soundVolume > 0 ? 0 : 80)}
-            className="hover:bg-black/5 dark:hover:bg-white/10 p-1 rounded cursor-pointer transition-colors"
+            className="hover:bg-white/12 p-1 rounded cursor-pointer transition-colors"
           >
             {soundVolume > 0 ? (
               <Volume2 className="w-3.5 h-3.5" />
@@ -238,7 +236,7 @@ export const MenuBar: React.FC = () => {
             )}
           </button>
           {/* Quick Slider on Hover */}
-          <div className="absolute right-0 top-6 hidden group-hover:block bg-white dark:bg-[#1a1a24] border border-neutral-200 dark:border-neutral-800 p-2 rounded shadow-lg z-50">
+          <div className="absolute right-0 top-6 hidden group-hover:block bg-white/82 dark:bg-neutral-950/82 border border-white/20 backdrop-blur-xl p-2 rounded-lg shadow-lg z-50">
             <input
               type="range"
               min="0"
@@ -250,34 +248,31 @@ export const MenuBar: React.FC = () => {
           </div>
         </div>
 
-        {/* Theme Toggle */}
         <button
           onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-          className="hover:bg-black/5 dark:hover:bg-white/10 p-1 rounded cursor-pointer transition-colors"
+          className="hover:bg-white/12 p-1 rounded cursor-pointer transition-colors"
           title="Toggle Light/Dark Theme"
         >
           {theme === "dark" ? (
             <Sun className="w-3.5 h-3.5 text-yellow-400" />
           ) : (
-            <Moon className="w-3.5 h-3.5 text-indigo-600" />
+            <Moon className="w-3.5 h-3.5" />
           )}
         </button>
 
-        {/* Battery Status */}
         <div className="flex items-center gap-1" title={batteryCharging ? "Charging" : `${batteryLevel}% Remaining`}>
           {batteryCharging ? (
             <BatteryCharging className="w-4 h-4 text-emerald-400 animate-pulse" />
           ) : (
-            <Battery className="w-4 h-4 text-neutral-700 dark:text-neutral-300 rotate-90 scale-85 origin-center" />
+            <Battery className="w-4 h-4 rotate-90 scale-85 origin-center" />
           )}
           <span className="tabular-nums pr-0.5">{batteryLevel}%</span>
         </div>
 
-        {/* Notification Bell */}
         <button
           onClick={() => setNotificationCenterOpen(!notificationCenterOpen)}
-          className={`hover:bg-black/5 dark:hover:bg-white/10 p-1 rounded cursor-pointer transition-colors relative ${
-            notificationCenterOpen ? "bg-black/10 dark:bg-white/20" : ""
+          className={`hover:bg-white/12 p-1 rounded cursor-pointer transition-colors relative ${
+            notificationCenterOpen ? "bg-white/18" : ""
           }`}
         >
           <Bell className="w-3.5 h-3.5" />
@@ -286,8 +281,7 @@ export const MenuBar: React.FC = () => {
           )}
         </button>
 
-        {/* Live Clock */}
-        <div className="text-[11px] font-medium tracking-tight pl-0.5 select-all cursor-default text-neutral-800 dark:text-neutral-200">
+        <div className="text-[11px] font-medium tracking-tight pl-0.5 select-all cursor-default text-white tabular-nums">
           {timeStr}
         </div>
       </div>

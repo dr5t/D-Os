@@ -8,7 +8,7 @@ export const Wallpaper: React.FC = () => {
   const theme = useWorkspaceStore((state) => state.theme);
 
   const isImageWallpaper = wallpaper === "joker" || wallpaper.startsWith("/");
-  const imageSrc = wallpaper === "joker" ? "/wallpapers/joker.png" : wallpaper;
+  const imageSrc = wallpaper === "joker" ? "/joker.jpeg" : wallpaper;
 
   useEffect(() => {
     if (isImageWallpaper) {
@@ -50,9 +50,10 @@ export const Wallpaper: React.FC = () => {
           className="w-full h-full"
           style={{
             backgroundImage: `url('${imageSrc}')`,
-            backgroundSize: 'cover',
-            backgroundPosition: 'center',
-            backgroundRepeat: 'no-repeat'
+            backgroundSize: "cover",
+            backgroundPosition: "center",
+            backgroundRepeat: "no-repeat",
+            backgroundColor: "#000000"
           }}
         />
       ) : (

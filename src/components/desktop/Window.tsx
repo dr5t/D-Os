@@ -95,16 +95,16 @@ export const Window: React.FC<WindowProps> = ({ id, title, children }) => {
       }}
       className={`fixed ${
         isMaximized ? "top-7 left-0" : ""
-      } flex flex-col bg-white/85 dark:bg-[#1a1a24]/90 backdrop-blur-2xl border ${
+      } flex flex-col bg-white/72 dark:bg-neutral-950/62 backdrop-blur-2xl backdrop-saturate-200 border ${
         isFocused 
-          ? "border-neutral-300 dark:border-neutral-700/80 shadow-2xl" 
-          : "border-neutral-200/60 dark:border-neutral-800/60 shadow-lg"
-      } rounded-xl overflow-hidden select-none transition-shadow duration-200`}
+          ? "border-white/34 shadow-[0_26px_80px_rgba(0,0,0,0.42)]" 
+          : "border-white/18 shadow-[0_18px_55px_rgba(0,0,0,0.28)]"
+      } rounded-xl overflow-hidden select-none transition-all duration-200 hover:shadow-[0_28px_86px_rgba(0,0,0,0.46)]`}
       onClick={() => focusApp(id)}
     >
       {/* Title Bar */}
       <div
-        className="window-handle flex items-center justify-between px-4 py-2.5 bg-neutral-200/50 dark:bg-neutral-900/60 border-b border-neutral-300/30 dark:border-neutral-800/40 cursor-default h-10 select-none"
+        className="window-handle flex items-center justify-between px-4 py-2.5 bg-white/34 dark:bg-white/6 border-b border-white/16 cursor-default h-10 select-none"
         onDoubleClick={() => maximizeApp(id)}
       >
         {/* Traffic Light Buttons */}
@@ -141,7 +141,7 @@ export const Window: React.FC<WindowProps> = ({ id, title, children }) => {
         </div>
 
         {/* Window Title */}
-        <div className="text-xs font-semibold text-neutral-600 dark:text-neutral-400 select-none">
+        <div className="text-xs font-semibold text-neutral-700 dark:text-white/58 select-none">
           {title}
         </div>
 

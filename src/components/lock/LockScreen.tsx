@@ -3,7 +3,6 @@
 import React, { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useWorkspaceStore } from "@/stores/workspace-store";
-import { DLogo } from "../boot/DLogo";
 import Image from "next/image";
 
 export const LockScreen: React.FC = () => {
@@ -129,21 +128,21 @@ export const LockScreen: React.FC = () => {
       {!unlocked && (
         <motion.div
           initial={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: "-100%" }}
-          transition={{ duration: 0.6, ease: [0.25, 1, 0.5, 1] }}
+          exit={{ opacity: 0, scale: 1.04, filter: "blur(18px)" }}
+          transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
           className="fixed inset-0 z-40 flex flex-col items-center justify-between py-16 px-4 text-white select-none relative overflow-hidden"
         >
-          {/* Blurred Sonoma Wallpaper Background */}
           <div className="absolute inset-0 -z-10 w-full h-full">
             <Image
-              src="/wallpapers/joker.png"
+              src="/joker.jpeg"
               alt="Lockscreen Wallpaper"
               fill
-              className="object-cover w-full h-full select-none pointer-events-none -z-10"
+              className="object-cover w-full h-full select-none pointer-events-none -z-10 scale-110"
+              onError={() => console.error("Failed to load login wallpaper image: /joker.jpeg")}
               unoptimized
             />
-            {/* Heavy Backdrop Blur and Dark Overlay */}
-            <div className="absolute inset-0 backdrop-blur-[60px] bg-black/40 pointer-events-none" />
+            <div className="absolute inset-0 backdrop-blur-[54px] bg-black/48 pointer-events-none" />
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_42%,rgba(255,255,255,0.14),transparent_28%)] pointer-events-none" />
           </div>
 
           {/* Top Section: Date and Time */}
@@ -160,30 +159,35 @@ export const LockScreen: React.FC = () => {
               initial={{ y: -20, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               transition={{ delay: 0.1, duration: 0.8 }}
-              className="text-7xl md:text-8xl font-thin tracking-tighter mt-1 text-white tabular-nums drop-shadow-md"
+              className="text-7xl md:text-8xl font-thin mt-1 text-white tabular-nums drop-shadow-md"
             >
               {time}
             </motion.h1>
           </div>
 
-          {/* Middle Section: User Selection UI */}
           <div className="flex flex-col items-center">
-            {/* Centered Profile Avatar with hover glow and click scale */}
             <motion.button
               whileHover={{ 
-                scale: 1.03,
-                boxShadow: "0 0 25px rgba(255, 255, 255, 0.35)",
+                scale: 1.045,
+                boxShadow: "0 0 34px rgba(255, 255, 255, 0.34)",
                 borderColor: "rgba(255, 255, 255, 0.45)"
               }}
               whileTap={{ scale: 0.96 }}
               onClick={handleLoginAction}
               disabled={isLoggingIn}
-              className="w-24 h-24 rounded-full bg-gradient-to-tr from-purple-600 to-indigo-650 border border-white/25 flex items-center justify-center shadow-2xl transition-all duration-200 cursor-pointer overflow-hidden outline-none"
+              className="w-[108px] h-[108px] rounded-full bg-black/25 border border-white/25 flex items-center justify-center shadow-2xl transition-all duration-200 cursor-pointer overflow-hidden outline-none backdrop-blur-2xl"
             >
-              <DLogo size={42} className="text-white opacity-95" />
+              <Image
+                src="/apple-removebg-preview.png"
+                alt="Shaurya Tiwari"
+                width={62}
+                height={62}
+                className="brightness-0 invert opacity-95"
+                priority
+                unoptimized
+              />
             </motion.button>
 
-            {/* Name */}
             <h2 className="mt-4 text-xl font-bold tracking-wide text-white drop-shadow">
               Shaurya Tiwari
             </h2>
@@ -193,7 +197,6 @@ export const LockScreen: React.FC = () => {
               Developer • Technical Lead
             </p>
             
-            {/* Login / Auth Interaction Action Area */}
             <div className="h-16 mt-6 flex items-center justify-center">
               {isLoggingIn ? (
                 <div className="flex flex-col items-center gap-2">
@@ -201,14 +204,11 @@ export const LockScreen: React.FC = () => {
                     <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                     <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
                   </svg>
-                  <span className="text-[10px] text-white/40 tracking-wider font-semibold uppercase animate-pulse">
-                    Authenticating...
-                  </span>
                 </div>
               ) : (
                 <button
                   onClick={handleLoginAction}
-                  className="text-xs font-bold text-white/80 hover:text-white transition duration-200 cursor-pointer text-center bg-white/10 hover:bg-white/15 px-4 py-1.5 rounded-full border border-white/10 shadow-sm"
+                  className="text-xs font-semibold text-white/78 hover:text-white transition duration-200 cursor-pointer text-center px-4 py-1.5 rounded-full hover:bg-white/10"
                 >
                   Click Shaurya Tiwari to enter Workspace
                 </button>
@@ -216,14 +216,12 @@ export const LockScreen: React.FC = () => {
             </div>
           </div>
 
-          {/* Bottom Section: Sleep, Restart, Shut Down buttons */}
           <motion.div
             initial={{ y: 20, opacity: 0 }}
             animate={{ y: 1.5, opacity: 1 }}
             transition={{ delay: 0.4, duration: 0.8 }}
             className="flex flex-col items-center gap-8 w-full z-10"
           >
-            {/* Action buttons styled exactly like MacBook lock screen */}
             <div className="flex gap-12 text-[10px] text-white/75 font-bold tracking-wide select-none">
               <button 
                 onClick={(e) => {
@@ -271,10 +269,6 @@ export const LockScreen: React.FC = () => {
               </button>
             </div>
             
-            {/* OS details */}
-            <p className="text-[10px] text-white/30 font-medium tracking-wide">
-              Dr-D OS Workspace v1.2.0. Inspired by macOS.
-            </p>
           </motion.div>
         </motion.div>
       )}

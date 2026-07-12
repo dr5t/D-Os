@@ -46,17 +46,14 @@ export const Dock: React.FC = () => {
         ref={dockRef}
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
-        className="flex items-end gap-3 px-4.5 py-2.5 pb-3 rounded-[24px] dock-glass pointer-events-auto max-w-[95vw] transition-all duration-300"
+        className="flex w-auto items-end gap-2.5 px-[18px] pt-2.5 pb-3 rounded-[26px] dock-glass pointer-events-auto max-w-[calc(100vw-24px)] transition-all duration-300"
       >
-        {/* Main Apps */}
         {apps.map((app) => (
           <DockItem key={app.id} id={app.id} name={app.name} mouseX={mouseX} />
         ))}
 
-        {/* Separator line */}
-        <div className="w-px h-10 bg-black/15 dark:bg-white/15 mx-1 align-bottom self-center shrink-0" />
+        <div className="w-px h-10 bg-white/22 mx-1 align-bottom self-center shrink-0" />
 
-        {/* Trash App (on the right of the separator) */}
         <DockItem id="trash" name="Trash" mouseX={mouseX} />
       </div>
     </div>
