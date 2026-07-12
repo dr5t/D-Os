@@ -16,7 +16,7 @@ export const APPS_REGISTRY: Record<AppID, AppMetadata> = {
     name: "Finder",
     defaultWidth: 850,
     defaultHeight: 520,
-    minWidth: 600,
+    minWidth: 660,
     minHeight: 400,
     resizable: true
   },

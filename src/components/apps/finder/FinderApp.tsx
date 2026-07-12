@@ -142,8 +142,8 @@ const FinderCard = ({
 }) => (
   <motion.button
     type="button"
-    whileHover={{ scale: 1.02 }}
-    whileTap={{ scale: 0.985 }}
+    whileHover={{ y: -2 }}
+    whileTap={{ y: 0 }}
     transition={{ type: "spring", stiffness: 360, damping: 28 }}
     onClick={() => onSelect(item)}
     className={`group cursor-pointer overflow-hidden rounded-2xl border border-white/10 bg-white/[0.055] text-left shadow-[0_14px_34px_rgba(0,0,0,0.24)] transition duration-200 hover:border-sky-300/35 hover:bg-white/[0.085] hover:shadow-[0_18px_46px_rgba(56,189,248,0.13)] ${className}`}
@@ -320,7 +320,7 @@ export const FinderApp: React.FC = () => {
 
   return (
     <div className="flex h-full overflow-hidden bg-[#0f1115] text-xs text-white">
-      <aside className="flex w-52 shrink-0 flex-col justify-between border-r border-white/10 bg-[#16181f] p-3 select-none">
+      <aside className="flex w-[240px] min-w-[240px] shrink-0 flex-col justify-between border-r border-white/10 bg-[#16181f] p-3 select-none">
         <div>
           <div className="px-2 pb-2 text-[10px] font-bold uppercase tracking-[0.14em] text-white/38">Favorites</div>
           <div className="space-y-1">
@@ -357,7 +357,7 @@ export const FinderApp: React.FC = () => {
       </aside>
 
       <section className="flex min-w-0 flex-1 flex-col overflow-hidden">
-        <div className="flex h-12 shrink-0 items-center justify-between border-b border-white/10 bg-[#111318] px-4">
+        <div className="flex h-12 shrink-0 items-center justify-between gap-5 overflow-x-auto border-b border-white/10 bg-[#111318] px-4">
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-1">
               <button onClick={navigateBack} disabled={historyIndex <= 0} className="rounded-lg p-1.5 text-white/76 transition hover:bg-white/8 disabled:opacity-28">
@@ -393,7 +393,7 @@ export const FinderApp: React.FC = () => {
           </div>
         </div>
 
-        <div className="relative flex min-h-0 flex-1 overflow-hidden bg-[#0f1115] bg-[radial-gradient(circle_at_18%_0%,rgba(56,189,248,0.08),transparent_26%)]">
+        <div className="relative flex min-h-0 flex-1 overflow-auto bg-[#0f1115] bg-[radial-gradient(circle_at_18%_0%,rgba(56,189,248,0.08),transparent_26%)]">
           <AnimatePresence mode="wait">
             <motion.div
               key={`${activeSection}-${searchQuery ? "search" : "section"}`}
@@ -401,7 +401,7 @@ export const FinderApp: React.FC = () => {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
               transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-              className="min-w-0 flex-1 overflow-auto p-5"
+              className="min-w-[420px] flex-1 overflow-auto p-5"
             >
               {renderSection()}
             </motion.div>
@@ -414,8 +414,19 @@ export const FinderApp: React.FC = () => {
   );
 };
 
-const FinderGrid = ({ children }: { children: React.ReactNode }) => (
-  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">{children}</div>
+const FinderGrid = ({
+  children,
+  minCardWidth = 320,
+}: {
+  children: React.ReactNode;
+  minCardWidth?: number;
+}) => (
+  <div
+    className="grid gap-4"
+    style={{ gridTemplateColumns: `repeat(auto-fill, minmax(${minCardWidth}px, 1fr))` }}
+  >
+    {children}
+  </div>
 );
 
 const SmallFinderTile = ({ item }: { item: PreviewItem }) => (
@@ -432,7 +443,7 @@ const SmallFinderTile = ({ item }: { item: PreviewItem }) => (
 const ProjectsFinder = ({ items, onSelect }: { items: PreviewItem[]; onSelect: (item: PreviewItem) => void }) => (
   <FinderGrid>
     {items.map((item) => (
-      <FinderCard key={item.id} item={item} onSelect={onSelect} className="min-h-[310px]">
+      <FinderCard key={item.id} item={item} onSelect={onSelect} className="min-h-[310px] min-w-[320px]">
         <VisualImage src={item.image} alt={item.title} className="h-40 bg-white/[0.04]" />
         <div className="p-4">
           <div className="flex items-center justify-between gap-3">
@@ -458,9 +469,9 @@ const ProjectsFinder = ({ items, onSelect }: { items: PreviewItem[]; onSelect: (
 );
 
 const AchievementsFinder = ({ items, onSelect }: { items: PreviewItem[]; onSelect: (item: PreviewItem) => void }) => (
-  <div className="space-y-4">
+  <div className="grid gap-4" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(320px, 1fr))" }}>
     {items.map((item, index) => (
-      <FinderCard key={item.id} item={item} onSelect={onSelect}>
+      <FinderCard key={item.id} item={item} onSelect={onSelect} className="min-w-[320px]">
         <div className="flex min-h-[132px] gap-4 p-4">
           <VisualImage src={item.image} alt={item.title} className="h-24 w-24 shrink-0 rounded-2xl bg-white/[0.06]" imgClassName="object-contain p-4" />
           <div className="min-w-0 flex-1">
@@ -480,9 +491,9 @@ const AchievementsFinder = ({ items, onSelect }: { items: PreviewItem[]; onSelec
 );
 
 const TimelineFinder = ({ items, onSelect }: { items: PreviewItem[]; onSelect: (item: PreviewItem) => void }) => (
-  <div className="relative space-y-4 pl-5 before:absolute before:bottom-4 before:left-2 before:top-4 before:w-px before:bg-white/12">
+  <div className="relative grid gap-4 pl-5 before:absolute before:bottom-4 before:left-2 before:top-4 before:w-px before:bg-white/12" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(320px, 1fr))" }}>
     {items.map((item) => (
-      <div key={item.id} className="relative before:absolute before:-left-[18px] before:top-6 before:h-3 before:w-3 before:rounded-full before:border before:border-sky-200/80 before:bg-[#0f1115]">
+      <div key={item.id} className="relative min-w-[320px] before:absolute before:-left-[18px] before:top-6 before:h-3 before:w-3 before:rounded-full before:border before:border-sky-200/80 before:bg-[#0f1115]">
         <FinderCard item={item} onSelect={onSelect}>
           <div className="flex gap-4 p-4">
             <VisualImage src={item.image} alt={item.title} className="h-24 w-28 shrink-0 rounded-2xl bg-white/[0.06]" imgClassName="object-contain p-4" />
@@ -537,8 +548,8 @@ const EducationFinder = ({ item, onSelect }: { item: PreviewItem; onSelect: (ite
 );
 
 const AboutFinder = ({ item, onSelect }: { item: PreviewItem; onSelect: (item: PreviewItem) => void }) => (
-  <div className="grid gap-4 xl:grid-cols-[1.05fr_0.95fr]">
-    <FinderCard item={item} onSelect={onSelect}>
+  <div className="grid min-w-[420px] gap-4" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(420px, 1fr))" }}>
+    <FinderCard item={item} onSelect={onSelect} className="min-w-[420px]">
       <div className="p-5">
         <div className="flex items-center gap-4">
           <VisualImage src={item.image} alt={item.title} className="h-24 w-24 shrink-0 rounded-full border border-white/18 bg-white/[0.06]" />
@@ -551,7 +562,7 @@ const AboutFinder = ({ item, onSelect }: { item: PreviewItem; onSelect: (item: P
         <p className="mt-5 text-sm leading-relaxed text-white/68">{item.description}</p>
       </div>
     </FinderCard>
-    <FinderGrid>
+    <FinderGrid minCardWidth={180}>
       {[
         ["Experience", "Internships, hackathons, and campus leadership."],
         ["Achievements", `${AMBASSADOR_ROLES.length}+ ambassador and community roles.`],
@@ -575,7 +586,7 @@ const SkillsFinder = ({ onSelect }: { onSelect: (item: PreviewItem) => void }) =
     {SKILLS.map((category) => (
       <div key={category.category}>
         <h3 className="mb-3 text-[11px] font-bold uppercase tracking-[0.16em] text-white/44">{category.category}</h3>
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
+          <div className="grid gap-3" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(180px, 1fr))" }}>
           {category.items.map((skill) => {
             const item: PreviewItem = {
               id: `skill-${skill.skill_name}`,
@@ -637,7 +648,7 @@ const PhotosFinder = ({ onSelect, openPhotos }: { onSelect: (item: PreviewItem) 
 };
 
 const ResumeFinder = ({ item, onSelect }: { item: PreviewItem; onSelect: (item: PreviewItem) => void }) => (
-  <FinderCard item={item} onSelect={onSelect} className="max-w-2xl">
+  <FinderCard item={item} onSelect={onSelect} className="min-w-[420px] max-w-2xl">
     <div className="bg-white p-7 text-neutral-900">
       <div className="border-b border-neutral-200 pb-4 text-center">
         <h2 className="text-2xl font-bold uppercase tracking-tight">{PERSONAL_INFO.name}</h2>
@@ -677,7 +688,7 @@ const PreviewPanel = ({ item, onClose }: { item: PreviewItem | null; onClose: ()
         animate={{ x: 0, opacity: 1 }}
         exit={{ x: 340, opacity: 0 }}
         transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-        className="w-[330px] shrink-0 overflow-auto border-l border-white/10 bg-[#151821] p-4 shadow-[-18px_0_44px_rgba(0,0,0,0.2)]"
+        className="w-[400px] min-w-[400px] shrink-0 overflow-auto border-l border-white/10 bg-[#151821] p-4 shadow-[-18px_0_44px_rgba(0,0,0,0.2)]"
       >
         <div className="mb-4 flex items-center justify-between">
           <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-white/38">Preview</div>

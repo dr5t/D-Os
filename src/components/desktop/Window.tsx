@@ -7,6 +7,7 @@ import { useWorkspaceStore } from "@/stores/workspace-store";
 import { AppID } from "@/types";
 import { X, Minus, Maximize2 } from "lucide-react";
 import { motion, Variants } from "framer-motion";
+import { APPS_REGISTRY } from "@/data/apps-registry";
 
 interface WindowProps {
   id: AppID;
@@ -33,6 +34,7 @@ export const Window: React.FC<WindowProps> = ({ id, title, children }) => {
 
   const isFocused = focusedWindowId === id;
   const isMaximized = win.isMaximized;
+  const appMeta = APPS_REGISTRY[id];
   const viewportSize = typeof window === "undefined"
     ? { width: 1200, height: 800 }
     : { width: window.innerWidth, height: window.innerHeight };
@@ -47,7 +49,10 @@ export const Window: React.FC<WindowProps> = ({ id, title, children }) => {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const handleResize = (e: any, { size }: { size: { width: number; height: number } }) => {
-    updateWindowSize(id, { width: size.width, height: size.height });
+    updateWindowSize(id, {
+      width: Math.max(appMeta.minWidth, size.width),
+      height: Math.max(appMeta.minHeight, size.height),
+    });
   };
 
   // Dimensions & bounds
@@ -237,7 +242,7 @@ export const Window: React.FC<WindowProps> = ({ id, title, children }) => {
               width={win.size.width}
               height={win.size.height}
               onResize={handleResize}
-              minConstraints={[400, 300]}
+              minConstraints={[appMeta.minWidth, appMeta.minHeight]}
               maxConstraints={[1200, 900]}
               handle={
                 <div className="absolute right-0 bottom-0 w-4 h-4 cursor-se-resize z-50 bg-gradient-to-br from-transparent to-neutral-400/30 dark:to-neutral-600/20 rounded-br-xl" />
