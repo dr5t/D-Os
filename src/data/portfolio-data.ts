@@ -150,28 +150,28 @@ export const EXPERIENCE: ExperienceItem[] = [
     company: "NIT Jamshedpur",
     date: "August 2024",
     description: "Participated in a rigorous team hackathon developing prototype solutions addressing real-world problems under strict time constraints.",
-    icon: "https://img.icons8.com/color/256/code.png"
+    icon: "/brands/code alpha-modified.png"
   },
   {
     title: "Google Lakecity Hackathon Participation",
     company: "Udaipur",
     date: "January 2026",
     description: "Built and presented a working prototype along with a structured pitch deck and elevator pitch in a competitive environment.",
-    icon: "https://img.icons8.com/color/256/google-logo.png"
+    icon: "/brands/google-modified.png"
   },
   {
     title: "Mockup:Design Hackathon",
     company: "IIT Roorkee",
     date: "Recent",
     description: "Participated in a design-focused hackathon by Comet, organizing and architecting modern UI/UX workflows.",
-    icon: "https://img.icons8.com/color/256/figma.png"
+    icon: "/brands/techfest-modified.png"
   },
   {
     title: "Student of B.Sc Information Technology",
     company: "Uttaranchal University, Dehradun",
     date: "2024 - Present",
     description: "Currently pursuing B.Sc IT, focusing on software engineering, web development, and modern system architectures.",
-    icon: "https://img.icons8.com/color/256/graduation-cap.png"
+    icon: "/certifications/uu-logo.png"
   }
 ];
 
@@ -179,7 +179,7 @@ export const AMBASSADOR_ROLES: AmbassadorRole[] = [
   {
     title: "Google Gemini Campus Ambassador",
     company: "Google",
-    icon: "https://img.icons8.com/color/256/google-logo.png", // Fallback standard Google icon
+    icon: "/brands/google_student_ambassadors_india_official_logo-modified.png",
     description: "Represented the Google Gemini program within the university by promoting AI technologies, encouraging student participation in AI initiatives, organizing awareness activities, and helping peers explore Google's latest AI tools and resources."
   },
   {
@@ -197,43 +197,43 @@ export const AMBASSADOR_ROLES: AmbassadorRole[] = [
   {
     title: "BGMI Campus Ambassador",
     company: "BGMI",
-    icon: "https://img.icons8.com/color/256/game-controller.png",
+    icon: "/brands/bgmi-modified.png",
     description: "Represented the BGMI community by promoting esports activities, organizing gaming-related engagement, encouraging participation in tournaments, and connecting students with official BGMI campaigns."
   },
   {
     title: "OnePlus Campus Ambassador",
     company: "OnePlus",
-    icon: "https://img.icons8.com/color/256/smartphone.png",
+    icon: "/brands/oneplus-modified.png",
     description: "Promoted OnePlus products and community initiatives through campus engagement, marketing campaigns, and social media activities while collecting user feedback and increasing brand awareness."
   },
   {
     title: "GeeksforGeeks Campus Ambassador",
     company: "GeeksforGeeks",
-    icon: "https://img.icons8.com/color/256/code.png",
+    icon: "/brands/gfg.png",
     description: "Promoted coding culture by encouraging students to participate in technical workshops, coding contests, and learning programs offered by GeeksforGeeks while helping peers access educational resources."
   },
   {
     title: "AWS Builder Group Lead",
     company: "AWS",
-    icon: "https://img.icons8.com/color/256/amazon-web-services.png",
+    icon: "/brands/aws builder-modified.png",
     description: "Led AWS-focused community initiatives by organizing cloud computing sessions, guiding students in learning AWS services, promoting hands-on cloud projects, and fostering an active cloud developer community."
   },
   {
     title: "Google Developer Student Club (GDSC) Member",
     company: "GDSC",
-    icon: "https://img.icons8.com/color/256/google-logo.png",
+    icon: "/brands/google devs-modified.png",
     description: "Actively participated in developer-focused events, technical workshops, hackathons, and collaborative projects while expanding knowledge of Google technologies and software development practices."
   },
   {
     title: "E-Cell IIT Bombay Campus Ambassador",
     company: "IIT Bombay",
-    icon: "https://img.icons8.com/color/256/graduation-cap.png",
+    icon: "/brands/ecell-modified.png",
     description: "Represented IIT Bombay's Entrepreneurship Cell by promoting entrepreneurship programs, startup events, innovation challenges, and encouraging students to participate in entrepreneurial initiatives."
   },
   {
     title: "Techfest IIT Bombay Campus Ambassador",
     company: "IIT Bombay",
-    icon: "https://img.icons8.com/color/256/physics.png",
+    icon: "/brands/techfest-modified.png",
     description: "Promoted Techfest IIT Bombay, one of Asia's largest science and technology festivals, by increasing student participation, organizing outreach activities, and spreading awareness about technical competitions and workshops."
   }
 ];
@@ -242,19 +242,19 @@ export const INTERNSHIPS: InternshipItem[] = [
   {
     title: "AWS Cloud Computing Intern",
     company: "AWS",
-    icon: "https://img.icons8.com/color/256/amazon-web-services.png",
+    icon: "/brands/aws cloud-modified.png",
     description: "Worked on cloud computing concepts including AWS services, cloud infrastructure, deployment models, networking, storage solutions, and security fundamentals while gaining practical experience with cloud technologies."
   },
   {
     title: "Web Developer Intern",
     company: "Oasis Infobyte",
-    icon: "https://img.icons8.com/color/256/code.png",
+    icon: "/brands/oasis.png",
     description: "Developed responsive web applications using modern frontend and backend technologies. Worked on real-world projects involving UI development, database integration, authentication, API integration, and debugging while improving software development best practices."
   },
   {
     title: "Full Stack Development Intern",
     company: "CodeAlpha",
-    icon: "https://img.icons8.com/color/256/code.png",
+    icon: "/brands/code alpha-modified.png",
     description: "Built and maintained web applications using modern web technologies. Worked on frontend interfaces, backend logic, database management, REST APIs, and version control while delivering practical software development solutions."
   }
 ];

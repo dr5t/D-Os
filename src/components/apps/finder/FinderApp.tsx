@@ -228,7 +228,7 @@ export const FinderApp: React.FC = () => {
     id: "education-main",
     title: PERSONAL_INFO.education.university,
     subtitle: PERSONAL_INFO.education.degree,
-    image: "/wallpaper.png",
+    image: "/certifications/uu-logo.png",
     kicker: "Education",
     description: `${PERSONAL_INFO.education.degree}, focused on software engineering, web development, databases, and modern system architecture.`,
     meta: PERSONAL_INFO.education.timeline,
@@ -513,39 +513,67 @@ const TimelineFinder = ({ items, onSelect }: { items: PreviewItem[]; onSelect: (
   </div>
 );
 
-const EducationFinder = ({ item, onSelect }: { item: PreviewItem; onSelect: (item: PreviewItem) => void }) => (
-  <div className="space-y-4">
-    <FinderCard item={item} onSelect={onSelect}>
-      <div className="relative h-56">
-        <VisualImage src={item.image} alt={item.title} className="absolute inset-0" />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/82 via-black/28 to-transparent" />
-        <div className="absolute bottom-5 left-5 right-5">
-          <div className="mb-2 inline-flex items-center gap-2 rounded-full bg-white/12 px-3 py-1 text-[11px] font-bold text-white backdrop-blur-xl">
-            <MapPin className="h-3.5 w-3.5" />
-            Dehradun, Uttarakhand
+const EducationFinder = ({ item, onSelect }: { item: PreviewItem; onSelect: (item: PreviewItem) => void }) => {
+  const getCertImage = (cert: string) => {
+    if (cert.includes("AWS")) return "/certifications/aws-cloud.png";
+    if (cert.includes("Google") || cert.includes("Gemini")) return "/certifications/google.png";
+    if (cert.includes("CodeAlpha")) return "/certifications/code-alpha.png";
+    return "/wallpaper.png";
+  };
+
+  return (
+    <div className="space-y-4">
+      <FinderCard item={item} onSelect={onSelect}>
+        <div className="relative h-56">
+          <VisualImage src={item.image} alt={item.title} className="absolute inset-0" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/82 via-black/28 to-transparent" />
+          <div className="absolute bottom-5 left-5 right-5">
+            <div className="mb-2 inline-flex items-center gap-2 rounded-full bg-white/12 px-3 py-1 text-[11px] font-bold text-white backdrop-blur-xl">
+              <MapPin className="h-3.5 w-3.5" />
+              Dehradun, Uttarakhand
+            </div>
+            <h2 className="text-2xl font-bold text-white">{item.title}</h2>
+            <p className="mt-1 text-sm font-semibold text-white/72">{item.subtitle}</p>
           </div>
-          <h2 className="text-2xl font-bold text-white">{item.title}</h2>
-          <p className="mt-1 text-sm font-semibold text-white/72">{item.subtitle}</p>
         </div>
-      </div>
-    </FinderCard>
-    <FinderGrid>
-      {PERSONAL_INFO.education.certifications.map((cert, index) => (
+      </FinderCard>
+      <FinderGrid>
         <FinderCard
-          key={cert}
-          item={{ ...item, id: `cert-${index}`, title: cert, subtitle: "Professional Certification", description: cert, kicker: "Certificate" }}
+          key="degree"
+          item={{
+            ...item,
+            id: `cert-degree`,
+            title: "B.Sc IT from Uttaranchal University",
+            subtitle: "Degree",
+            description: "Bachelor of Science in Information Technology, Uttaranchal University, Dehradun.",
+            kicker: "Education",
+            image: "/certifications/uu-logo.png"
+          }}
           onSelect={onSelect}
         >
           <div className="p-4">
-            <Award className="h-8 w-8 text-amber-200" />
-            <h3 className="mt-3 text-sm font-bold text-white">{cert}</h3>
+            <VisualImage src="/certifications/uu-logo.png" alt="University Logo" className="h-12 w-12 rounded-xl bg-white/[0.06]" imgClassName="object-contain p-2" />
+            <h3 className="mt-3 text-sm font-bold text-white">B.Sc IT from Uttaranchal University</h3>
             <p className="mt-2 text-[12px] text-white/54">Click for Finder preview.</p>
           </div>
         </FinderCard>
-      ))}
-    </FinderGrid>
-  </div>
-);
+        {PERSONAL_INFO.education.certifications.map((cert, index) => (
+          <FinderCard
+            key={cert}
+            item={{ ...item, id: `cert-${index}`, title: cert, subtitle: "Professional Certification", description: cert, kicker: "Certificate", image: getCertImage(cert) }}
+            onSelect={onSelect}
+          >
+            <div className="p-4">
+              <VisualImage src={getCertImage(cert)} alt={cert} className="h-12 w-12 rounded-xl bg-white/[0.06]" imgClassName="object-contain p-2" />
+              <h3 className="mt-3 text-sm font-bold text-white">{cert}</h3>
+              <p className="mt-2 text-[12px] text-white/54">Click for Finder preview.</p>
+            </div>
+          </FinderCard>
+        ))}
+      </FinderGrid>
+    </div>
+  );
+};
 
 const AboutFinder = ({ item, onSelect }: { item: PreviewItem; onSelect: (item: PreviewItem) => void }) => (
   <div className="grid min-w-[420px] gap-4" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(420px, 1fr))" }}>
