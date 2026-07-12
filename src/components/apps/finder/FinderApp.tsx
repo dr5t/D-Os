@@ -1,15 +1,14 @@
 "use client";
 
 import React from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { useFinderStore } from "@/stores/finder-store";
-import { useWorkspaceStore } from "@/stores/workspace-store";
-import { FinderSection, AppID } from "@/types";
+import { FinderSection } from "@/types";
 import { 
   ChevronLeft, ChevronRight, Grid, List, Search,
   Clock, User, GraduationCap, Briefcase, Award, Code, Image as ImageIcon, FileText,
-  Mail, MessageCircle
+  Mail
 } from "lucide-react";
-import { GithubIcon, LinkedinIcon, InstagramIcon } from "@/components/icons/BrandIcons";
 
 // Import sections
 import { RecentsSection } from "./sections/RecentsSection";
@@ -23,19 +22,11 @@ import { ResumeSection } from "./sections/ResumeSection";
 import { AchievementsSection } from "./sections/AchievementsSection";
 import { ContactSection } from "./sections/ContactSection";
 
-const TwitterIcon = (props: { className?: string }) => (
-  <svg viewBox="0 0 24 24" className={props.className} fill="currentColor">
-    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
-  </svg>
-);
-
 export const FinderApp: React.FC = () => {
   const { 
     activeSection, viewMode, searchQuery, history, historyIndex,
     setActiveSection, setViewMode, setSearchQuery, navigateBack, navigateForward 
   } = useFinderStore();
-
-  const openApp = useWorkspaceStore((state) => state.openApp);
 
   const sidebarItems = [
     { id: "recents", label: "Recents", icon: Clock },
@@ -48,14 +39,6 @@ export const FinderApp: React.FC = () => {
     { id: "resume", label: "Resume", icon: FileText },
     { id: "achievements", label: "Achievements", icon: Award },
     { id: "contact", label: "Contact", icon: Mail }
-  ] as const;
-
-  const socialItems = [
-    { id: "github", label: "GitHub Profile", icon: GithubIcon },
-    { id: "linkedin", label: "LinkedIn Connect", icon: LinkedinIcon },
-    { id: "instagram", label: "Instagram Grid", icon: InstagramIcon },
-    { id: "discord", label: "Discord Server", icon: MessageCircle },
-    { id: "twitter", label: "X / Twitter Feed", icon: TwitterIcon }
   ] as const;
 
   // Custom helper icon
@@ -91,17 +74,13 @@ export const FinderApp: React.FC = () => {
     }
   };
 
-  const handleSocialClick = (id: AppID) => {
-    openApp(id);
-  };
-
   // Generate breadcrumb layout: "Finder > Section"
   const activeLabel = sidebarItems.find(item => item.id === activeSection)?.label ?? "Finder";
 
   return (
     <div className="flex h-full text-neutral-800 dark:text-neutral-200 text-xs">
       {/* Sidebar Navigation */}
-      <div className="w-44 bg-neutral-200/30 dark:bg-neutral-950/20 border-r border-neutral-300/30 dark:border-neutral-800/35 p-3 flex flex-col justify-between shrink-0 select-none">
+      <div className="w-48 bg-neutral-200/30 dark:bg-neutral-950/20 border-r border-neutral-300/30 dark:border-neutral-800/35 p-3 flex flex-col justify-between shrink-0 select-none">
         <div className="flex flex-col gap-4">
           {/* Favorites Group */}
           <div>
@@ -113,10 +92,12 @@ export const FinderApp: React.FC = () => {
                 const Icon = item.icon;
                 const isSelected = activeSection === item.id;
                 return (
-                  <button
+                  <motion.button
                     key={item.id}
+                    whileHover={{ x: 3 }}
+                    whileTap={{ scale: 0.98 }}
                     onClick={() => setActiveSection(item.id as FinderSection)}
-                    className={`w-full text-left px-2.5 py-1.5 rounded-lg flex items-center gap-2 cursor-pointer transition-colors duration-150 ${
+                    className={`w-full text-left px-2.5 py-1.5 rounded-md flex items-center gap-2 cursor-pointer transition-colors duration-150 ${
                       isSelected
                         ? "bg-indigo-600 text-white font-bold"
                         : "hover:bg-neutral-200/70 dark:hover:bg-neutral-800/30"
@@ -124,29 +105,7 @@ export const FinderApp: React.FC = () => {
                   >
                     <Icon className="w-3.5 h-3.5" />
                     <span>{item.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Socials Group */}
-          <div>
-            <div className="text-[10px] font-bold text-neutral-400 uppercase tracking-wider px-2 mb-1">
-              Social Links
-            </div>
-            <div className="flex flex-col gap-0.5">
-              {socialItems.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <button
-                    key={item.id}
-                    onClick={() => handleSocialClick(item.id as AppID)}
-                    className="w-full text-left px-2.5 py-1.5 rounded-lg flex items-center gap-2 hover:bg-neutral-200/70 dark:hover:bg-neutral-800/30 cursor-pointer transition-colors duration-150"
-                  >
-                    <Icon className="w-3.5 h-3.5 text-neutral-500 dark:text-neutral-400" />
-                    <span className="truncate">{item.label}</span>
-                  </button>
+                  </motion.button>
                 );
               })}
             </div>
@@ -162,7 +121,7 @@ export const FinderApp: React.FC = () => {
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col overflow-hidden bg-white/40 dark:bg-neutral-900/10">
         {/* Toolbar */}
-        <div className="h-11 bg-neutral-200/40 dark:bg-neutral-900/50 border-b border-neutral-300/30 dark:border-neutral-800/40 flex items-center justify-between px-4 shrink-0 select-none">
+        <div className="h-12 bg-neutral-200/40 dark:bg-neutral-900/50 border-b border-neutral-300/30 dark:border-neutral-800/40 flex items-center justify-between px-4 shrink-0 select-none">
           {/* Back & Forward + Breadcrumbs */}
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-1">
@@ -225,8 +184,19 @@ export const FinderApp: React.FC = () => {
         </div>
 
         {/* Dynamic section renderer */}
-        <div className="flex-1 overflow-auto p-4 bg-white/20 dark:bg-neutral-900/5">
-          {renderSectionContent()}
+        <div className="flex-1 overflow-hidden bg-white/20 dark:bg-neutral-900/5">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={activeSection}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.2, ease: "easeOut" }}
+              className="h-full overflow-auto p-4"
+            >
+              {renderSectionContent()}
+            </motion.div>
+          </AnimatePresence>
         </div>
       </div>
     </div>

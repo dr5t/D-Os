@@ -43,7 +43,7 @@ export const Wallpaper: React.FC = () => {
 
   return (
     <div
-      className="fixed inset-0 -z-10 w-full h-full transition-all duration-1000 ease-in-out"
+      className="fixed inset-0 z-0 w-screen h-screen pointer-events-none transition-all duration-1000 ease-in-out"
     >
       {isImageWallpaper ? (
         <div
@@ -55,7 +55,10 @@ export const Wallpaper: React.FC = () => {
             backgroundRepeat: "no-repeat",
             backgroundColor: "#000000"
           }}
-        />
+        >
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_42%_26%,rgba(255,255,255,0.12),transparent_30%)]" />
+          <div className="absolute inset-0 bg-black/5" />
+        </div>
       ) : (
         <div className={`w-full h-full ${getWallpaperStyle()}`}>
           {/* Mesh gradients for extra premium look */}

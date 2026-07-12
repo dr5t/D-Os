@@ -4,10 +4,12 @@ import React, { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useWorkspaceStore } from "@/stores/workspace-store";
 import Image from "next/image";
+import { Battery, Moon, Power, RotateCcw, Volume2, Wifi } from "lucide-react";
 
 export const LockScreen: React.FC = () => {
   const setPhase = useWorkspaceStore((state) => state.setPhase);
   const restartWorkspace = useWorkspaceStore((state) => state.restartWorkspace);
+  const batteryLevel = useWorkspaceStore((state) => state.batteryLevel);
   
   const [time, setTime] = useState("");
   const [date, setDate] = useState("");
@@ -20,6 +22,7 @@ export const LockScreen: React.FC = () => {
   // Power / Sleep States
   const [isSleeping, setIsSleeping] = useState(false);
   const [isShutDown, setIsShutDown] = useState(false);
+  const [powerMenuOpen, setPowerMenuOpen] = useState(false);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -50,6 +53,12 @@ export const LockScreen: React.FC = () => {
     return () => clearInterval(interval);
   }, []);
 
+  useEffect(() => {
+    const img = new window.Image();
+    img.src = "/joker.jpeg";
+    img.onerror = () => console.error("Failed to load login wallpaper image: /joker.jpeg");
+  }, []);
+
   const handleLoginAction = () => {
     if (isLoggingIn || unlocked) return;
 
@@ -61,6 +70,31 @@ export const LockScreen: React.FC = () => {
         setPhase("desktop");
       }, 550); // wait for fade out
     }, 1200);
+  };
+
+  const playOptionalSound = (src: string) => {
+    const audio = new Audio(src);
+    audio.volume = 0.45;
+    audio.play().catch(() => {
+      console.info(`Optional system sound unavailable or blocked: ${src}`);
+    });
+  };
+
+  const handleSleep = () => {
+    setPowerMenuOpen(false);
+    setIsSleeping(true);
+  };
+
+  const handleRestart = () => {
+    setPowerMenuOpen(false);
+    playOptionalSound("/restart.mp3");
+    window.setTimeout(() => restartWorkspace(), 180);
+  };
+
+  const handleShutdown = () => {
+    setPowerMenuOpen(false);
+    playOptionalSound("/shutdown.mp3");
+    setIsShutDown(true);
   };
 
   // Keyboard listener: unlock on Enter or Space
@@ -87,29 +121,14 @@ export const LockScreen: React.FC = () => {
 
   if (!isMounted) return null;
 
-  // 1. Shut Down Screen Simulation
   if (isShutDown) {
     return (
-      <div className="fixed inset-0 z-50 bg-black flex flex-col items-center justify-center select-none font-sans text-neutral-400">
-        <motion.button
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          onClick={() => {
-            setIsShutDown(false);
-            restartWorkspace();
-          }}
-          className="flex flex-col items-center gap-3 group cursor-pointer"
-        >
-          <div className="w-16 h-16 rounded-full bg-neutral-900 border border-neutral-850 flex items-center justify-center text-white group-hover:bg-neutral-800 transition-all shadow-lg active:scale-95 duration-150">
-            <svg className="w-6 h-6 fill-none stroke-current" strokeWidth="2.5" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M5.636 5.636a9 9 0 1012.728 0M12 3v9"/>
-            </svg>
-          </div>
-          <span className="text-xs font-bold tracking-wide uppercase text-neutral-500 group-hover:text-neutral-300 transition-colors">
-            Press to Power On MacBook
-          </span>
-        </motion.button>
-      </div>
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.7, ease: "easeOut" }}
+        className="fixed inset-0 z-50 bg-black select-none"
+      />
     );
   }
 
@@ -130,28 +149,85 @@ export const LockScreen: React.FC = () => {
           initial={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, scale: 1.04, filter: "blur(18px)" }}
           transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
-          className="fixed inset-0 z-40 flex flex-col items-center justify-between py-16 px-4 text-white select-none relative overflow-hidden"
+          className="fixed inset-0 z-40 text-white select-none overflow-hidden"
         >
-          <div className="absolute inset-0 -z-10 w-full h-full">
-            <Image
-              src="/joker.jpeg"
-              alt="Lockscreen Wallpaper"
-              fill
-              className="object-cover w-full h-full select-none pointer-events-none -z-10 scale-110"
-              onError={() => console.error("Failed to load login wallpaper image: /joker.jpeg")}
-              unoptimized
+          <div className="fixed inset-0 -z-10 h-screen w-screen overflow-hidden">
+            <motion.div
+              className="absolute inset-0 h-screen w-screen scale-110"
+              animate={{ scale: isLoggingIn ? 1.16 : 1.1 }}
+              transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
+              style={{
+                backgroundImage: "url('/joker.jpeg')",
+                backgroundSize: "cover",
+                backgroundPosition: "center",
+                backgroundRepeat: "no-repeat"
+              }}
             />
             <div className="absolute inset-0 backdrop-blur-[54px] bg-black/48 pointer-events-none" />
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_42%,rgba(255,255,255,0.14),transparent_28%)] pointer-events-none" />
           </div>
 
-          {/* Top Section: Date and Time */}
-          <div className="flex flex-col items-center mt-6">
+          <div className="fixed right-7 top-6 z-20 flex items-center gap-3 text-white/88">
+            <div className="flex items-center gap-3 rounded-full border border-white/12 bg-black/12 px-3 py-1.5 shadow-[0_12px_36px_rgba(0,0,0,0.2)] backdrop-blur-2xl">
+              <Wifi className="h-4 w-4" />
+              <Volume2 className="h-4 w-4" />
+              <div className="flex items-center gap-1">
+                <Battery className="h-4 w-4" />
+                <span className="text-[11px] font-semibold tabular-nums">{batteryLevel}%</span>
+              </div>
+            </div>
+
+            <div className="relative">
+              <button
+                onClick={() => setPowerMenuOpen((open) => !open)}
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-white/14 bg-black/16 text-white shadow-[0_12px_36px_rgba(0,0,0,0.24)] backdrop-blur-2xl transition duration-200 hover:bg-white/18 hover:brightness-110 active:scale-95"
+                aria-label="Power options"
+              >
+                <span className="text-[18px] leading-none text-white/95">⏻</span>
+              </button>
+
+              <AnimatePresence>
+                {powerMenuOpen && (
+                  <motion.div
+                    initial={{ opacity: 0, y: -8, scale: 0.98 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -8, scale: 0.98 }}
+                    transition={{ duration: 0.18, ease: "easeOut" }}
+                    className="absolute right-0 top-12 w-44 overflow-hidden rounded-2xl border border-white/18 bg-white/16 p-1.5 text-sm font-semibold text-white shadow-[0_20px_60px_rgba(0,0,0,0.36)] backdrop-blur-2xl"
+                  >
+                    <button
+                      onClick={handleSleep}
+                      className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left transition hover:bg-white/16"
+                    >
+                      <Moon className="h-4 w-4" />
+                      Sleep
+                    </button>
+                    <button
+                      onClick={handleRestart}
+                      className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left transition hover:bg-white/16"
+                    >
+                      <RotateCcw className="h-4 w-4" />
+                      Restart
+                    </button>
+                    <button
+                      onClick={handleShutdown}
+                      className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left transition hover:bg-white/16"
+                    >
+                      <Power className="h-4 w-4" />
+                      Shut Down
+                    </button>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          </div>
+
+          <div className="absolute left-1/2 top-[11vh] flex -translate-x-1/2 flex-col items-center">
             <motion.p
               initial={{ y: -20, opacity: 0 }}
               animate={{ y: 0, opacity: 0.9 }}
               transition={{ duration: 0.8 }}
-              className="text-lg md:text-xl font-bold tracking-wide text-white/95"
+              className="text-lg md:text-xl font-medium tracking-wide text-white/90"
             >
               {date}
             </motion.p>
@@ -159,41 +235,40 @@ export const LockScreen: React.FC = () => {
               initial={{ y: -20, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               transition={{ delay: 0.1, duration: 0.8 }}
-              className="text-7xl md:text-8xl font-thin mt-1 text-white tabular-nums drop-shadow-md"
+              className="mt-1 text-7xl font-extralight text-white tabular-nums drop-shadow-md md:text-8xl"
             >
               {time}
             </motion.h1>
           </div>
 
-          <div className="flex flex-col items-center">
+          <div className="absolute bottom-[78px] left-1/2 flex -translate-x-1/2 flex-col items-center md:bottom-[92px]">
             <motion.button
               whileHover={{ 
-                scale: 1.045,
-                boxShadow: "0 0 34px rgba(255, 255, 255, 0.34)",
+                scale: 1.035,
+                boxShadow: "0 0 42px rgba(255, 255, 255, 0.34), 0 20px 60px rgba(0,0,0,0.34)",
                 borderColor: "rgba(255, 255, 255, 0.45)"
               }}
               whileTap={{ scale: 0.96 }}
               onClick={handleLoginAction}
               disabled={isLoggingIn}
-              className="w-[108px] h-[108px] rounded-full bg-black/25 border border-white/25 flex items-center justify-center shadow-2xl transition-all duration-200 cursor-pointer overflow-hidden outline-none backdrop-blur-2xl"
+              className="relative flex h-[140px] w-[140px] cursor-pointer items-center justify-center overflow-hidden rounded-full border border-white/32 bg-white/10 shadow-[0_18px_55px_rgba(0,0,0,0.36)] outline-none backdrop-blur-2xl transition-all duration-200"
             >
               <Image
-                src="/apple-removebg-preview.png"
+                src="/login-icon.jpeg"
                 alt="Shaurya Tiwari"
-                width={62}
-                height={62}
-                className="brightness-0 invert opacity-95"
+                fill
+                sizes="140px"
+                className="object-cover"
                 priority
                 unoptimized
               />
             </motion.button>
 
-            <h2 className="mt-4 text-xl font-bold tracking-wide text-white drop-shadow">
+            <h2 className="mt-5 text-[21px] font-semibold tracking-normal text-white drop-shadow">
               Shaurya Tiwari
             </h2>
             
-            {/* Subtitle */}
-            <p className="mt-1 text-xs font-semibold tracking-wide text-white/60">
+            <p className="mt-1 text-[14px] font-normal tracking-normal text-white/80">
               Developer • Technical Lead
             </p>
             
@@ -216,60 +291,6 @@ export const LockScreen: React.FC = () => {
             </div>
           </div>
 
-          <motion.div
-            initial={{ y: 20, opacity: 0 }}
-            animate={{ y: 1.5, opacity: 1 }}
-            transition={{ delay: 0.4, duration: 0.8 }}
-            className="flex flex-col items-center gap-8 w-full z-10"
-          >
-            <div className="flex gap-12 text-[10px] text-white/75 font-bold tracking-wide select-none">
-              <button 
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setIsSleeping(true);
-                }}
-                className="flex flex-col items-center gap-2 hover:text-white transition duration-200 cursor-pointer group"
-              >
-                <div className="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center border border-white/10 group-hover:bg-white/20 transition-all shadow-md active:scale-95 duration-100">
-                  <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
-                    <path d="M12 3a9 9 0 0 0 9 9 9.75 9.75 0 0 1-9-9Z"/>
-                  </svg>
-                </div>
-                <span>Sleep</span>
-              </button>
-              
-              <button 
-                onClick={(e) => {
-                  e.stopPropagation();
-                  restartWorkspace();
-                }}
-                className="flex flex-col items-center gap-2 hover:text-white transition duration-200 cursor-pointer group"
-              >
-                <div className="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center border border-white/10 group-hover:bg-white/20 transition-all shadow-md active:scale-95 duration-100">
-                  <svg className="w-4 h-4 fill-none stroke-current" strokeWidth="2" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/>
-                  </svg>
-                </div>
-                <span>Restart</span>
-              </button>
-              
-              <button 
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setIsShutDown(true);
-                }}
-                className="flex flex-col items-center gap-2 hover:text-white transition duration-200 cursor-pointer group"
-              >
-                <div className="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center border border-white/10 group-hover:bg-white/20 transition-all shadow-md active:scale-95 duration-100">
-                  <svg className="w-4 h-4 fill-none stroke-current" strokeWidth="2" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M5.636 5.636a9 9 0 1012.728 0M12 3v9"/>
-                  </svg>
-                </div>
-                <span>Shut Down</span>
-              </button>
-            </div>
-            
-          </motion.div>
         </motion.div>
       )}
     </AnimatePresence>

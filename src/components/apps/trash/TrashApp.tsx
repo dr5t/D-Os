@@ -14,13 +14,13 @@ export const TrashApp: React.FC = () => {
     <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center select-none bg-neutral-100 dark:bg-[#0f0f13] text-neutral-800 dark:text-neutral-200 text-xs">
       {!cleaned ? (
         <div className="flex flex-col items-center max-w-sm gap-4">
-          <div className="p-4 bg-rose-500/10 rounded-full border border-rose-500/20 text-rose-500 shadow-sm animate-bounce">
+          <div className="p-4 bg-white/70 dark:bg-white/10 rounded-2xl border border-neutral-300/60 dark:border-white/15 text-neutral-700 dark:text-white shadow-sm transition duration-200 hover:-translate-y-0.5">
             <Trash2 className="w-10 h-10" />
           </div>
           <div>
-            <h3 className="text-sm font-bold">Trash Directory</h3>
+            <h3 className="text-sm font-bold">Trash</h3>
             <p className="text-xs opacity-75 mt-1.5 leading-relaxed">
-              Contains temporary files, bugs, and discarded codes. Clean them to allocate workspace resources.
+              Items moved to Trash will appear here before they are permanently removed.
             </p>
           </div>
           <button
@@ -33,13 +33,13 @@ export const TrashApp: React.FC = () => {
         </div>
       ) : (
         <div className="flex flex-col items-center max-w-sm gap-4 animate-in fade-in duration-300">
-          <div className="p-4 bg-emerald-500/10 rounded-full border border-emerald-500/20 text-emerald-500 shadow-sm">
+          <div className="p-4 bg-emerald-500/10 rounded-2xl border border-emerald-500/20 text-emerald-500 shadow-sm">
             <Star className="w-10 h-10" />
           </div>
           <div>
-            <h3 className="text-sm font-bold">Workspace Cleared!</h3>
+            <h3 className="text-sm font-bold">Trash is Empty</h3>
             <p className="text-xs opacity-75 mt-1.5 leading-relaxed">
-              Nothing left but your worries. All temporary code bugs have been discarded.
+              There are no items in Trash.
             </p>
           </div>
           <button

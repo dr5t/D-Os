@@ -5,6 +5,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useWorkspaceStore } from "@/stores/workspace-store";
 import Image from "next/image";
 
+let bootAudioPlayed = false;
+
 export const BootScreen: React.FC = () => {
   const setPhase = useWorkspaceStore((state) => state.setPhase);
   const [progress, setProgress] = useState(0);
@@ -13,16 +15,24 @@ export const BootScreen: React.FC = () => {
   useEffect(() => {
     let timer: NodeJS.Timeout;
     
-    // 1. Initial delay for logo fade-in
     const initDelay = setTimeout(() => {
-      // 2. Play startup sound
-      const audio = new Audio("/mac_startup.mp3");
-      audio.volume = 0.6;
-      audio.play().catch((err) => {
-        console.warn("Autoplay blocked or audio failed:", err);
-      });
+      if (!bootAudioPlayed) {
+        bootAudioPlayed = true;
+        const audio = new Audio("/mac_startup.mp3");
+        audio.preload = "auto";
+        audio.loop = false;
+        audio.volume = 0.7;
+        audio.addEventListener("canplaythrough", () => {
+          console.log("Boot audio loaded");
+        }, { once: true });
+        audio.load();
+        audio.play()
+          .then(() => console.log("Boot audio playing"))
+          .catch((err) => {
+            console.warn("Autoplay blocked or audio failed:", err);
+          });
+      }
 
-      // 3. Start progress bar
       const duration = 4000;
       const startTime = Date.now();
 
@@ -39,7 +49,7 @@ export const BootScreen: React.FC = () => {
           }, 550);
         }
       }, 25);
-    }, 800); // 800ms delay matches logo fade in
+    }, 800);
 
     return () => {
       clearTimeout(initDelay);
@@ -73,13 +83,20 @@ export const BootScreen: React.FC = () => {
               />
             </motion.div>
 
-            <div className="mt-[76px] w-[214px] h-[3px] bg-white/18 rounded-full overflow-hidden">
+            <div className="mt-[76px] w-[214px] h-[7px] bg-white/18 rounded-full overflow-hidden shadow-[0_0_24px_rgba(255,255,255,0.16)]">
               <motion.div
-                className="h-full bg-white rounded-full"
+                className="h-full bg-white rounded-full shadow-[0_0_18px_rgba(255,255,255,0.72)]"
                 style={{ width: `${progress}%` }}
                 transition={{ ease: [0.22, 1, 0.36, 1] }}
               />
             </div>
+          </div>
+
+          <div className="fixed bottom-8 left-8 text-[11px] font-semibold tracking-[0.22em] text-white/72">
+            PORTFOLIO®
+          </div>
+          <div className="fixed bottom-8 right-8 max-w-[min(420px,calc(100vw-64px))] text-right text-[11px] font-medium tracking-wide text-white/70">
+            For the best experience, press ⌘ + F to enter Full Screen
           </div>
         </motion.div>
       )}

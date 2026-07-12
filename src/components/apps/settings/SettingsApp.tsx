@@ -5,17 +5,17 @@ import { useWorkspaceStore } from "@/stores/workspace-store";
 import { DLogo } from "../../boot/DLogo";
 import { 
   User, Palette, Cpu, Network, Info, 
-  ExternalLink, Sun, Moon, ToggleLeft, ToggleRight
+  ExternalLink, Sun, Moon, ToggleLeft, ToggleRight, Image as ImageIcon
 } from "lucide-react";
 import { SYSTEM_DETAILS, SOCIALS } from "@/data/portfolio-data";
 
 export const SettingsApp: React.FC = () => {
   const { 
-    theme, setTheme, settings, 
+    theme, setTheme, wallpaper, setWallpaper, settings,
     toggleAvailableForWork, toggleOpenForCollab 
   } = useWorkspaceStore();
 
-  const [activeTab, setActiveTab] = useState<"did" | "appearance" | "activity" | "network" | "about">("did");
+  const [activeTab, setActiveTab] = useState<"did" | "appearance" | "wallpapers" | "activity" | "network" | "about">("did");
 
   const skillMetrics = [
     { name: "Frontend Development", pct: 90, color: "bg-indigo-500" },
@@ -52,6 +52,16 @@ export const SettingsApp: React.FC = () => {
             >
               <Palette className="w-3.5 h-3.5" />
               <span>Appearance</span>
+            </button>
+
+            <button
+              onClick={() => setActiveTab("wallpapers")}
+              className={`w-full text-left px-2.5 py-1.5 rounded-lg flex items-center gap-2 cursor-pointer transition-colors ${
+                activeTab === "wallpapers" ? "bg-indigo-600 text-white font-bold" : "hover:bg-neutral-200/70 dark:hover:bg-neutral-800/30"
+              }`}
+            >
+              <ImageIcon className="w-3.5 h-3.5" />
+              <span>Wallpapers</span>
             </button>
 
 
@@ -162,6 +172,34 @@ export const SettingsApp: React.FC = () => {
                   <Moon className="w-6 h-6" />
                 </div>
                 <span>Dark Theme</span>
+              </button>
+            </div>
+          </div>
+        )}
+
+
+        {activeTab === "wallpapers" && (
+          <div className="flex flex-col gap-5 max-w-md select-none">
+            <h3 className="font-bold text-sm">Desktop Wallpaper</h3>
+            <div className="grid grid-cols-2 gap-4">
+              <button
+                onClick={() => setWallpaper("joker")}
+                className={`overflow-hidden rounded-2xl border text-left cursor-pointer transition-all hover:brightness-110 ${
+                  wallpaper === "joker"
+                    ? "border-indigo-500 shadow-[0_0_0_3px_rgba(99,102,241,0.18)]"
+                    : "border-neutral-200/50 dark:border-neutral-800/55"
+                }`}
+              >
+                <div
+                  className="h-28 bg-cover bg-center"
+                  style={{ backgroundImage: "url('/joker.jpeg')" }}
+                />
+                <div className="p-3 bg-neutral-100/80 dark:bg-neutral-900/80">
+                  <div className="text-xs font-bold">joker.jpeg</div>
+                  <div className="mt-0.5 text-[10px] text-neutral-500 dark:text-neutral-400">
+                    Active workspace wallpaper
+                  </div>
+                </div>
               </button>
             </div>
           </div>

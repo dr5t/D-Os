@@ -35,6 +35,12 @@ export interface AppWindow {
   position: WindowPosition;
   size: WindowSize;
   zIndex: number;
+  animationSource?: {
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+  };
 }
 
 export type FinderSection =

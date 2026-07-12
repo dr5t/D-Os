@@ -10,6 +10,7 @@ interface WorkspaceState {
   openApps: AppID[];
   focusedWindowId: AppID | null;
   dockBounceApp: AppID | null;
+  dockIconRects: Partial<Record<AppID, { x: number; y: number; width: number; height: number }>>;
   
   theme: "light" | "dark";
   wallpaper: string;
@@ -38,6 +39,7 @@ interface WorkspaceState {
   focusApp: (id: AppID) => void;
   updateWindowPosition: (id: AppID, position: { x: number; y: number }) => void;
   updateWindowSize: (id: AppID, size: { width: number; height: number }) => void;
+  setDockIconRect: (id: AppID, rect: { x: number; y: number; width: number; height: number }) => void;
   
   setTheme: (theme: "light" | "dark") => void;
   setWallpaper: (wallpaper: string) => void;
@@ -65,6 +67,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
   openApps: [],
   focusedWindowId: null,
   dockBounceApp: null,
+  dockIconRects: {},
   
   theme: "dark",
   wallpaper: "joker", // default wallpaper option
@@ -99,8 +102,9 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
   },
   
   openApp: (id) => {
-    const { windows, openApps } = get();
+    const { windows, openApps, dockIconRects } = get();
     const appMeta = APPS_REGISTRY[id];
+    const animationSource = dockIconRects[id];
     
     // Trigger bounce animation in dock
     set({ dockBounceApp: id });
@@ -119,7 +123,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
     if (existingWindow) {
       // If it exists, make sure it is open, unminimize it, and bring to focus
       updatedWindows = windows.map((w) =>
-        w.id === id ? { ...w, isOpen: true, isMinimized: false } : w
+        w.id === id ? { ...w, isOpen: true, isMinimized: false, animationSource } : w
       );
     } else {
       // Create new window
@@ -144,7 +148,8 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
         isMaximized: false,
         position: { x: defaultX, y: defaultY },
         size: { width: appMeta.defaultWidth, height: appMeta.defaultHeight },
-        zIndex: maxZIndex + 1
+        zIndex: maxZIndex + 1,
+        animationSource
       };
       
       updatedWindows.push(newWindow);
@@ -164,9 +169,12 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
   },
   
   closeApp: (id) => {
-    const { windows, openApps, focusedWindowId } = get();
+    const { windows, openApps, focusedWindowId, dockIconRects } = get();
+    const animationSource = dockIconRects[id];
     
-    const updatedWindows = windows.filter((w) => w.id !== id);
+    const updatedWindows = windows.map((w) =>
+      w.id === id ? { ...w, isOpen: false, animationSource } : w
+    );
     const updatedOpenApps = openApps.filter((aId) => aId !== id);
     
     let newFocusedId = focusedWindowId;
@@ -186,13 +194,21 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
       openApps: updatedOpenApps,
       focusedWindowId: newFocusedId
     });
+
+    setTimeout(() => {
+      const current = get().windows;
+      if (current.find((w) => w.id === id && !w.isOpen)) {
+        set({ windows: current.filter((w) => w.id !== id) });
+      }
+    }, 280);
   },
   
   minimizeApp: (id) => {
-    const { windows } = get();
+    const { windows, dockIconRects } = get();
+    const animationSource = dockIconRects[id];
     
     const updatedWindows = windows.map((w) =>
-      w.id === id ? { ...w, isMinimized: true } : w
+      w.id === id ? { ...w, isMinimized: true, animationSource } : w
     );
     
     // Find another window to focus
@@ -265,6 +281,9 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
     
     set({ windows: updatedWindows });
   },
+  setDockIconRect: (id, rect) => set((state) => ({
+    dockIconRects: { ...state.dockIconRects, [id]: rect }
+  })),
   
   setTheme: (theme) => set({ theme }),
   setWallpaper: (wallpaper) => set({ wallpaper }),

@@ -48,39 +48,56 @@ export const Window: React.FC<WindowProps> = ({ id, title, children }) => {
   const width = isMaximized ? "100%" : `${win.size.width}px`;
   const height = isMaximized ? "calc(100vh - 28px - 72px)" : `${win.size.height}px`;
 
+  const dockCenter = win.animationSource
+    ? {
+        x: win.animationSource.x + win.animationSource.width / 2,
+        y: win.animationSource.y + win.animationSource.height / 2,
+      }
+    : null;
+
+  const transformOrigin = dockCenter
+    ? `${dockCenter.x}px ${dockCenter.y}px`
+    : "50% 100%";
+
   const windowVariants: Variants = {
     hidden: {
       opacity: 0,
-      scale: 0.96,
-      y: 0,
+      scale: 0.08,
+      y: 24,
+      filter: "blur(10px)",
+      borderRadius: 28,
     },
     visible: {
       opacity: 1,
       scale: 1,
       y: 0,
+      filter: "blur(0px)",
+      borderRadius: 12,
       transition: {
-        type: "spring",
-        stiffness: 400,
-        damping: 30,
+        duration: 0.38,
+        ease: [0.22, 1, 0.36, 1],
       }
     },
     minimized: {
       opacity: 0,
-      scale: 0.05,
-      y: 450,
+      scale: 0.045,
+      y: 28,
+      filter: "blur(8px)",
+      borderRadius: 32,
       transition: {
-        type: "spring",
-        stiffness: 280,
-        damping: 26,
+        duration: 0.42,
+        ease: [0.2, 0.9, 0.2, 1],
       }
     },
     exit: {
       opacity: 0,
-      scale: 0.96,
-      y: 0,
+      scale: 0.045,
+      y: 28,
+      filter: "blur(8px)",
+      borderRadius: 32,
       transition: {
-        duration: 0.15,
-        ease: "easeOut"
+        duration: 0.28,
+        ease: [0.55, 0, 1, 0.45]
       }
     }
   };
@@ -97,9 +114,9 @@ export const Window: React.FC<WindowProps> = ({ id, title, children }) => {
         isMaximized ? "top-7 left-0" : ""
       } flex flex-col bg-white/72 dark:bg-neutral-950/62 backdrop-blur-2xl backdrop-saturate-200 border ${
         isFocused 
-          ? "border-white/34 shadow-[0_26px_80px_rgba(0,0,0,0.42)]" 
-          : "border-white/18 shadow-[0_18px_55px_rgba(0,0,0,0.28)]"
-      } rounded-xl overflow-hidden select-none transition-all duration-200 hover:shadow-[0_28px_86px_rgba(0,0,0,0.46)]`}
+          ? "border-white/34 shadow-[0_25px_60px_rgba(0,0,0,0.35)]" 
+          : "border-white/18 shadow-[0_18px_45px_rgba(0,0,0,0.24)]"
+      } rounded-xl overflow-hidden select-none transition-all duration-200 hover:shadow-[0_28px_66px_rgba(0,0,0,0.38)]`}
       onClick={() => focusApp(id)}
     >
       {/* Title Bar */}
@@ -163,7 +180,7 @@ export const Window: React.FC<WindowProps> = ({ id, title, children }) => {
       exit="exit"
       variants={windowVariants}
       className="fixed inset-0 pointer-events-none z-10"
-      style={{ zIndex: win.zIndex }}
+      style={{ zIndex: win.zIndex, transformOrigin }}
     >
       <div className="pointer-events-auto w-full h-full relative">
         {isMaximized ? (

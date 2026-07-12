@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useRef } from "react";
+import React, { useEffect, useRef } from "react";
 import { motion, useSpring, useTransform, MotionValue } from "framer-motion";
 import { AppID } from "@/types";
 import { useWorkspaceStore } from "@/stores/workspace-store";
 import Image from "next/image";
+import { Trash2 } from "lucide-react";
 
 interface DockItemProps {
   id: AppID;
@@ -32,7 +33,7 @@ const iconMap: Record<AppID, string> = {
 };
 
 export const DockItem: React.FC<DockItemProps> = ({ id, name, mouseX }) => {
-  const { openApps, focusedWindowId, openApp, dockBounceApp } = useWorkspaceStore();
+  const { openApps, focusedWindowId, openApp, dockBounceApp, setDockIconRect } = useWorkspaceStore();
   const ref = useRef<HTMLDivElement>(null);
 
   // Magnification animation using framer-motion and mouse coordinates
@@ -44,8 +45,8 @@ export const DockItem: React.FC<DockItemProps> = ({ id, name, mouseX }) => {
     return val - centerX;
   });
 
-  const widthTransform = useTransform(distance, [-160, -72, 0, 72, 160], [56, 68, 88, 68, 56]);
-  const heightTransform = useTransform(distance, [-160, -72, 0, 72, 160], [56, 68, 88, 68, 56]);
+  const widthTransform = useTransform(distance, [-140, -58, 0, 58, 140], [48, 55, 70, 55, 48]);
+  const heightTransform = useTransform(distance, [-140, -58, 0, 58, 140], [48, 55, 70, 55, 48]);
 
   const width = useSpring(widthTransform, {
     mass: 0.1,
@@ -62,6 +63,24 @@ export const DockItem: React.FC<DockItemProps> = ({ id, name, mouseX }) => {
   const isRunning = openApps.includes(id);
   const isFocused = focusedWindowId === id;
   const isBouncing = dockBounceApp === id;
+  const isTrashFull = isRunning && id === "trash";
+
+  useEffect(() => {
+    const updateRect = () => {
+      const bounds = ref.current?.getBoundingClientRect();
+      if (!bounds) return;
+      setDockIconRect(id, {
+        x: bounds.x,
+        y: bounds.y,
+        width: bounds.width,
+        height: bounds.height
+      });
+    };
+
+    updateRect();
+    window.addEventListener("resize", updateRect);
+    return () => window.removeEventListener("resize", updateRect);
+  }, [id, setDockIconRect, width, height]);
 
   const handleClick = () => {
     openApp(id);
@@ -72,7 +91,7 @@ export const DockItem: React.FC<DockItemProps> = ({ id, name, mouseX }) => {
   return (
     <div ref={ref} className="relative flex flex-col items-center group select-none">
       {/* Tooltip */}
-      <div className="absolute bottom-[76px] opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 transform translate-y-2 group-hover:translate-y-0 z-50">
+      <div className="absolute bottom-[64px] opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 transform translate-y-2 group-hover:translate-y-0 z-50">
         <div className="bg-neutral-950/72 text-white border border-white/18 backdrop-blur-xl text-[11px] font-semibold px-2.5 py-1 rounded-md shadow-lg whitespace-nowrap">
           {name}
         </div>
@@ -93,16 +112,30 @@ export const DockItem: React.FC<DockItemProps> = ({ id, name, mouseX }) => {
         } : {}}
         className="flex items-center justify-center cursor-pointer hover:brightness-110 active:scale-95 transition-all duration-150 origin-bottom relative"
       >
-        <div className="w-full h-full relative">
-          <Image
-            src={`/icons/${imageName}.png`}
-            alt={name}
-            fill
-            sizes="96px"
-            className="object-contain pointer-events-none drop-shadow-[0_8px_14px_rgba(0,0,0,0.34)]"
-            unoptimized
-          />
-        </div>
+        {id === "trash" ? (
+          <div className="flex h-full w-full items-center justify-center">
+            <div className={`relative flex h-[82%] w-[72%] items-center justify-center rounded-b-[12px] rounded-t-[7px] border bg-gradient-to-b shadow-[inset_0_1px_8px_rgba(255,255,255,0.45),0_8px_16px_rgba(0,0,0,0.3)] transition duration-200 group-hover:-translate-y-0.5 ${
+              isTrashFull
+                ? "border-white/50 from-white/78 to-sky-100/42 text-neutral-700"
+                : "border-white/38 from-white/60 to-white/22 text-white/80"
+            }`}>
+              <div className="absolute -top-2 h-2 w-[82%] rounded-t-md border border-white/38 bg-white/58" />
+              <div className="absolute inset-x-1 top-2 h-px bg-white/45" />
+              <Trash2 className="h-[58%] w-[58%]" strokeWidth={1.65} />
+            </div>
+          </div>
+        ) : (
+          <div className="w-full h-full relative">
+            <Image
+              src={`/icons/${imageName}.png`}
+              alt={name}
+              fill
+              sizes="70px"
+              className="object-contain pointer-events-none drop-shadow-[0_8px_14px_rgba(0,0,0,0.34)]"
+              unoptimized
+            />
+          </div>
+        )}
       </motion.button>
 
       {/* Running App Indicator Dot */}
@@ -110,8 +143,8 @@ export const DockItem: React.FC<DockItemProps> = ({ id, name, mouseX }) => {
         <div 
           className={`absolute -bottom-1.5 w-1.5 h-1.5 rounded-full transition-all duration-300 ${
             isFocused 
-              ? "bg-indigo-500 scale-110 shadow-[0_0_5px_rgba(99,102,241,0.8)]" 
-              : "bg-neutral-500/80 scale-90"
+              ? "bg-white scale-110 shadow-[0_0_7px_rgba(255,255,255,0.9)]" 
+              : "bg-white/80 scale-90"
           }`}
         />
       )}

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useRef } from "react";
-import { useMotionValue } from "framer-motion";
+import { motion, useMotionValue } from "framer-motion";
 import { DockItem } from "./DockItem";
 import { AppID } from "@/types";
 
@@ -42,11 +42,14 @@ export const Dock: React.FC = () => {
 
   return (
     <div className="fixed bottom-3 left-0 right-0 z-30 flex justify-center pointer-events-none select-none">
-      <div
+      <motion.div
         ref={dockRef}
+        initial={{ opacity: 0, y: 26, scale: 0.96 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ delay: 0.22, duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
-        className="flex w-auto items-end gap-2.5 px-[18px] pt-2.5 pb-3 rounded-[26px] dock-glass pointer-events-auto max-w-[calc(100vw-24px)] transition-all duration-300"
+        className="flex h-[76px] items-end gap-1.5 px-[15px] pt-2 pb-3 rounded-[22px] dock-glass pointer-events-auto max-w-[calc(100vw-24px)]"
       >
         {apps.map((app) => (
           <DockItem key={app.id} id={app.id} name={app.name} mouseX={mouseX} />
@@ -55,7 +58,7 @@ export const Dock: React.FC = () => {
         <div className="w-px h-10 bg-white/22 mx-1 align-bottom self-center shrink-0" />
 
         <DockItem id="trash" name="Trash" mouseX={mouseX} />
-      </div>
+      </motion.div>
     </div>
   );
 };

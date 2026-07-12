@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useCallback, useState, useEffect } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { useWorkspaceStore } from "@/stores/workspace-store";
 import { MenuBar } from "./MenuBar";
 import { Wallpaper } from "./Wallpaper";
@@ -21,6 +22,9 @@ export const Desktop: React.FC = () => {
   } = useWorkspaceStore();
 
   const [contextMenu, setContextMenu] = useState<{ x: number; y: number } | null>(null);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
+  const [toastDuration, setToastDuration] = useState(2600);
 
   // Handle right-click context menu
   const handleContextMenu = (e: React.MouseEvent) => {
@@ -31,6 +35,77 @@ export const Desktop: React.FC = () => {
   const handleCloseContextMenu = () => {
     setContextMenu(null);
   };
+
+  const showToast = useCallback((message: string, duration = 2600) => {
+    setToast(message);
+    setToastDuration(duration);
+  }, []);
+
+  const getFullscreenElement = useCallback(() => {
+    return document.fullscreenElement
+      || ((document as Document & { webkitFullscreenElement?: Element | null }).webkitFullscreenElement ?? null);
+  }, []);
+
+  const toggleFullscreen = useCallback(async () => {
+    try {
+      if (getFullscreenElement()) {
+        if (document.exitFullscreen) {
+          await document.exitFullscreen();
+        } else {
+          await (document as Document & { webkitExitFullscreen?: () => Promise<void> | void }).webkitExitFullscreen?.();
+        }
+        showToast("Exited Full Screen Mode");
+      } else {
+        const root = document.documentElement as HTMLElement & {
+          webkitRequestFullscreen?: () => Promise<void> | void;
+        };
+        if (root.requestFullscreen) {
+          await root.requestFullscreen();
+        } else {
+          await root.webkitRequestFullscreen?.();
+        }
+        showToast("Entered Full Screen Mode");
+      }
+    } catch (error) {
+      console.warn("Fullscreen toggle failed:", error);
+    }
+  }, [getFullscreenElement, showToast]);
+
+  useEffect(() => {
+    const syncFullscreenState = () => {
+      setIsFullscreen(Boolean(getFullscreenElement()));
+    };
+
+    document.addEventListener("fullscreenchange", syncFullscreenState);
+    document.addEventListener("webkitfullscreenchange", syncFullscreenState);
+    syncFullscreenState();
+
+    return () => {
+      document.removeEventListener("fullscreenchange", syncFullscreenState);
+      document.removeEventListener("webkitfullscreenchange", syncFullscreenState);
+    };
+  }, [getFullscreenElement]);
+
+  useEffect(() => {
+    if (isFullscreen) return;
+    const storageKey = "portfolio-fullscreen-reminder-shown";
+    if (window.sessionStorage.getItem(storageKey)) return;
+    window.sessionStorage.setItem(storageKey, "true");
+
+    const timer = window.setTimeout(() => {
+      if (!getFullscreenElement()) {
+        showToast("For the best experience, press ⌘ + F to enter Full Screen", 5000);
+      }
+    }, 900);
+
+    return () => window.clearTimeout(timer);
+  }, [getFullscreenElement, isFullscreen, showToast]);
+
+  useEffect(() => {
+    if (!toast) return;
+    const timer = window.setTimeout(() => setToast(null), toastDuration);
+    return () => window.clearTimeout(timer);
+  }, [toast, toastDuration]);
 
   // Keyboard Shortcuts Hook equivalents
   useEffect(() => {
@@ -55,10 +130,10 @@ export const Desktop: React.FC = () => {
         openApp("settings");
       }
 
-      // Finder: Cmd + F
+      // Full Screen: Cmd + F
       if (isCmdOrCtrl && e.key.toLowerCase() === "f") {
         e.preventDefault();
-        openApp("finder");
+        toggleFullscreen();
       }
 
       // Close Window: Cmd + W
@@ -86,7 +161,7 @@ export const Desktop: React.FC = () => {
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [spotlightOpen, commandPaletteOpen, focusedWindowId, openApp, closeApp, minimizeApp, setSpotlightOpen, setCommandPaletteOpen]);
+  }, [spotlightOpen, commandPaletteOpen, focusedWindowId, openApp, closeApp, minimizeApp, setSpotlightOpen, setCommandPaletteOpen, toggleFullscreen]);
 
   // Apply root theme class for Tailwind compatibility
   useEffect(() => {
@@ -104,31 +179,53 @@ export const Desktop: React.FC = () => {
       onClick={handleCloseContextMenu}
       className="relative w-screen h-screen overflow-hidden select-none bg-black text-neutral-800 dark:text-neutral-200"
     >
-      {/* Background Wallpaper */}
       <Wallpaper />
 
-      {/* Top Menu Bar */}
-      <MenuBar />
+      <motion.div
+        initial={{ opacity: 0, y: -12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.48, ease: [0.22, 1, 0.36, 1] }}
+      >
+        <MenuBar
+          isFullscreen={isFullscreen}
+          onToggleFullscreen={toggleFullscreen}
+        />
+      </motion.div>
 
-      {/* Main Desktop Grid Workspace Area */}
-      <div className="relative w-full h-[calc(100vh-28px)] top-7 select-none">
-        {/* Desktop Widgets */}
-        <DesktopWidgets />
-
-        {/* Desktop Shortcut Icons */}
+      <div className="relative z-10 w-full h-[calc(100vh-28px)] top-7 select-none">
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.16, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+        >
+          <DesktopWidgets />
+        </motion.div>
         <DesktopIcons />
-
-        {/* Floating Draggable App Windows */}
         <WindowManager />
       </div>
 
-      {/* Bottom Dock Application Launcher */}
       <Dock />
 
       {/* Overlay Search systems */}
       <SpotlightSearch />
       <CommandPalette />
       <NotificationCenter />
+
+      <AnimatePresence>
+        {toast && (
+          <motion.div
+            initial={{ opacity: 0, y: -12, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -10, scale: 0.98 }}
+            transition={{ duration: 0.22, ease: "easeOut" }}
+            className="fixed top-11 left-0 right-0 z-50 flex justify-center pointer-events-none"
+          >
+            <div className="rounded-full border border-white/20 bg-neutral-950/62 px-4 py-2 text-xs font-semibold text-white shadow-[0_16px_45px_rgba(0,0,0,0.34)] backdrop-blur-2xl">
+              {toast}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Right Click Menu */}
       {contextMenu && (

@@ -5,6 +5,7 @@ import { FileCode, FileText, FileSpreadsheet, FileMinus, FileImage } from "lucid
 import { useWorkspaceStore } from "@/stores/workspace-store";
 import { useFinderStore } from "@/stores/finder-store";
 import { AppID, FinderSection } from "@/types";
+import { PERSONAL_INFO, PROJECTS, SOCIALS } from "@/data/portfolio-data";
 
 interface RecentFile {
   name: string;
@@ -21,40 +22,50 @@ export const RecentsSection: React.FC = () => {
 
   const recents: RecentFile[] = [
     {
-      name: "PortfolioOS-v2.fig",
-      type: "Figma Design",
-      timestamp: "Today, 10:45 AM",
-      targetApp: "photos",
-      icon: <FileImage className="w-8 h-8 text-pink-500" />,
-    },
-    {
-      name: "Karespot Strategy.pdf",
-      type: "PDF Document",
-      timestamp: "Yesterday, 3:20 PM",
-      targetApp: "projects",
+      name: "Resume - Shaurya Tiwari",
+      type: "Portfolio Document",
+      timestamp: PERSONAL_INFO.education.timeline,
+      targetApp: "finder",
+      targetSection: "resume",
       icon: <FileText className="w-8 h-8 text-rose-500" />,
     },
     {
-      name: "DSA Progress.md",
-      type: "Markdown Notes",
-      timestamp: "Yesterday, 9:15 AM",
-      targetApp: "settings",
+      name: PROJECTS[0].title,
+      type: "Featured Project",
+      timestamp: PROJECTS[0].techStack?.join(" • ") ?? "Project",
+      targetApp: "finder",
+      targetSection: "projects",
+      icon: <FileImage className="w-8 h-8 text-pink-500" />,
+    },
+    {
+      name: PROJECTS[1].title,
+      type: "Featured Project",
+      timestamp: PROJECTS[1].techStack?.join(" • ") ?? "Project",
+      targetApp: "finder",
+      targetSection: "projects",
+      icon: <FileText className="w-8 h-8 text-rose-500" />,
+    },
+    {
+      name: PERSONAL_INFO.education.university,
+      type: PERSONAL_INFO.education.degree,
+      timestamp: PERSONAL_INFO.education.timeline,
+      targetApp: "finder",
+      targetSection: "education",
       icon: <FileCode className="w-8 h-8 text-indigo-500" />,
     },
     {
-      name: "BGMI Event Plan.docx",
-      type: "Word Document",
-      timestamp: "Last week, Monday",
+      name: "Experience",
+      type: "Portfolio Folder",
+      timestamp: "Hackathons, internships, and campus roles",
       targetApp: "finder",
       targetSection: "experience",
-      icon: <FileSpreadsheet className="w-8 h-8 text-blue-500" />,
+      icon: <FileSpreadsheet className="w-8 h-8 text-blue-500" />
     },
     {
-      name: "Campus MVP Application.pdf",
-      type: "PDF Application",
-      timestamp: "Last week, Friday",
-      targetApp: "finder",
-      targetSection: "achievements",
+      name: SOCIALS.github,
+      type: "GitHub Profile",
+      timestamp: "Social Link",
+      targetApp: "github",
       icon: <FileMinus className="w-8 h-8 text-amber-500" />,
     },
   ];

@@ -11,12 +11,17 @@ import {
 } from "lucide-react";
 import { FinderSection } from "@/types";
 
-export const MenuBar: React.FC = () => {
+interface MenuBarProps {
+  isFullscreen: boolean;
+  onToggleFullscreen: () => void;
+}
+
+export const MenuBar: React.FC<MenuBarProps> = ({ isFullscreen, onToggleFullscreen }) => {
   const {
     theme, setTheme, wifiOn, setWifiOn, soundVolume, setSoundVolume,
     batteryLevel, batteryCharging, setPhase, restartWorkspace, openApp,
     setSpotlightOpen, setNotificationCenterOpen, notificationCenterOpen,
-    notifications
+    notifications, focusedWindowId, minimizeApp, maximizeApp
   } = useWorkspaceStore();
 
   const setActiveSection = useFinderStore((state) => state.setActiveSection);
@@ -127,8 +132,10 @@ export const MenuBar: React.FC = () => {
     {
       name: "Window",
       items: [
-        { label: "Minimize Window", action: () => {} },
-        { label: "Zoom Window", action: () => {} },
+        { label: "Minimize", action: () => focusedWindowId && minimizeApp(focusedWindowId) },
+        { label: "Zoom", action: () => focusedWindowId && maximizeApp(focusedWindowId) },
+        { type: "separator" },
+        { label: isFullscreen ? "Exit Full Screen" : "Enter Full Screen", action: onToggleFullscreen },
       ],
     },
     {
@@ -197,6 +204,12 @@ export const MenuBar: React.FC = () => {
             )}
           </div>
         ))}
+        <button
+          onClick={onToggleFullscreen}
+          className="px-2 py-0.5 rounded cursor-pointer transition-colors duration-150 hover:bg-white/12"
+        >
+          {isFullscreen ? "Exit Full Screen" : "Full Screen"}
+        </button>
       </div>
 
       <div className="flex items-center gap-3.5 text-[11px] font-medium tracking-tight">
