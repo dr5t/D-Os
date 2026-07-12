@@ -44,6 +44,7 @@ type PreviewItem = {
   title: string;
   subtitle: string;
   image: string;
+  imageStyle?: React.CSSProperties;
   kicker: string;
   description: string;
   meta?: string;
@@ -59,7 +60,7 @@ const sidebarItems = [
   { id: "education", label: "Education", icon: GraduationCap },
   { id: "experience", label: "Experience", icon: Briefcase },
   { id: "skills", label: "Skills", icon: Code },
-  { id: "projects", label: "Projects", icon: Grid },
+  { id: "projects", label: "Projects-dr5t", icon: Grid },
   { id: "photos", label: "Photos", icon: ImageIcon },
   { id: "resume", label: "Resume", icon: FileText },
   { id: "achievements", label: "Achievements", icon: Award },
@@ -98,6 +99,10 @@ const imageForSkill = (skillName: string) => {
   if (key.includes("figma")) return "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/figma/figma-original.svg";
   if (key.includes("github") || key.includes("git")) return "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/github/github-original.svg";
   if (key === "go") return "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/go/go-original.svg";
+  if (key.includes("public speaking")) return "https://img.icons8.com/color/512/microphone.png";
+  if (key.includes("event organizing")) return "https://img.icons8.com/color/512/calendar--v1.png";
+  if (key.includes("community building")) return "https://img.icons8.com/color/512/people.png";
+  if (key.includes("developer advocacy")) return "https://img.icons8.com/color/512/commercial.png";
   return "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/devicon/devicon-original.svg";
 };
 
@@ -124,31 +129,26 @@ const VisualImage = ({
   }
 
   return (
-    <div className={`relative overflow-hidden ${className}`}>
+    <div className={`relative overflow-hidden ${className}`} style={style}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={source} alt={alt} onError={() => setFailed(true)} className={`h-full w-full ${imgClassName}`} />
     </div>
   );
 };
 
-const FinderCard = ({
-  item,
-  onSelect,
-  children,
-  className = "",
-}: {
-  item: PreviewItem;
-  onSelect: (item: PreviewItem) => void;
-  children: React.ReactNode;
-  className?: string;
-}) => (
+const FinderCard = ({ item, onSelect, onContextMenu, children, className = "", transparent = false }: { item: PreviewItem; onSelect: (item: PreviewItem) => void; onContextMenu?: (e: React.MouseEvent, item: PreviewItem) => void; children: React.ReactNode; className?: string; transparent?: boolean; }) => (
   <motion.button
     type="button"
-    whileHover={{ y: -2 }}
+    whileHover={transparent ? {} : { y: -2 }}
     whileTap={{ y: 0 }}
     transition={{ type: "spring", stiffness: 360, damping: 28 }}
     onClick={() => onSelect(item)}
-    className={`group cursor-pointer overflow-hidden rounded-2xl border border-white/10 bg-white/[0.055] text-left shadow-[0_14px_34px_rgba(0,0,0,0.24)] transition duration-200 hover:border-sky-300/35 hover:bg-white/[0.085] hover:shadow-[0_18px_46px_rgba(56,189,248,0.13)] ${className}`}
+    onContextMenu={(e) => onContextMenu?.(e, item)}
+    className={`group cursor-pointer overflow-hidden text-left transition duration-200 ${
+      transparent
+        ? "rounded-xl border border-transparent bg-transparent hover:bg-white/10 focus:bg-white/15"
+        : "rounded-2xl border border-white/10 bg-white/[0.055] shadow-[0_14px_34px_rgba(0,0,0,0.24)] hover:border-sky-300/35 hover:bg-white/[0.085] hover:shadow-[0_18px_46px_rgba(56,189,248,0.13)]"
+    } ${className}`}
   >
     {children}
   </motion.button>
@@ -169,6 +169,9 @@ export const FinderApp: React.FC = () => {
   } = useFinderStore();
   const openApp = useWorkspaceStore((state) => state.openApp);
   const [preview, setPreview] = React.useState<PreviewItem | null>(null);
+  const [contextMenu, setContextMenu] = React.useState<{ x: number; y: number; item: PreviewItem } | null>(null);
+
+  const handleCloseContextMenu = () => setContextMenu(null);
 
   const activeLabel = sidebarItems.find((item) => item.id === activeSection)?.label ?? "Finder";
   const currentViewMode = viewModes[activeSection] || "grid";
@@ -178,6 +181,7 @@ export const FinderApp: React.FC = () => {
     title: project.title,
     subtitle: project.techStack?.join(" • ") ?? "Project",
     image: project.image,
+    imageStyle: { filter: `hue-rotate(${index * 45}deg) saturate(1.2)` },
     kicker: "Project",
     description: project.details ?? project.description,
     meta: project.featured ? "Featured build" : "Portfolio build",
@@ -276,7 +280,7 @@ export const FinderApp: React.FC = () => {
     return (
       <FinderGrid>
         {matches.map((item) => (
-          <FinderCard key={item.id} item={item} onSelect={setPreview}>
+          <FinderCard key={item.id} item={item} onSelect={setPreview} onContextMenu={(e, itm) => { e.preventDefault(); e.stopPropagation(); setContextMenu({x: e.clientX, y: e.clientY, item: itm}); }} transparent={true}>
             <SmallFinderTile item={item} />
           </FinderCard>
         ))}
@@ -310,9 +314,9 @@ export const FinderApp: React.FC = () => {
       case "recents":
       default:
         return (
-          <FinderGrid minCardWidth={180}>
+          <FinderGrid minCardWidth={90}>
             {[aboutItem, projectItems[0], projectItems[1], achievementItems[0], educationItem, resumeItem].map((item) => (
-              <FinderCard key={item.id} item={item} onSelect={setPreview} className="w-full">
+              <FinderCard key={item.id} item={item} onSelect={setPreview} onContextMenu={(e, itm) => { e.preventDefault(); e.stopPropagation(); setContextMenu({x: e.clientX, y: e.clientY, item: itm}); }} transparent={true} className="w-full">
                 <SmallFinderTile item={item} />
               </FinderCard>
             ))}
@@ -322,7 +326,11 @@ export const FinderApp: React.FC = () => {
   };
 
   return (
-    <div className="flex h-full overflow-hidden bg-[#0f1115] text-xs text-white">
+    <div 
+      className="flex h-full overflow-hidden bg-[#0f1115] text-xs text-white" 
+      onClick={handleCloseContextMenu}
+      onContextMenu={(e) => { e.stopPropagation(); e.preventDefault(); }}
+    >
       <aside className="flex w-[240px] min-w-[240px] shrink-0 flex-col justify-between border-r border-white/10 bg-[#16181f] p-3 select-none">
         <div>
           <div className="px-2 pb-2 text-[10px] font-bold uppercase tracking-[0.14em] text-white/38">Favorites</div>
@@ -411,6 +419,47 @@ export const FinderApp: React.FC = () => {
           </AnimatePresence>
 
           <PreviewPanel item={preview} onClose={() => setPreview(null)} />
+          
+          {contextMenu && (
+            <div
+              style={{ top: contextMenu.y, left: contextMenu.x }}
+              className="fixed z-[100] w-48 rounded-lg border border-white/10 bg-[#1a1a24]/95 py-1 text-xs font-semibold text-white shadow-2xl backdrop-blur-xl animate-in fade-in zoom-in-95 duration-100"
+              onContextMenu={(e) => e.stopPropagation()}
+            >
+              <button
+                onClick={() => { setPreview(contextMenu.item); handleCloseContextMenu(); }}
+                className="flex w-full cursor-pointer items-center gap-2 px-3 py-1.5 text-left transition-colors hover:bg-sky-500 hover:text-white"
+              >
+                <Folder className="h-3.5 w-3.5" />
+                <span>Open {contextMenu.item.kicker || "Item"}</span>
+              </button>
+              {contextMenu.item.actions?.map((action, idx) => (
+                <React.Fragment key={idx}>
+                  {action.href ? (
+                    <a
+                      href={action.href}
+                      download={action.download}
+                      target={action.href.startsWith("mailto:") || action.download ? undefined : "_blank"}
+                      rel="noreferrer"
+                      onClick={handleCloseContextMenu}
+                      className="flex w-full cursor-pointer items-center gap-2 px-3 py-1.5 text-left transition-colors hover:bg-sky-500 hover:text-white"
+                    >
+                      <ExternalLink className="h-3.5 w-3.5" />
+                      <span>{action.label}</span>
+                    </a>
+                  ) : (
+                    <button
+                      onClick={() => { action.onClick?.(); handleCloseContextMenu(); }}
+                      className="flex w-full cursor-pointer items-center gap-2 px-3 py-1.5 text-left transition-colors hover:bg-sky-500 hover:text-white"
+                    >
+                      <LinkIcon className="h-3.5 w-3.5" />
+                      <span>{action.label}</span>
+                    </button>
+                  )}
+                </React.Fragment>
+              ))}
+            </div>
+          )}
         </div>
       </section>
     </div>
@@ -433,31 +482,29 @@ const FinderGrid = ({
 );
 
 const SmallFinderTile = ({ item, isSkill = false }: { item: PreviewItem; isSkill?: boolean }) => (
-  <div className="flex h-full flex-col p-4">
+  <div className="flex h-full flex-col items-center p-2">
     {isSkill ? (
       <motion.div
-        animate={{ y: [0, -6, 0] }}
+        animate={{ y: [0, -4, 0] }}
         transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut" }}
-        className="aspect-square w-full shrink-0 rounded-xl bg-white/[0.04] flex items-center justify-center p-6"
+        className="flex h-14 w-14 items-center justify-center"
       >
-        <VisualImage src={item.image} alt={item.title} className="w-full h-full" imgClassName="object-contain drop-shadow-lg" />
+        <VisualImage src={item.image} alt={item.title} className="h-full w-full drop-shadow-md" imgClassName="object-contain" style={item.imageStyle} />
       </motion.div>
     ) : (
-      <VisualImage src={item.image} alt={item.title} className="aspect-square w-full shrink-0 rounded-xl bg-white/[0.04]" imgClassName="object-cover" />
+      <VisualImage src={item.image} alt={item.title} className="h-14 w-14 shrink-0 drop-shadow-md" imgClassName="object-contain" style={item.imageStyle} />
     )}
-    <div className="mt-4 flex flex-1 flex-col justify-center text-center">
-      <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-sky-300/80">{item.kicker}</div>
-      <h3 className="mt-1 line-clamp-2 text-[13px] font-bold leading-tight text-white">{item.title}</h3>
-      <p className="mt-1.5 line-clamp-2 text-[11px] leading-relaxed text-white/50">{item.description}</p>
+    <div className="mt-2 flex w-full flex-1 flex-col justify-start px-1 text-center">
+      <h3 className="line-clamp-2 text-[11px] font-medium leading-snug text-white drop-shadow-sm">{item.title}</h3>
     </div>
   </div>
 );
 
 const ProjectsFinder = ({ items, onSelect, viewMode = "grid" }: { items: PreviewItem[]; onSelect: (item: PreviewItem) => void; viewMode?: "grid" | "list" }) => (
   viewMode === "grid" ? (
-    <FinderGrid minCardWidth={180}>
+    <FinderGrid minCardWidth={90}>
       {items.map((item) => (
-        <FinderCard key={item.id} item={item} onSelect={onSelect} className="w-full">
+        <FinderCard key={item.id} item={item} onSelect={onSelect} onContextMenu={(e, itm) => { e.preventDefault(); e.stopPropagation(); setContextMenu({x: e.clientX, y: e.clientY, item: itm}); }} transparent={true} className="w-full">
           <SmallFinderTile item={item} />
         </FinderCard>
       ))}
@@ -465,8 +512,8 @@ const ProjectsFinder = ({ items, onSelect, viewMode = "grid" }: { items: Preview
   ) : (
     <FinderGrid>
       {items.map((item) => (
-        <FinderCard key={item.id} item={item} onSelect={onSelect} className="min-h-[310px] w-full">
-          <VisualImage src={item.image} alt={item.title} className="h-40 bg-white/[0.04]" />
+        <FinderCard key={item.id} item={item} onSelect={onSelect} onContextMenu={(e, itm) => { e.preventDefault(); e.stopPropagation(); setContextMenu({x: e.clientX, y: e.clientY, item: itm}); }} className="min-h-[310px] w-full">
+          <VisualImage src={item.image} alt={item.title} className="h-40 bg-white/[0.04]" style={item.imageStyle} />
           <div className="p-4">
             <div className="flex items-center justify-between gap-3">
               <h3 className="text-lg font-bold tracking-tight text-white">{item.title}</h3>
@@ -498,9 +545,9 @@ const ProjectsFinder = ({ items, onSelect, viewMode = "grid" }: { items: Preview
 
 const AchievementsFinder = ({ items, onSelect, viewMode = "grid" }: { items: PreviewItem[]; onSelect: (item: PreviewItem) => void; viewMode?: "grid" | "list" }) => (
   viewMode === "grid" ? (
-    <FinderGrid minCardWidth={180}>
+    <FinderGrid minCardWidth={90}>
       {items.map((item) => (
-        <FinderCard key={item.id} item={item} onSelect={onSelect} className="w-full">
+        <FinderCard key={item.id} item={item} onSelect={onSelect} onContextMenu={(e, itm) => { e.preventDefault(); e.stopPropagation(); setContextMenu({x: e.clientX, y: e.clientY, item: itm}); }} transparent={true} className="w-full">
           <SmallFinderTile item={item} />
         </FinderCard>
       ))}
@@ -508,9 +555,9 @@ const AchievementsFinder = ({ items, onSelect, viewMode = "grid" }: { items: Pre
   ) : (
     <div className="grid gap-4" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 320px), 1fr))" }}>
       {items.map((item) => (
-        <FinderCard key={item.id} item={item} onSelect={onSelect} className="w-full">
+        <FinderCard key={item.id} item={item} onSelect={onSelect} onContextMenu={(e, itm) => { e.preventDefault(); e.stopPropagation(); setContextMenu({x: e.clientX, y: e.clientY, item: itm}); }} transparent={true} className="w-full">
           <div className="flex min-h-[132px] gap-4 p-4">
-            <VisualImage src={item.image} alt={item.title} className="h-24 w-24 shrink-0 rounded-2xl bg-white/[0.06]" imgClassName="object-contain p-4" />
+            <VisualImage src={item.image} alt={item.title} className="h-24 w-24 shrink-0 rounded-2xl bg-white/[0.06]" imgClassName="object-contain p-4" style={item.imageStyle} />
             <div className="min-w-0 flex-1">
               <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-amber-200">{item.meta}</div>
               <h3 className="mt-1 text-base font-bold text-white">{item.title}</h3>
@@ -535,9 +582,9 @@ const AchievementsFinder = ({ items, onSelect, viewMode = "grid" }: { items: Pre
 
 const TimelineFinder = ({ items, onSelect, viewMode = "grid" }: { items: PreviewItem[]; onSelect: (item: PreviewItem) => void; viewMode?: "grid" | "list" }) => (
   viewMode === "grid" ? (
-    <FinderGrid minCardWidth={180}>
+    <FinderGrid minCardWidth={90}>
       {items.map((item) => (
-        <FinderCard key={item.id} item={item} onSelect={onSelect} className="w-full">
+        <FinderCard key={item.id} item={item} onSelect={onSelect} onContextMenu={(e, itm) => { e.preventDefault(); e.stopPropagation(); setContextMenu({x: e.clientX, y: e.clientY, item: itm}); }} transparent={true} className="w-full">
           <SmallFinderTile item={item} />
         </FinderCard>
       ))}
@@ -546,9 +593,9 @@ const TimelineFinder = ({ items, onSelect, viewMode = "grid" }: { items: Preview
     <div className="relative grid gap-4 pl-5 before:absolute before:bottom-4 before:left-2 before:top-4 before:w-px before:bg-white/12" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 320px), 1fr))" }}>
       {items.map((item) => (
         <div key={item.id} className="relative w-full before:absolute before:-left-[18px] before:top-6 before:h-3 before:w-3 before:rounded-full before:border before:border-sky-200/80 before:bg-[#0f1115]">
-          <FinderCard item={item} onSelect={onSelect}>
+          <FinderCard item={item} onSelect={onSelect} onContextMenu={(e, itm) => { e.preventDefault(); e.stopPropagation(); setContextMenu({x: e.clientX, y: e.clientY, item: itm}); }}>
             <div className="flex gap-4 p-4">
-              <VisualImage src={item.image} alt={item.title} className="h-24 w-28 shrink-0 rounded-2xl bg-white/[0.06]" imgClassName="object-contain p-4" />
+              <VisualImage src={item.image} alt={item.title} className="h-24 w-28 shrink-0 rounded-2xl bg-white/[0.06]" imgClassName="object-contain p-4" style={item.imageStyle} />
               <div>
                 <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.14em] text-sky-300/80">
                   <Calendar className="h-3 w-3" />
@@ -591,9 +638,9 @@ const EducationFinder = ({ item, onSelect, viewMode = "grid" }: { item: PreviewI
       }))
     ];
     return (
-      <FinderGrid minCardWidth={180}>
+      <FinderGrid minCardWidth={90}>
         {items.map((itm) => (
-          <FinderCard key={itm.id} item={itm} onSelect={onSelect} className="w-full">
+          <FinderCard key={itm.id} item={itm} onSelect={onSelect} onContextMenu={(e, itm) => { e.preventDefault(); e.stopPropagation(); setContextMenu({x: e.clientX, y: e.clientY, item: itm}); }} transparent={true} className="w-full">
             <SmallFinderTile item={itm} />
           </FinderCard>
         ))}
@@ -603,10 +650,10 @@ const EducationFinder = ({ item, onSelect, viewMode = "grid" }: { item: PreviewI
 
   return (
     <div className="space-y-4">
-      <FinderCard item={item} onSelect={onSelect}>
+      <FinderCard item={item} onSelect={onSelect} onContextMenu={(e, itm) => { e.preventDefault(); e.stopPropagation(); setContextMenu({x: e.clientX, y: e.clientY, item: itm}); }}>
         <div className="p-5">
           <div className="flex items-center gap-4">
-            <VisualImage src={item.image} alt={item.title} className="h-20 w-20 shrink-0 rounded-2xl bg-white/[0.06]" imgClassName="object-contain p-2" />
+            <VisualImage src={item.image} alt={item.title} className="h-20 w-20 shrink-0 rounded-2xl bg-white/[0.06]" imgClassName="object-contain p-2" style={item.imageStyle} />
             <div className="min-w-0 flex-1">
               <div className="mb-1.5 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-0.5 text-[10px] font-bold text-white">
                 <MapPin className="h-3 w-3" />
@@ -632,6 +679,7 @@ const EducationFinder = ({ item, onSelect, viewMode = "grid" }: { item: PreviewI
             image: "/certifications/uu-logo.png"
           }}
           onSelect={onSelect}
+          onContextMenu={(e, itm) => { e.preventDefault(); e.stopPropagation(); setContextMenu({x: e.clientX, y: e.clientY, item: itm}); }}
         >
           <div className="p-4">
             <VisualImage src="/certifications/uu-logo.png" alt="University Logo" className="h-12 w-12 rounded-xl bg-white/[0.06]" imgClassName="object-contain p-2" />
@@ -644,6 +692,7 @@ const EducationFinder = ({ item, onSelect, viewMode = "grid" }: { item: PreviewI
             key={cert}
             item={{ ...item, id: `cert-${index}`, title: cert, subtitle: "Professional Certification", description: cert, kicker: "Certificate", image: getCertImage(cert) }}
             onSelect={onSelect}
+            onContextMenu={(e, itm) => { e.preventDefault(); e.stopPropagation(); setContextMenu({x: e.clientX, y: e.clientY, item: itm}); }}
           >
             <div className="p-4">
               <VisualImage src={getCertImage(cert)} alt={cert} className="h-12 w-12 rounded-xl bg-white/[0.06]" imgClassName="object-contain p-2" />
@@ -659,21 +708,30 @@ const EducationFinder = ({ item, onSelect, viewMode = "grid" }: { item: PreviewI
 
 const AboutFinder = ({ item, onSelect, viewMode = "grid" }: { item: PreviewItem; onSelect: (item: PreviewItem) => void; viewMode?: "grid" | "list" }) => {
   const stats = [
-    { title: "Experience", body: "Internships, hackathons, and campus leadership." },
-    { title: "Achievements", body: `${AMBASSADOR_ROLES.length}+ ambassador and community roles.` },
-    { title: "Projects", body: `${PROJECTS.length} shipped portfolio projects.` },
-    { title: "Location", body: PERSONAL_INFO.address },
+    { title: "Experience", body: "Internships, hackathons, and campus leadership.", image: "https://img.icons8.com/color/512/briefcase.png" },
+    { title: "Achievements", body: `${AMBASSADOR_ROLES.length}+ ambassador and community roles.`, image: "https://img.icons8.com/color/512/trophy.png" },
+    { title: "Projects", body: `${PROJECTS.length} shipped portfolio projects.`, image: "https://img.icons8.com/color/512/code.png" },
+    { title: "Location", body: PERSONAL_INFO.address, image: "https://img.icons8.com/color/512/marker.png" },
   ];
 
   if (viewMode === "grid") {
     const items = [
       item,
-      ...stats.map((stat) => ({ ...item, id: `stat-${stat.title}`, title: stat.title, subtitle: "Quick Stat", description: stat.body, kicker: "Profile" }))
+      ...stats.map((stat) => ({
+        ...item,
+        id: `stat-${stat.title}`,
+        title: stat.title,
+        subtitle: "Quick Stat",
+        description: stat.body,
+        kicker: "Profile",
+        image: stat.image,
+        bullets: [stat.body, "Click for more details in the respective section."],
+      }))
     ];
     return (
-      <FinderGrid minCardWidth={180}>
+      <FinderGrid minCardWidth={90}>
         {items.map((itm) => (
-          <FinderCard key={itm.id} item={itm} onSelect={onSelect} className="w-full">
+          <FinderCard key={itm.id} item={itm} onSelect={onSelect} onContextMenu={(e, itm) => { e.preventDefault(); e.stopPropagation(); setContextMenu({x: e.clientX, y: e.clientY, item: itm}); }} transparent={true} className="w-full">
             <SmallFinderTile item={itm} />
           </FinderCard>
         ))}
@@ -683,10 +741,10 @@ const AboutFinder = ({ item, onSelect, viewMode = "grid" }: { item: PreviewItem;
 
   return (
     <div className="grid gap-4" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 420px), 1fr))" }}>
-      <FinderCard item={item} onSelect={onSelect} className="w-full">
+      <FinderCard item={item} onSelect={onSelect} onContextMenu={(e, itm) => { e.preventDefault(); e.stopPropagation(); setContextMenu({x: e.clientX, y: e.clientY, item: itm}); }} transparent={true} className="w-full">
         <div className="p-5">
           <div className="flex items-center gap-4">
-            <VisualImage src={item.image} alt={item.title} className="h-24 w-24 shrink-0 rounded-full border border-white/18 bg-white/[0.06]" />
+            <VisualImage src={item.image} alt={item.title} className="h-24 w-24 shrink-0 rounded-full border border-white/18 bg-white/[0.06]" style={item.imageStyle} />
             <div>
               <h2 className="text-2xl font-bold text-white">{item.title}</h2>
               <p className="mt-1 text-sm font-semibold text-sky-200/80">{item.subtitle}</p>
@@ -696,11 +754,11 @@ const AboutFinder = ({ item, onSelect, viewMode = "grid" }: { item: PreviewItem;
           <p className="mt-5 text-sm leading-relaxed text-white/68">{item.description}</p>
         </div>
       </FinderCard>
-      <FinderGrid minCardWidth={180}>
-        {stats.map(({ title, body }) => (
-          <FinderCard key={title} item={{ ...item, id: `stat-${title}`, title, subtitle: "Quick Stat", description: body, kicker: "Profile" }} onSelect={onSelect}>
+      <FinderGrid minCardWidth={90}>
+        {stats.map(({ title, body, image }) => (
+          <FinderCard key={title} item={{ ...item, id: `stat-${title}`, title, subtitle: "Quick Stat", description: body, kicker: "Profile", image, bullets: [body, "Click for more details in the respective section."] }} onSelect={onSelect} onContextMenu={(e, itm) => { e.preventDefault(); e.stopPropagation(); setContextMenu({x: e.clientX, y: e.clientY, item: itm}); }}>
             <div className="p-4">
-              <Sparkles className="h-6 w-6 text-sky-200" />
+              <img src={image} alt={title} className="h-7 w-7 object-contain drop-shadow-md" />
               <h3 className="mt-3 text-base font-bold text-white">{title}</h3>
               <p className="mt-1 text-[12px] leading-relaxed text-white/58">{body}</p>
             </div>
@@ -740,7 +798,7 @@ const SkillsFinder = ({ onSelect, viewMode = "grid" }: { onSelect: (item: Previe
               }))
             };
             return (
-              <FinderCard key={skill.skill_name} item={item} onSelect={onSelect} className="w-full">
+              <FinderCard key={skill.skill_name} item={item} onSelect={onSelect} onContextMenu={(e, itm) => { e.preventDefault(); e.stopPropagation(); setContextMenu({x: e.clientX, y: e.clientY, item: itm}); }} transparent={true} className="w-full">
                 {viewMode === "grid" ? (
                   <SmallFinderTile item={item} isSkill />
                 ) : (
@@ -770,7 +828,7 @@ const SkillsFinder = ({ onSelect, viewMode = "grid" }: { onSelect: (item: Previe
 const PhotosFinder = ({ onSelect, openPhotos, viewMode = "grid" }: { onSelect: (item: PreviewItem) => void; openPhotos: () => void; viewMode?: "grid" | "list" }) => {
   const albums = ["Hackathons", "College Events", "Esports Tournaments", "Certificates", "Personal Highlights"];
   return (
-    <FinderGrid minCardWidth={viewMode === "grid" ? 180 : 320}>
+    <FinderGrid minCardWidth={viewMode === "grid" ? 90 : 320}>
       {albums.map((album, index) => {
         const item: PreviewItem = {
           id: `album-${album}`,
@@ -782,7 +840,7 @@ const PhotosFinder = ({ onSelect, openPhotos, viewMode = "grid" }: { onSelect: (
           actions: [{ label: "Open Photos", onClick: openPhotos }],
         };
         return (
-          <FinderCard key={album} item={item} onSelect={onSelect} className="w-full">
+          <FinderCard key={album} item={item} onSelect={onSelect} onContextMenu={(e, itm) => { e.preventDefault(); e.stopPropagation(); setContextMenu({x: e.clientX, y: e.clientY, item: itm}); }} transparent={true} className="w-full">
             <div onDoubleClick={openPhotos} className="h-full">
               {viewMode === "grid" ? (
                 <SmallFinderTile item={item} />
@@ -805,13 +863,13 @@ const PhotosFinder = ({ onSelect, openPhotos, viewMode = "grid" }: { onSelect: (
 
 const ResumeFinder = ({ item, onSelect, viewMode = "grid" }: { item: PreviewItem; onSelect: (item: PreviewItem) => void; viewMode?: "grid" | "list" }) => (
   viewMode === "grid" ? (
-    <FinderGrid minCardWidth={180}>
-      <FinderCard item={item} onSelect={onSelect} className="w-full">
+    <FinderGrid minCardWidth={90}>
+      <FinderCard item={item} onSelect={onSelect} onContextMenu={(e, itm) => { e.preventDefault(); e.stopPropagation(); setContextMenu({x: e.clientX, y: e.clientY, item: itm}); }} transparent={true} className="w-full">
         <SmallFinderTile item={item} />
       </FinderCard>
     </FinderGrid>
   ) : (
-    <FinderCard item={item} onSelect={onSelect} className="w-full max-w-2xl">
+    <FinderCard item={item} onSelect={onSelect} onContextMenu={(e, itm) => { e.preventDefault(); e.stopPropagation(); setContextMenu({x: e.clientX, y: e.clientY, item: itm}); }} className="w-full max-w-2xl">
       <div className="bg-white p-7 text-neutral-900">
         <div className="border-b border-neutral-200 pb-4 text-center">
           <h2 className="text-2xl font-bold uppercase tracking-tight">{PERSONAL_INFO.name}</h2>
@@ -836,9 +894,9 @@ const ContactFinder = ({ onSelect, viewMode = "grid" }: { onSelect: (item: Previ
   
   if (viewMode === "grid") {
     return (
-      <FinderGrid minCardWidth={180}>
+      <FinderGrid minCardWidth={90}>
         {items.map((item) => (
-          <FinderCard key={item.id} item={item} onSelect={onSelect} className="w-full">
+          <FinderCard key={item.id} item={item} onSelect={onSelect} onContextMenu={(e, itm) => { e.preventDefault(); e.stopPropagation(); setContextMenu({x: e.clientX, y: e.clientY, item: itm}); }} transparent={true} className="w-full">
             <SmallFinderTile item={item} />
           </FinderCard>
         ))}
@@ -849,7 +907,7 @@ const ContactFinder = ({ onSelect, viewMode = "grid" }: { onSelect: (item: Previ
   return (
     <div className="grid gap-4" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 320px), 1fr))" }}>
       {items.map((item) => (
-        <FinderCard key={item.id} item={item} onSelect={onSelect} className="w-full">
+        <FinderCard key={item.id} item={item} onSelect={onSelect} onContextMenu={(e, itm) => { e.preventDefault(); e.stopPropagation(); setContextMenu({x: e.clientX, y: e.clientY, item: itm}); }} transparent={true} className="w-full">
           <div className="flex min-h-[132px] gap-4 p-4">
             <VisualImage src={item.image} alt={item.title} className="h-24 w-24 shrink-0 rounded-2xl bg-white/[0.06]" imgClassName="object-contain p-4" />
             <div className="min-w-0 flex-1">

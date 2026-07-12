@@ -38,7 +38,7 @@ export const PROJECTS: (PortfolioProject & { featured?: boolean, details?: strin
   {
     title: "IT - UTSAV 4.0",
     description: "A futuristic technical festival portal featuring an interactive 'Launch Sequence' UI and a professional mission-control aesthetic.",
-    image: "/projects/it_utsav_official.png",
+    image: "https://img.icons8.com/color/512/mac-folder.png",
     link: "https://it-utsav.vercel.app/",
     github: "https://github.com/dr5t/it-utsav",
     techStack: ["Next.js", "Tailwind CSS", "Framer Motion", "Three.js"],
@@ -48,7 +48,7 @@ export const PROJECTS: (PortfolioProject & { featured?: boolean, details?: strin
   {
     title: "VaultX",
     description: "A high-security, local-first password manager implementing zero-knowledge encryption and biometric-ready authentication for total privacy.",
-    image: "/projects/vaultx.png",
+    image: "https://img.icons8.com/color/512/mac-folder.png",
     link: "https://vaultx-69534.web.app/",
     github: "https://github.com/dr5t/VaultX",
     techStack: ["React", "Firebase", "Web Crypto API", "Tailwind CSS"],
@@ -58,7 +58,7 @@ export const PROJECTS: (PortfolioProject & { featured?: boolean, details?: strin
   {
     title: "Bed Management",
     description: "A professional healthcare platform optimizing facility workflows with real-time bed tracking and predictive occupancy analytics.",
-    image: "/projects/bed_management_new.png",
+    image: "https://img.icons8.com/color/512/mac-folder.png",
     link: "https://bed-mgmt.web.app/",
     github: "https://github.com/dr5t/bed-management",
     techStack: ["React", "Express.js", "MongoDB", "Socket.io"],
@@ -68,7 +68,7 @@ export const PROJECTS: (PortfolioProject & { featured?: boolean, details?: strin
   {
     title: "AgileSpace",
     description: "A comprehensive project management tool featuring intuitive kanban boards, real-time task tracking, and team analytics.",
-    image: "/agilespace_project.png",
+    image: "https://img.icons8.com/color/512/mac-folder.png",
     link: "https://github.com/dr5t/AgileSpace-Project-management-tool",
     github: "https://github.com/dr5t/AgileSpace-Project-management-tool",
     techStack: ["React", "Node.js", "Express", "MongoDB", "Redux Toolkit"],
@@ -78,7 +78,7 @@ export const PROJECTS: (PortfolioProject & { featured?: boolean, details?: strin
   {
     title: "Vibe Social",
     description: "A vibrant social media application connecting people with dynamic feeds, personalized profiles, and a beautifully designed interface.",
-    image: "/vibe_social_project.png",
+    image: "https://img.icons8.com/color/512/mac-folder.png",
     link: "https://github.com/dr5t/Vibe--Social",
     github: "https://github.com/dr5t/Vibe--Social",
     techStack: ["React Native", "Expo", "Firebase Auth", "Firestore"],
@@ -88,7 +88,7 @@ export const PROJECTS: (PortfolioProject & { featured?: boolean, details?: strin
   {
     title: "Chronos Vault",
     description: "A futuristic digital time capsule to secure your memories, encrypt personal artifacts, and unlock them at future milestones.",
-    image: "/digital_time_capsule_project.png",
+    image: "https://img.icons8.com/color/512/mac-folder.png",
     link: "https://github.com/dr5t/Digital-Time-Capsule",
     github: "https://github.com/dr5t/Digital-Time-Capsule",
     techStack: ["Next.js", "Tailwind CSS", "Framer Motion", "Supabase"],
@@ -98,7 +98,7 @@ export const PROJECTS: (PortfolioProject & { featured?: boolean, details?: strin
   {
     title: "GhostLens",
     description: "A desktop AI assistant built with Tauri 2, React, TypeScript, and Rust with native Vision Framework.",
-    image: "/wallpaper.png",
+    image: "https://img.icons8.com/color/512/mac-folder.png",
     link: "https://github.com/dr5t/GhostLens",
     github: "https://github.com/dr5t/GhostLens",
     techStack: ["Rust", "TypeScript", "React", "Tauri", "CSS", "HTML"],
@@ -108,7 +108,7 @@ export const PROJECTS: (PortfolioProject & { featured?: boolean, details?: strin
   {
     title: "Food-Aid",
     description: "An advanced Flutter application built to bridge the gap between food surplus and food scarcity.",
-    image: "/wallpaper.png",
+    image: "https://img.icons8.com/color/512/mac-folder.png",
     link: "https://food-aid-2026.web.app/",
     github: "https://github.com/dr5t/Food-Aid",
     techStack: ["Flutter", "Dart", "Firebase", "Google Maps API"],
@@ -118,7 +118,7 @@ export const PROJECTS: (PortfolioProject & { featured?: boolean, details?: strin
   {
     title: "PizzaCraft",
     description: "A full-stack pizza delivery application with custom pizza builder, real-time order tracking, and integrated payment processing.",
-    image: "/wallpaper.png",
+    image: "https://img.icons8.com/color/512/mac-folder.png",
     link: "https://github.com/dr5t/PizzaCraft",
     github: "https://github.com/dr5t/PizzaCraft",
     techStack: ["HTML", "CSS", "JavaScript", "MySQL", "PHP"],
@@ -128,7 +128,7 @@ export const PROJECTS: (PortfolioProject & { featured?: boolean, details?: strin
   {
     title: "Aero-Grade",
     description: "AeroGrade is a responsive, single-page CGPA and GPA Calculator application designed with a glassmorphism aesthetic.",
-    image: "/wallpaper.png",
+    image: "https://img.icons8.com/color/512/mac-folder.png",
     link: "https://github.com/dr5t/Aero-Grade",
     github: "https://github.com/dr5t/Aero-Grade",
     techStack: ["HTML", "CSS", "JavaScript", "React"],
