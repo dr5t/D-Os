@@ -76,9 +76,11 @@ export const PhotosApp: React.FC = () => {
                 >
                   <div className="w-full aspect-square bg-neutral-300 dark:bg-neutral-800 rounded-lg overflow-hidden relative shadow">
                     {coverUrl ? (
-                      <img
+                      <Image
                         src={coverUrl}
                         alt={albumName}
+                        fill
+                        unoptimized
                         className="w-full h-full object-cover group-hover:brightness-110 transition-all duration-300"
                       />
                     ) : (

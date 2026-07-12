@@ -3,14 +3,9 @@
 import React from "react";
 import { PERSONAL_INFO } from "@/data/portfolio-data";
 import { Download, Printer } from "lucide-react";
-import { useWorkspaceStore } from "@/stores/workspace-store";
+
 
 export const ResumeSection: React.FC = () => {
-  const openApp = useWorkspaceStore((state) => state.openApp);
-
-  const handleLaunchResume = () => {
-    openApp("finder"); // fallback, or we open a standalone app
-  };
 
   const handlePrint = () => {
     window.print();
