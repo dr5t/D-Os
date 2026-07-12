@@ -18,6 +18,7 @@ import { LinkedInApp } from "../apps/socials/LinkedInApp";
 import { InstagramApp } from "../apps/socials/InstagramApp";
 import { DiscordApp } from "../apps/socials/DiscordApp";
 import { XTwitterApp } from "../apps/socials/XTwitterApp";
+import { SpotifyApp } from "../apps/spotify/SpotifyApp";
 
 export const WindowManager: React.FC = () => {
   const windows = useWorkspaceStore((state) => state.windows);
@@ -52,6 +53,8 @@ export const WindowManager: React.FC = () => {
         return <DiscordApp />;
       case "twitter":
         return <XTwitterApp />;
+      case "spotify":
+        return <SpotifyApp />;
       case "trash":
         return <TrashApp />;
       default:

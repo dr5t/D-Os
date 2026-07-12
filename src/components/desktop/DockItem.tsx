@@ -25,6 +25,7 @@ const iconMap: Record<AppID, string> = {
   github: "github",
   linkedin: "linkedin",
   instagram: "instagram",
+  spotify: "spotify",
   discord: "discord",
   twitter: "twitter",
   trash: "trash"

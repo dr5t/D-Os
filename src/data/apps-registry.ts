@@ -137,6 +137,15 @@ export const APPS_REGISTRY: Record<AppID, AppMetadata> = {
     minHeight: 450,
     resizable: true
   },
+  spotify: {
+    id: "spotify",
+    name: "Spotify",
+    defaultWidth: 900,
+    defaultHeight: 600,
+    minWidth: 750,
+    minHeight: 450,
+    resizable: true
+  },
   trash: {
     id: "trash",
     name: "Trash",

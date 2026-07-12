@@ -27,6 +27,7 @@ export const Dock: React.FC = () => {
     { id: "github", name: "GitHub" },
     { id: "linkedin", name: "LinkedIn" },
     { id: "instagram", name: "Instagram" },
+    { id: "spotify", name: "Spotify" },
     { id: "discord", name: "Discord" },
     { id: "twitter", name: "X / Twitter" }
   ];

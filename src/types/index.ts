@@ -13,6 +13,7 @@ export type AppID =
   | "discord"
   | "twitter"
   | "settings"
+  | "spotify"
   | "trash";
 
 export interface WindowPosition {
