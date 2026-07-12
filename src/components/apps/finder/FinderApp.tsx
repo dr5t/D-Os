@@ -48,7 +48,7 @@ type PreviewItem = {
   description: string;
   meta?: string;
   bullets?: string[];
-  actions?: { label: string; href?: string; onClick?: () => void }[];
+  actions?: { label: string; href?: string; onClick?: () => void; download?: string | boolean }[];
 };
 
 const fallbackImage = "/wallpaper.png";
@@ -202,7 +202,6 @@ export const FinderApp: React.FC = () => {
       "Community activation, awareness, and peer enablement.",
       "Impact through workshops, campaigns, and participation drives.",
     ],
-    actions: [{ label: "View Details" }, { label: "Certificate" }],
   }));
 
   const experienceItems: PreviewItem[] = [...INTERNSHIPS, ...EXPERIENCE].map((item, index) => {
@@ -220,7 +219,6 @@ export const FinderApp: React.FC = () => {
         "Hands-on practical work across modern development workflows.",
         "Collaboration, delivery, and technical learning under real constraints.",
       ],
-      actions: [{ label: "View Details" }],
     };
   });
 
@@ -233,7 +231,6 @@ export const FinderApp: React.FC = () => {
     description: `${PERSONAL_INFO.education.degree}, focused on software engineering, web development, databases, and modern system architecture.`,
     meta: PERSONAL_INFO.education.timeline,
     bullets: PERSONAL_INFO.education.courses,
-    actions: [{ label: "View Courses" }],
   };
 
   const aboutItem: PreviewItem = {
@@ -261,7 +258,10 @@ export const FinderApp: React.FC = () => {
     description: "A compact professional summary covering education, internships, leadership roles, projects, and contact channels.",
     meta: "PDF document",
     bullets: ["Full-stack developer", "Google Gemini Campus Ambassador", "AWS Builder Group Lead"],
-    actions: [{ label: "Download", href: "/resume.pdf" }, { label: "Print", onClick: () => window.print() }],
+    actions: [
+      { label: "View Resume", href: "/resume.pdf" },
+      { label: "Download", href: "/resume.pdf", download: "Shaurya_Tiwari_Resume.pdf" }
+    ],
   };
 
   const renderSearchResults = () => {
@@ -458,10 +458,15 @@ const ProjectsFinder = ({ items, onSelect }: { items: PreviewItem[]; onSelect: (
               </span>
             ))}
           </div>
-          <div className="mt-4 flex gap-2">
-            <span className="rounded-lg bg-sky-400 px-3 py-1.5 text-[11px] font-bold text-sky-950">Open Project</span>
-            <span className="rounded-lg bg-white/10 px-3 py-1.5 text-[11px] font-bold text-white/82">View Details</span>
-          </div>
+          {item.actions && item.actions.length > 0 && (
+            <div className="mt-4 flex flex-wrap gap-2">
+              {item.actions.map((action, i) => (
+                <span key={i} className={`rounded-lg px-3 py-1.5 text-[11px] font-bold ${i === 0 ? "bg-sky-400 text-sky-950" : "bg-white/10 text-white/82"}`}>
+                  {action.label}
+                </span>
+              ))}
+            </div>
+          )}
         </div>
       </FinderCard>
     ))}
@@ -479,10 +484,15 @@ const AchievementsFinder = ({ items, onSelect }: { items: PreviewItem[]; onSelec
             <h3 className="mt-1 text-base font-bold text-white">{item.title}</h3>
             <p className="mt-1 text-[12px] font-semibold text-white/52">{item.subtitle}</p>
             <p className="mt-2 line-clamp-2 text-[12px] leading-relaxed text-white/62">{item.description}</p>
-          </div>
-          <div className="hidden items-end gap-2 sm:flex">
-            <span className="rounded-lg bg-white/10 px-3 py-1.5 text-[11px] font-bold text-white/78">Certificate</span>
-            <span className="rounded-lg bg-sky-400 px-3 py-1.5 text-[11px] font-bold text-sky-950">View Details</span>
+            {item.actions && item.actions.length > 0 && (
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                {item.actions.map((action, i) => (
+                  <span key={i} className={`rounded-lg px-3 py-1.5 text-[11px] font-bold ${i === 0 ? "bg-sky-400 text-sky-950" : "bg-white/10 text-white/78"}`}>
+                    {action.label}
+                  </span>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       </FinderCard>
@@ -757,7 +767,7 @@ const PreviewPanel = ({ item, onClose }: { item: PreviewItem | null; onClose: ()
             <div className="mt-6 flex flex-wrap gap-2">
               {item.actions.map((action) =>
                 action.href ? (
-                  <a key={action.label} href={action.href} target={action.href.startsWith("mailto:") ? undefined : "_blank"} rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-lg bg-sky-400 px-3 py-2 text-[11px] font-bold text-sky-950">
+                  <a key={action.label} href={action.href} download={action.download} target={action.href.startsWith("mailto:") || action.download ? undefined : "_blank"} rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-lg bg-sky-400 px-3 py-2 text-[11px] font-bold text-sky-950">
                     {action.label}
                     <ExternalLink className="h-3 w-3" />
                   </a>
