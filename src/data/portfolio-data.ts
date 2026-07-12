@@ -94,6 +94,46 @@ export const PROJECTS: (PortfolioProject & { featured?: boolean, details?: strin
     techStack: ["Next.js", "Tailwind CSS", "Framer Motion", "Supabase"],
     featured: false,
     details: "Allows users to create messages or upload media capsules, encrypting them using custom time-locks so they only reveal themselves on specific future dates."
+  },
+  {
+    title: "GhostLens",
+    description: "A desktop AI assistant built with Tauri 2, React, TypeScript, and Rust with native Vision Framework.",
+    image: "/wallpaper.png",
+    link: "https://github.com/dr5t/GhostLens",
+    github: "https://github.com/dr5t/GhostLens",
+    techStack: ["Rust", "TypeScript", "React", "Tauri", "CSS", "HTML"],
+    featured: false,
+    details: "GhostLens understands your on-screen context, monitors your clipboard, and processes region-specific screenshots using Apple's native Vision Framework sidecar to provide instant, multimodal AI intelligence."
+  },
+  {
+    title: "Food-Aid",
+    description: "An advanced Flutter application built to bridge the gap between food surplus and food scarcity.",
+    image: "/wallpaper.png",
+    link: "https://food-aid-2026.web.app/",
+    github: "https://github.com/dr5t/Food-Aid",
+    techStack: ["Flutter", "Dart", "Firebase", "Google Maps API"],
+    featured: false,
+    details: "Connects Donors (restaurants, individuals, event organizers), NGOs (food banks, shelters), and Logistics Partners (volunteer drivers, delivery fleets) through a unified platform to minimize food waste."
+  },
+  {
+    title: "PizzaCraft",
+    description: "A full-stack pizza delivery application with custom pizza builder, real-time order tracking, and integrated payment processing.",
+    image: "/wallpaper.png",
+    link: "https://github.com/dr5t/PizzaCraft",
+    github: "https://github.com/dr5t/PizzaCraft",
+    techStack: ["HTML", "CSS", "JavaScript", "MySQL", "PHP"],
+    featured: false,
+    details: "A full-stack pizza delivery application with custom pizza builder, real-time order tracking, and integrated payment processing."
+  },
+  {
+    title: "Aero-Grade",
+    description: "AeroGrade is a responsive, single-page CGPA and GPA Calculator application designed with a glassmorphism aesthetic.",
+    image: "/wallpaper.png",
+    link: "https://github.com/dr5t/Aero-Grade",
+    github: "https://github.com/dr5t/Aero-Grade",
+    techStack: ["HTML", "CSS", "JavaScript", "React"],
+    featured: false,
+    details: "AeroGrade is a responsive, single-page CGPA and GPA Calculator application designed with a glassmorphism aesthetic."
   }
 ];
 
