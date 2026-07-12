@@ -11,34 +11,39 @@ export const BootScreen: React.FC = () => {
   const [isDone, setIsDone] = useState(false);
 
   useEffect(() => {
-    // Play macOS startup sound immediately on boot
-    const audio = new Audio("/mac_startup.mp3");
-    audio.volume = 0.6;
-    audio.play().catch((err) => {
-      console.warn("Autoplay blocked or audio failed:", err);
-    });
+    let timer: NodeJS.Timeout;
+    
+    // 1. Initial delay for logo fade-in
+    const initDelay = setTimeout(() => {
+      // 2. Play startup sound
+      const audio = new Audio("/mac_startup.mp3");
+      audio.volume = 0.6;
+      audio.play().catch((err) => {
+        console.warn("Autoplay blocked or audio failed:", err);
+      });
 
-    const duration = 4500; // 4.5 seconds to ensure startup sound fully plays
-    const startTime = Date.now();
+      // 3. Start progress bar
+      const duration = 4000;
+      const startTime = Date.now();
 
-    const timer = setInterval(() => {
-      const elapsed = Date.now() - startTime;
-      const pct = Math.min((elapsed / duration) * 100, 100);
-      setProgress(pct);
+      timer = setInterval(() => {
+        const elapsed = Date.now() - startTime;
+        const pct = Math.min((elapsed / duration) * 100, 100);
+        setProgress(pct);
 
-      if (elapsed >= duration) {
-        clearInterval(timer);
-        setIsDone(true);
-        // Wait 500ms for exit animation, then go to lock screen
-        setTimeout(() => {
-          setPhase("lock");
-        }, 550);
-      }
-    }, 25);
+        if (elapsed >= duration) {
+          clearInterval(timer);
+          setIsDone(true);
+          setTimeout(() => {
+            setPhase("lock");
+          }, 550);
+        }
+      }, 25);
+    }, 800); // 800ms delay matches logo fade in
 
     return () => {
-      clearInterval(timer);
-      // Removed audio.pause() to let sound echo naturally over Lock Screen
+      clearTimeout(initDelay);
+      if (timer) clearInterval(timer);
     };
   }, [setPhase]);
 
@@ -60,7 +65,7 @@ export const BootScreen: React.FC = () => {
               className="relative w-20 h-20"
             >
               <Image 
-                src="/apple.png" 
+                src="/apple.svg" 
                 alt="Apple Logo" 
                 fill 
                 className="object-contain filter brightness-0 invert"

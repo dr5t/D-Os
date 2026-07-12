@@ -186,200 +186,38 @@ const CalendarGridWidget: React.FC = () => {
 };
 
 // ==========================================
-// 5. Date Widget
+// 5. Current Focus Widget
 // ==========================================
-const DateWidget: React.FC = () => {
+const CurrentFocusWidget: React.FC = () => {
   return (
-    <div className="w-[140px] h-[140px] rounded-2xl p-4 flex flex-col justify-between shadow-md border border-white/10 bg-white/20 dark:bg-[#1a1a24]/40 backdrop-blur-md text-neutral-800 dark:text-neutral-100">
-      <div className="text-xs font-bold text-rose-500 dark:text-rose-400 flex items-center gap-1">
-        <CalendarIcon className="w-3.5 h-3.5" />
-        <span>Sun Jul</span>
+    <div className="w-[140px] h-[140px] rounded-2xl p-4 flex flex-col justify-center items-center shadow-md border border-white/10 bg-white/20 dark:bg-[#1a1a24]/40 backdrop-blur-md text-neutral-800 dark:text-neutral-100 select-none">
+      <div className="w-12 h-12 rounded-full bg-indigo-500/20 flex items-center justify-center mb-2 text-indigo-500">
+        <svg className="w-6 h-6 fill-current" viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0 9 9 9.75 9.75 0 0 1-9-9Z"/></svg>
       </div>
-      <div className="text-[52px] font-light leading-none -mt-2">12</div>
-      <div className="text-[10px] opacity-75 font-medium leading-snug">
-        No more events today.
-      </div>
+      <span className="font-bold text-xs">Do Not Disturb</span>
+      <span className="text-[9px] text-neutral-500 mt-0.5">Coding Session</span>
     </div>
   );
 };
 
 // ==========================================
-// 6. Functional Calculator Widget
+// 6. Now Building Widget
 // ==========================================
-const CalculatorWidget: React.FC = () => {
-  const [display, setDisplay] = useState("0");
-  const [equation, setEquation] = useState<string[]>([]);
-  const [resetOnNext, setResetOnNext] = useState(false);
-
-  const handleNum = (num: string) => {
-    if (display === "0" || resetOnNext) {
-      setDisplay(num);
-      setResetOnNext(false);
-    } else {
-      setDisplay(display + num);
-    }
-  };
-
-  const handleOp = (op: string) => {
-    setEquation([display, op]);
-    setResetOnNext(true);
-  };
-
-  const handleCalc = () => {
-    if (equation.length < 2) return;
-    const num1 = parseFloat(equation[0]);
-    const num2 = parseFloat(display);
-    const op = equation[1];
-    let res = 0;
-
-    if (op === "+") res = num1 + num2;
-    else if (op === "-") res = num1 - num2;
-    else if (op === "x") res = num1 * num2;
-    else if (op === "/") res = num2 !== 0 ? num1 / num2 : 0;
-
-    setDisplay(String(Number(res.toFixed(6))));
-    setEquation([]);
-    setResetOnNext(true);
-  };
-
-  const handleClear = () => {
-    setDisplay("0");
-    setEquation([]);
-  };
-
-  return (
-    <div className="w-[140px] h-[140px] rounded-2xl p-2 flex flex-col justify-between shadow-md border border-white/10 bg-[#121214] text-white">
-      <div className="text-right text-[15px] font-light tracking-wide px-1.5 truncate mt-1">
-        {display}
-      </div>
-      <div className="grid grid-cols-4 gap-1 text-[10px] font-semibold">
-        <button onClick={handleClear} className="w-6.5 h-6.5 rounded-full bg-neutral-700 hover:brightness-110 flex items-center justify-center">C</button>
-        <button onClick={() => handleOp("/")} className="w-6.5 h-6.5 rounded-full bg-amber-500 hover:brightness-110 flex items-center justify-center">/</button>
-        <button onClick={() => handleOp("x")} className="w-6.5 h-6.5 rounded-full bg-amber-500 hover:brightness-110 flex items-center justify-center">x</button>
-        <button onClick={() => handleOp("-")} className="w-6.5 h-6.5 rounded-full bg-amber-500 hover:brightness-110 flex items-center justify-center">-</button>
-
-        <button onClick={() => handleNum("7")} className="w-6.5 h-6.5 rounded-full bg-neutral-800 hover:brightness-110 flex items-center justify-center">7</button>
-        <button onClick={() => handleNum("8")} className="w-6.5 h-6.5 rounded-full bg-neutral-800 hover:brightness-110 flex items-center justify-center">8</button>
-        <button onClick={() => handleNum("9")} className="w-6.5 h-6.5 rounded-full bg-neutral-800 hover:brightness-110 flex items-center justify-center">9</button>
-        <button onClick={() => handleOp("+")} className="w-6.5 h-6.5 rounded-full bg-amber-500 hover:brightness-110 flex items-center justify-center">+</button>
-
-        <button onClick={() => handleNum("4")} className="w-6.5 h-6.5 rounded-full bg-neutral-800 hover:brightness-110 flex items-center justify-center">4</button>
-        <button onClick={() => handleNum("5")} className="w-6.5 h-6.5 rounded-full bg-neutral-800 hover:brightness-110 flex items-center justify-center">5</button>
-        <button onClick={() => handleNum("6")} className="w-6.5 h-6.5 rounded-full bg-neutral-800 hover:brightness-110 flex items-center justify-center">6</button>
-        <button onClick={handleCalc} className="w-6.5 h-14 rounded-full bg-amber-500 hover:brightness-110 flex items-center justify-center row-span-2">=</button>
-
-        <button onClick={() => handleNum("1")} className="w-6.5 h-6.5 rounded-full bg-neutral-800 hover:brightness-110 flex items-center justify-center">1</button>
-        <button onClick={() => handleNum("2")} className="w-6.5 h-6.5 rounded-full bg-neutral-800 hover:brightness-110 flex items-center justify-center">2</button>
-        <button onClick={() => handleNum("3")} className="w-6.5 h-6.5 rounded-full bg-neutral-800 hover:brightness-110 flex items-center justify-center">3</button>
-
-        <button onClick={() => handleNum("0")} className="w-14 h-6.5 rounded-full bg-neutral-800 hover:brightness-110 flex items-center justify-start px-3 col-span-2">0</button>
-        <button onClick={() => handleNum(".")} className="w-6.5 h-6.5 rounded-full bg-neutral-800 hover:brightness-110 flex items-center justify-center">.</button>
-      </div>
-    </div>
-  );
-};
-
-// ==========================================
-// 7. Contacts / Profile Widget
-// ==========================================
-const ContactsWidget: React.FC = () => {
-  return (
-    <div className="w-[140px] h-[140px] rounded-2xl p-4 flex flex-col justify-between shadow-md border border-white/10 bg-white/20 dark:bg-[#1a1a24]/40 backdrop-blur-md text-neutral-800 dark:text-neutral-100 select-none">
-      <div className="flex flex-col items-center gap-1 text-center mt-1">
-        <div className="w-11 h-11 rounded-full bg-indigo-500 border border-white/20 flex items-center justify-center text-white font-bold text-sm shadow">
-          D
-        </div>
-        <span className="font-bold text-[10px] mt-1">Shaurya Tiwari</span>
-        <span className="text-[8px] text-neutral-400 font-medium">Gemini Ambassador</span>
-      </div>
-      <div className="text-[8px] opacity-75 font-semibold text-center border-t border-neutral-500/10 pt-1.5">
-        +91 9368305718
-      </div>
-    </div>
-  );
-};
-
-// ==========================================
-// 8. Stocks/DOW Widget
-// ==========================================
-const StocksWidget: React.FC = () => {
+const NowBuildingWidget: React.FC = () => {
   return (
     <div className="w-[292px] h-[140px] rounded-2xl p-4 flex flex-col justify-between shadow-md border border-white/10 bg-white/20 dark:bg-[#1a1a24]/40 backdrop-blur-md text-neutral-800 dark:text-neutral-100 select-none">
-      <div className="flex justify-between items-start">
-        <div>
-          <div className="flex items-center gap-1">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-            <span className="font-bold text-[10px]">DOW JONES</span>
-          </div>
-          <div className="text-xl font-bold leading-none mt-1">52,637</div>
-          <span className="text-[9px] font-bold text-emerald-500 mt-0.5 block">+1.24% today</span>
+      <div>
+        <div className="font-bold text-[10px] uppercase tracking-wider text-emerald-500 flex items-center gap-1">
+          <Laptop className="w-3 h-3" />
+          <span>Now Building</span>
         </div>
-        <div className="w-32 h-10 flex items-end">
-          {/* Simple mock SVG graph */}
-          <svg className="w-full h-full text-emerald-500" viewBox="0 0 100 40">
-            <path
-              d="M0 35 Q 15 25, 30 28 T 60 12 T 90 8 T 100 2"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.5"
-            />
-          </svg>
-        </div>
+        <div className="text-xl font-bold mt-1 leading-tight truncate">macOS Sonoma Web</div>
+        <div className="text-xs font-medium text-neutral-500 mt-0.5">Next.js • Tailwind • Framer</div>
       </div>
-      
-      <div className="border-t border-neutral-500/10 pt-2 text-[9px] flex justify-between items-center opacity-85">
-        <div className="font-medium truncate max-w-[200px]">
-          The Economic Times: US Stock Market climbs on tech surge.
-        </div>
-        <ChevronRight className="w-3 h-3 text-neutral-400" />
+      <div className="w-full h-1.5 bg-black/10 dark:bg-white/10 rounded-full overflow-hidden">
+        <div className="h-full bg-emerald-500 w-[75%]" />
       </div>
-    </div>
-  );
-};
-
-// ==========================================
-// 9. Battery Widget
-// ==========================================
-const BatteryWidget: React.FC = () => {
-  const percentage = 77;
-  const radius = 28;
-  const circumference = 2 * Math.PI * radius;
-  const offset = circumference - (percentage / 100) * circumference;
-
-  return (
-    <div className="w-[140px] h-[140px] rounded-2xl p-4 flex flex-col justify-between shadow-md border border-white/10 bg-white/20 dark:bg-[#1a1a24]/40 backdrop-blur-md text-neutral-800 dark:text-neutral-100 select-none">
-      <span className="font-bold text-[10px] uppercase tracking-wider text-neutral-400 flex items-center gap-1">
-        <Laptop className="w-3.5 h-3.5 text-neutral-400" />
-        <span>MacBook</span>
-      </span>
-      <div className="flex items-center justify-center relative my-1">
-        {/* Circle track */}
-        <svg className="w-18 h-18 transform -rotate-90">
-          <circle
-            cx="36"
-            cy="36"
-            r={radius}
-            className="stroke-neutral-300 dark:stroke-neutral-800"
-            strokeWidth="5"
-            fill="transparent"
-          />
-          <circle
-            cx="36"
-            cy="36"
-            r={radius}
-            className="stroke-amber-500"
-            strokeWidth="5"
-            fill="transparent"
-            strokeDasharray={circumference}
-            strokeDashoffset={offset}
-            strokeLinecap="round"
-          />
-        </svg>
-        <span className="absolute font-bold text-xs text-neutral-800 dark:text-neutral-200">{percentage}%</span>
-      </div>
-      <div className="text-[8px] font-semibold text-center text-amber-500">
-        Battery Status: Discharging
-      </div>
+      <div className="text-[9px] font-bold text-right text-neutral-400 mt-1">75% Complete</div>
     </div>
   );
 };
@@ -391,26 +229,15 @@ export const DesktopWidgets: React.FC = () => {
   return (
     <div className="absolute left-6 top-6 bottom-24 w-[304px] overflow-y-auto pr-2 pb-12 select-none pointer-events-auto flex flex-col gap-4 widgets-scrollbar z-0">
       <div className="flex gap-3">
-        <PhotosWidget />
         <AnalogClockWidget />
+        <CurrentFocusWidget />
       </div>
       <WeatherWidget />
       <div className="flex gap-3">
         <CalendarGridWidget />
         <DateWidget />
       </div>
-      <div className="flex gap-3">
-        <CalculatorWidget />
-        <ContactsWidget />
-      </div>
-      <StocksWidget />
-      <div className="flex gap-3">
-        <BatteryWidget />
-        {/* Placeholder widget for grid alignment */}
-        <div className="w-[140px] h-[140px] rounded-2xl border border-white/5 bg-white/5 dark:bg-[#1a1a24]/10 backdrop-blur-sm flex items-center justify-center p-3 text-center text-[9px] text-neutral-400 font-medium">
-          Drag more widgets here from Sonoma Library
-        </div>
-      </div>
+      <NowBuildingWidget />
     </div>
   );
 };

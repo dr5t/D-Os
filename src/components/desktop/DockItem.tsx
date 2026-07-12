@@ -45,20 +45,20 @@ export const DockItem: React.FC<DockItemProps> = ({ id, name, mouseX }) => {
   });
 
   // Calculate width/height scale based on cursor distance
-  // If cursor is close, scale goes up to 1.5; otherwise stays at 1
-  const widthTransform = useTransform(distance, [-150, 0, 150], [48, 70, 48]);
-  const heightTransform = useTransform(distance, [-150, 0, 150], [48, 70, 48]);
+  // If cursor is close, scale goes up to 96; otherwise stays at 56 (macOS Sonoma default)
+  const widthTransform = useTransform(distance, [-150, 0, 150], [56, 96, 56]);
+  const heightTransform = useTransform(distance, [-150, 0, 150], [56, 96, 56]);
 
   const width = useSpring(widthTransform, {
     mass: 0.1,
-    stiffness: 150,
-    damping: 12
+    stiffness: 200,
+    damping: 15
   });
 
   const height = useSpring(heightTransform, {
     mass: 0.1,
-    stiffness: 150,
-    damping: 12
+    stiffness: 200,
+    damping: 15
   });
 
   const isRunning = openApps.includes(id);
@@ -100,8 +100,8 @@ export const DockItem: React.FC<DockItemProps> = ({ id, name, mouseX }) => {
             src={`/icons/${imageName}.png`}
             alt={name}
             fill
-            sizes="70px"
-            className="object-contain pointer-events-none"
+            sizes="96px"
+            className="object-contain pointer-events-none drop-shadow-md"
             unoptimized
           />
         </div>

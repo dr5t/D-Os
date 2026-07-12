@@ -1,8 +1,7 @@
 "use client";
 
-import React from "react";
+import React, { useEffect } from "react";
 import { useWorkspaceStore } from "@/stores/workspace-store";
-import Image from "next/image";
 
 export const Wallpaper: React.FC = () => {
   const wallpaper = useWorkspaceStore((state) => state.wallpaper);
@@ -10,6 +9,16 @@ export const Wallpaper: React.FC = () => {
 
   const isImageWallpaper = wallpaper === "joker" || wallpaper.startsWith("/");
   const imageSrc = wallpaper === "joker" ? "/wallpapers/joker.png" : wallpaper;
+
+  useEffect(() => {
+    if (isImageWallpaper) {
+      const img = new window.Image();
+      img.src = imageSrc;
+      img.onerror = () => {
+        console.error(`Failed to load wallpaper image: ${imageSrc}`);
+      };
+    }
+  }, [isImageWallpaper, imageSrc]);
 
   // Map wallpaper keys to CSS styles
   const getWallpaperStyle = () => {
@@ -37,13 +46,14 @@ export const Wallpaper: React.FC = () => {
       className="fixed inset-0 -z-10 w-full h-full transition-all duration-1000 ease-in-out"
     >
       {isImageWallpaper ? (
-        <Image
-          src={imageSrc}
-          alt="Wallpaper"
-          fill
-          priority
-          className="object-cover w-full h-full select-none pointer-events-none"
-          unoptimized
+        <div
+          className="w-full h-full"
+          style={{
+            backgroundImage: `url('${imageSrc}')`,
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
+            backgroundRepeat: 'no-repeat'
+          }}
         />
       ) : (
         <div className={`w-full h-full ${getWallpaperStyle()}`}>

@@ -139,9 +139,11 @@ export const LockScreen: React.FC = () => {
               src="/wallpapers/joker.png"
               alt="Lockscreen Wallpaper"
               fill
-              className="object-cover w-full h-full select-none pointer-events-none filter blur-2xl brightness-[0.7] scale-105"
+              className="object-cover w-full h-full select-none pointer-events-none -z-10"
               unoptimized
             />
+            {/* Heavy Backdrop Blur and Dark Overlay */}
+            <div className="absolute inset-0 backdrop-blur-[60px] bg-black/40 pointer-events-none" />
           </div>
 
           {/* Top Section: Date and Time */}
