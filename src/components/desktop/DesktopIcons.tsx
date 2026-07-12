@@ -21,7 +21,7 @@ const icons: DesktopIconInfo[] = [
   { key: "projects", label: "Projects", appId: "projects", iconName: "vscode" },
   { key: "terminal", label: "Terminal", appId: "terminal", iconName: "terminal" },
   { key: "resume", label: "My Resume", appId: "finder", section: "resume", iconName: "notes" },
-  { key: "contact", label: "Contact", appId: "mail", iconName: "mail" },
+  { key: "contact", label: "Contact", appId: "contacts", iconName: "contacts" },
 ];
 
 type IconPositions = Record<string, { x: number; y: number }>;
@@ -46,6 +46,15 @@ export const DesktopIcons: React.FC = () => {
   const boundsRef = React.useRef<HTMLDivElement>(null);
   const [selectedIcon, setSelectedIcon] = React.useState<string | null>(null);
   const [positions, setPositions] = React.useState<IconPositions>(defaultPositions);
+  const [selectionRect, setSelectionRect] = React.useState<{
+    startX: number;
+    startY: number;
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+  } | null>(null);
+  const selectionStartRef = React.useRef<{ x: number; y: number } | null>(null);
 
   React.useEffect(() => {
     const frame = requestAnimationFrame(() => {
@@ -57,9 +66,12 @@ export const DesktopIcons: React.FC = () => {
     return () => cancelAnimationFrame(frame);
   }, []);
 
-  const savePositions = (next: IconPositions) => {
-    setPositions(next);
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+  const savePosition = (key: string, position: { x: number; y: number }) => {
+    setPositions((prev) => {
+      const next = { ...prev, [key]: position };
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      return next;
+    });
   };
 
   const openIcon = (icon: DesktopIconInfo) => {
@@ -67,8 +79,69 @@ export const DesktopIcons: React.FC = () => {
     openApp(icon.appId);
   };
 
+  const handleDesktopPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (event.button !== 0 || event.target !== event.currentTarget) return;
+    const bounds = boundsRef.current?.getBoundingClientRect();
+    if (!bounds) return;
+
+    setSelectedIcon(null);
+    const start = {
+      x: event.clientX - bounds.left,
+      y: event.clientY - bounds.top,
+    };
+    selectionStartRef.current = start;
+    setSelectionRect({ startX: start.x, startY: start.y, x: start.x, y: start.y, width: 0, height: 0 });
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+
+  const handleDesktopPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    const start = selectionStartRef.current;
+    if (!start) return;
+    const bounds = boundsRef.current?.getBoundingClientRect();
+    if (!bounds) return;
+
+    const current = {
+      x: Math.max(0, Math.min(event.clientX - bounds.left, bounds.width)),
+      y: Math.max(0, Math.min(event.clientY - bounds.top, bounds.height)),
+    };
+
+    setSelectionRect({
+      startX: start.x,
+      startY: start.y,
+      x: Math.min(start.x, current.x),
+      y: Math.min(start.y, current.y),
+      width: Math.abs(current.x - start.x),
+      height: Math.abs(current.y - start.y),
+    });
+  };
+
+  const handleDesktopPointerUp = (event: React.PointerEvent<HTMLDivElement>) => {
+    selectionStartRef.current = null;
+    setSelectionRect(null);
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+  };
+
   return (
-    <div ref={boundsRef} className="absolute inset-0 z-0 pointer-events-none select-none" onClick={() => setSelectedIcon(null)}>
+    <div
+      ref={boundsRef}
+      className="absolute left-0 right-0 top-0 bottom-[88px] z-0 pointer-events-auto select-none"
+      onPointerDown={handleDesktopPointerDown}
+      onPointerMove={handleDesktopPointerMove}
+      onPointerUp={handleDesktopPointerUp}
+      onPointerCancel={handleDesktopPointerUp}
+    >
+      {selectionRect && selectionRect.width + selectionRect.height > 6 && (
+        <div
+          className="absolute pointer-events-none rounded-sm border border-sky-300/70 bg-sky-400/18"
+          style={{
+            transform: `translate3d(${selectionRect.x}px, ${selectionRect.y}px, 0)`,
+            width: selectionRect.width,
+            height: selectionRect.height,
+          }}
+        />
+      )}
       {icons.map((icon) => {
         const pos = positions[icon.key];
         if (!pos) return null;
@@ -82,7 +155,7 @@ export const DesktopIcons: React.FC = () => {
             onSelect={() => setSelectedIcon(icon.key)}
             onOpen={() => openIcon(icon)}
             onDrag={(x, y) => setPositions((prev) => ({ ...prev, [icon.key]: { x, y } }))}
-            onStop={(x, y) => savePositions({ ...positions, [icon.key]: { x, y } })}
+            onStop={(x, y) => savePosition(icon.key, { x, y })}
             boundsRef={boundsRef}
           />
         );
@@ -110,12 +183,16 @@ const DesktopIcon = ({
   onStop: (x: number, y: number) => void;
   boundsRef: React.RefObject<HTMLDivElement | null>;
 }) => {
+  const draggedRef = React.useRef(false);
   const { ref, style, isDragging, dragHandlers } = useDraggable({
     position,
     boundsRef,
     grid: 10,
     onDragStart: onSelect,
-    onDrag: ({ x, y }) => onDrag(x, y),
+    onDrag: ({ x, y }) => {
+      draggedRef.current = true;
+      onDrag(x, y);
+    },
     onDragEnd: ({ x, y }) => onStop(x, y),
   });
 
@@ -126,9 +203,19 @@ const DesktopIcon = ({
       {...dragHandlers}
       onClick={(e) => {
         e.stopPropagation();
+        if (draggedRef.current) {
+          draggedRef.current = false;
+        }
         onSelect();
       }}
-      onDoubleClick={onOpen}
+      onDoubleClick={(e) => {
+        e.stopPropagation();
+        if (draggedRef.current) {
+          draggedRef.current = false;
+          return;
+        }
+        onOpen();
+      }}
       className={`absolute left-0 top-0 pointer-events-auto w-20 touch-none flex flex-col items-center gap-1.5 p-1 rounded-lg cursor-default text-center transition-[background-color,box-shadow] ${
         selected ? "bg-sky-500/30 ring-1 ring-white/30" : "hover:bg-white/10"
       } ${isDragging ? "z-20 bg-sky-500/24 shadow-[0_14px_28px_rgba(0,0,0,0.22)]" : ""}`}

@@ -17,6 +17,10 @@ interface WorkspaceState {
   
   soundVolume: number;
   wifiOn: boolean;
+  bluetoothOn: boolean;
+  desktopBrightness: number;
+  wallpaperSharpness: number;
+  desktopWidgetsEnabled: boolean;
   batteryLevel: number;
   batteryCharging: boolean;
   
@@ -45,6 +49,10 @@ interface WorkspaceState {
   setWallpaper: (wallpaper: string) => void;
   setSoundVolume: (volume: number) => void;
   setWifiOn: (on: boolean) => void;
+  setBluetoothOn: (on: boolean) => void;
+  setDesktopBrightness: (brightness: number) => void;
+  setWallpaperSharpness: (sharpness: number) => void;
+  setDesktopWidgetsEnabled: (enabled: boolean) => void;
   setNotifications: (notifications: SystemNotification[]) => void;
   addNotification: (title: string, message: string, appId?: AppID) => void;
   clearNotifications: () => void;
@@ -58,6 +66,64 @@ interface WorkspaceState {
   
   restartWorkspace: () => void;
 }
+
+const desktopSettingsStorageKey = "portfolio-desktop-control-settings";
+
+const readDesktopSettings = () => {
+  if (typeof window === "undefined") {
+    return {
+      bluetoothOn: true,
+      desktopBrightness: 100,
+      wallpaperSharpness: 0,
+      desktopWidgetsEnabled: false
+    };
+  }
+
+  try {
+    const saved = window.localStorage.getItem(desktopSettingsStorageKey);
+    if (!saved) {
+      return {
+        bluetoothOn: true,
+        desktopBrightness: 100,
+        wallpaperSharpness: 0,
+        desktopWidgetsEnabled: false
+      };
+    }
+
+    const parsed = JSON.parse(saved) as Partial<{
+      bluetoothOn: boolean;
+      desktopBrightness: number;
+      wallpaperSharpness: number;
+      desktopWidgetsEnabled: boolean;
+    }>;
+
+    return {
+      bluetoothOn: parsed.bluetoothOn ?? true,
+      desktopBrightness: parsed.desktopBrightness ?? 100,
+      wallpaperSharpness: parsed.wallpaperSharpness ?? 0,
+      desktopWidgetsEnabled: parsed.desktopWidgetsEnabled ?? false
+    };
+  } catch {
+    return {
+      bluetoothOn: true,
+      desktopBrightness: 100,
+      wallpaperSharpness: 0,
+      desktopWidgetsEnabled: false
+    };
+  }
+};
+
+const persistDesktopSettings = (settings: {
+  bluetoothOn: boolean;
+  desktopBrightness: number;
+  wallpaperSharpness: number;
+  desktopWidgetsEnabled: boolean;
+}) => {
+  if (typeof window === "undefined") return;
+  window.localStorage.setItem(desktopSettingsStorageKey, JSON.stringify(settings));
+};
+
+const initialDesktopSettings = readDesktopSettings();
 
 export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
   phase: "boot",
@@ -74,6 +140,10 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
   
   soundVolume: 80,
   wifiOn: true,
+  bluetoothOn: initialDesktopSettings.bluetoothOn,
+  desktopBrightness: initialDesktopSettings.desktopBrightness,
+  wallpaperSharpness: initialDesktopSettings.wallpaperSharpness,
+  desktopWidgetsEnabled: initialDesktopSettings.desktopWidgetsEnabled,
   batteryLevel: 94,
   batteryCharging: false,
   
@@ -289,6 +359,43 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
   setWallpaper: (wallpaper) => set({ wallpaper }),
   setSoundVolume: (soundVolume) => set({ soundVolume }),
   setWifiOn: (wifiOn) => set({ wifiOn }),
+  setBluetoothOn: (bluetoothOn) => set((state) => {
+    const next = { ...state, bluetoothOn };
+    persistDesktopSettings({
+      bluetoothOn,
+      desktopBrightness: state.desktopBrightness,
+      wallpaperSharpness: state.wallpaperSharpness,
+      desktopWidgetsEnabled: state.desktopWidgetsEnabled
+    });
+    return { bluetoothOn: next.bluetoothOn };
+  }),
+  setDesktopBrightness: (desktopBrightness) => set((state) => {
+    persistDesktopSettings({
+      bluetoothOn: state.bluetoothOn,
+      desktopBrightness,
+      wallpaperSharpness: state.wallpaperSharpness,
+      desktopWidgetsEnabled: state.desktopWidgetsEnabled
+    });
+    return { desktopBrightness };
+  }),
+  setWallpaperSharpness: (wallpaperSharpness) => set((state) => {
+    persistDesktopSettings({
+      bluetoothOn: state.bluetoothOn,
+      desktopBrightness: state.desktopBrightness,
+      wallpaperSharpness,
+      desktopWidgetsEnabled: state.desktopWidgetsEnabled
+    });
+    return { wallpaperSharpness };
+  }),
+  setDesktopWidgetsEnabled: (desktopWidgetsEnabled) => set((state) => {
+    persistDesktopSettings({
+      bluetoothOn: state.bluetoothOn,
+      desktopBrightness: state.desktopBrightness,
+      wallpaperSharpness: state.wallpaperSharpness,
+      desktopWidgetsEnabled
+    });
+    return { desktopWidgetsEnabled };
+  }),
   
   setNotifications: (notifications) => set({ notifications }),
   addNotification: (title, message, appId) => {

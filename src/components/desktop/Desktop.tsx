@@ -20,6 +20,7 @@ export const Desktop: React.FC = () => {
     commandPaletteOpen, setCommandPaletteOpen,
     focusedWindowId, closeApp, minimizeApp
   } = useWorkspaceStore();
+  const desktopWidgetsEnabled = useWorkspaceStore((state) => state.desktopWidgetsEnabled);
 
   const [contextMenu, setContextMenu] = useState<{ x: number; y: number } | null>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -193,13 +194,15 @@ export const Desktop: React.FC = () => {
       </motion.div>
 
       <div className="relative z-10 w-full h-[calc(100vh-28px)] top-7 select-none">
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.16, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-        >
-          <DesktopWidgets />
-        </motion.div>
+        {desktopWidgetsEnabled && (
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.16, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <DesktopWidgets />
+          </motion.div>
+        )}
         <DesktopIcons />
         <WindowManager />
       </div>

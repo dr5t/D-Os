@@ -6,6 +6,8 @@ import { useWorkspaceStore } from "@/stores/workspace-store";
 export const Wallpaper: React.FC = () => {
   const wallpaper = useWorkspaceStore((state) => state.wallpaper);
   const theme = useWorkspaceStore((state) => state.theme);
+  const desktopBrightness = useWorkspaceStore((state) => state.desktopBrightness);
+  const wallpaperSharpness = useWorkspaceStore((state) => state.wallpaperSharpness);
   const [loadedSrc, setLoadedSrc] = React.useState<string | null>(null);
 
   const isImageWallpaper = wallpaper === "joker" || wallpaper.startsWith("/");
@@ -57,12 +59,11 @@ export const Wallpaper: React.FC = () => {
             backgroundSize: "cover",
             backgroundPosition: "center",
             backgroundRepeat: "no-repeat",
-            backgroundColor: "#000000"
+            backgroundColor: "#000000",
+            filter: `brightness(${desktopBrightness / 100}) contrast(1.05) saturate(1.05) blur(${wallpaperSharpness}px)`,
+            transform: wallpaperSharpness > 0 ? "scale(1.01)" : "scale(1)"
           }}
         >
-          <div className="absolute inset-0 bg-black/24" />
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_78%_18%,rgba(0,0,0,0.08),rgba(0,0,0,0.34)_58%,rgba(0,0,0,0.48)_100%)]" />
-          <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(0,0,0,0.18),transparent_30%,transparent_58%,rgba(0,0,0,0.32))]" />
         </div>
       ) : (
         <div className={`w-full h-full ${getWallpaperStyle()}`}>

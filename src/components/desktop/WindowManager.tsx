@@ -67,7 +67,7 @@ export const WindowManager: React.FC = () => {
 
   return (
     <div className="absolute inset-0 pointer-events-none z-10 select-none">
-      <div className="relative w-full h-full pointer-events-auto">
+      <div className="relative w-full h-full pointer-events-none">
         <AnimatePresence>
           {openWindows.map((win) => (
             <Window key={win.id} id={win.id} title={win.title}>

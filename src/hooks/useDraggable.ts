@@ -58,6 +58,7 @@ export const useDraggable = ({
 
   const onPointerDown = React.useCallback((event: React.PointerEvent<HTMLDivElement>) => {
     if (disabled || event.button !== 0) return;
+    event.preventDefault();
 
     dragState.current = {
       pointerId: event.pointerId,
@@ -78,6 +79,7 @@ export const useDraggable = ({
       x: event.clientX - state.startPointer.x,
       y: event.clientY - state.startPointer.y,
     };
+    event.preventDefault();
 
     if (!state.didMove && Math.abs(delta.x) + Math.abs(delta.y) > 3) {
       state.didMove = true;
@@ -100,6 +102,7 @@ export const useDraggable = ({
       x: event.clientX - state.startPointer.x,
       y: event.clientY - state.startPointer.y,
     };
+    event.preventDefault();
     const next = constrain({
       x: snap(state.startPosition.x + delta.x, grid),
       y: snap(state.startPosition.y + delta.y, grid),
