@@ -45,16 +45,9 @@ export const DockItem: React.FC<DockItemProps> = ({ id, name, mouseX }) => {
     return val - centerX;
   });
 
-  const widthTransform = useTransform(distance, [-140, -58, 0, 58, 140], [48, 55, 70, 55, 48]);
-  const heightTransform = useTransform(distance, [-140, -58, 0, 58, 140], [48, 55, 70, 55, 48]);
+  const scaleTransform = useTransform(distance, [-140, -58, 0, 58, 140], [1, 1.25, 1.5, 1.25, 1]);
 
-  const width = useSpring(widthTransform, {
-    mass: 0.1,
-    stiffness: 200,
-    damping: 15
-  });
-
-  const height = useSpring(heightTransform, {
+  const scale = useSpring(scaleTransform, {
     mass: 0.1,
     stiffness: 200,
     damping: 15
@@ -80,7 +73,7 @@ export const DockItem: React.FC<DockItemProps> = ({ id, name, mouseX }) => {
     updateRect();
     window.addEventListener("resize", updateRect);
     return () => window.removeEventListener("resize", updateRect);
-  }, [id, setDockIconRect, width, height]);
+  }, [id, setDockIconRect]);
 
   const handleClick = () => {
     openApp(id);
@@ -89,7 +82,7 @@ export const DockItem: React.FC<DockItemProps> = ({ id, name, mouseX }) => {
   const imageName = iconMap[id] || id;
 
   return (
-    <div ref={ref} className="relative flex flex-col items-center group select-none">
+    <div ref={ref} className="relative flex h-[58px] w-[56px] shrink-0 flex-col items-center justify-end group select-none">
       {/* Tooltip */}
       <div className="absolute bottom-[64px] opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 transform translate-y-2 group-hover:translate-y-0 z-50">
         <div className="bg-neutral-950/72 text-white border border-white/18 backdrop-blur-xl text-[11px] font-semibold px-2.5 py-1 rounded-md shadow-lg whitespace-nowrap">
@@ -100,7 +93,7 @@ export const DockItem: React.FC<DockItemProps> = ({ id, name, mouseX }) => {
       {/* App Icon Container */}
       <motion.button
         onClick={handleClick}
-        style={{ width, height }}
+        style={{ width: 48, height: 48, scale }}
         animate={isBouncing ? {
           y: [0, -25, 0, -12, 0, -5, 0],
         } : { y: 0 }}
@@ -110,7 +103,7 @@ export const DockItem: React.FC<DockItemProps> = ({ id, name, mouseX }) => {
           repeat: 1,
           repeatDelay: 0
         } : {}}
-        className="flex items-center justify-center cursor-pointer hover:brightness-110 active:scale-95 transition-all duration-150 origin-bottom relative"
+        className="relative flex origin-bottom cursor-pointer items-center justify-center hover:brightness-110 active:brightness-95"
       >
         {id === "trash" ? (
           <div className="flex h-full w-full items-center justify-center">
