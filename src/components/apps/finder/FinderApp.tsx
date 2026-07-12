@@ -196,7 +196,7 @@ export const FinderApp: React.FC = () => {
     image: role.icon || imageForCompany(role.company),
     kicker: "Achievement",
     description: role.description,
-    meta: "Campus leadership",
+    meta: role.date || "Campus leadership",
     bullets: [
       "Brand representation and student outreach.",
       "Community activation, awareness, and peer enablement.",
@@ -470,12 +470,12 @@ const ProjectsFinder = ({ items, onSelect }: { items: PreviewItem[]; onSelect: (
 
 const AchievementsFinder = ({ items, onSelect }: { items: PreviewItem[]; onSelect: (item: PreviewItem) => void }) => (
   <div className="grid gap-4" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 320px), 1fr))" }}>
-    {items.map((item, index) => (
+    {items.map((item) => (
       <FinderCard key={item.id} item={item} onSelect={onSelect} className="w-full">
         <div className="flex min-h-[132px] gap-4 p-4">
           <VisualImage src={item.image} alt={item.title} className="h-24 w-24 shrink-0 rounded-2xl bg-white/[0.06]" imgClassName="object-contain p-4" />
           <div className="min-w-0 flex-1">
-            <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-amber-200">Timeline {String(index + 1).padStart(2, "0")}</div>
+            <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-amber-200">{item.meta}</div>
             <h3 className="mt-1 text-base font-bold text-white">{item.title}</h3>
             <p className="mt-1 text-[12px] font-semibold text-white/52">{item.subtitle}</p>
             <p className="mt-2 line-clamp-2 text-[12px] leading-relaxed text-white/62">{item.description}</p>

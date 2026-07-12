@@ -23,7 +23,7 @@ export const PERSONAL_INFO = {
   education: {
     university: "Uttaranchal University, Dehradun",
     degree: "Bachelor of Science in Information Technology",
-    timeline: "2024 - Present",
+    timeline: "August 2025 - 2028",
     courses: ["Software Engineering", "Web Development", "Database Management Systems", "Data Structures & Algorithms"],
     certifications: [
       "AWS Cloud Computing Essentials",
@@ -169,7 +169,7 @@ export const EXPERIENCE: ExperienceItem[] = [
   {
     title: "Student of B.Sc Information Technology",
     company: "Uttaranchal University, Dehradun",
-    date: "2024 - Present",
+    date: "August 2025 - 2028",
     description: "Currently pursuing B.Sc IT, focusing on software engineering, web development, and modern system architectures.",
     icon: "/certifications/uu-logo.png"
   }
@@ -180,60 +180,70 @@ export const AMBASSADOR_ROLES: AmbassadorRole[] = [
     title: "Google Gemini Campus Ambassador",
     company: "Google",
     icon: "/brands/google_student_ambassadors_india_official_logo-modified.png",
+    date: "June 2026",
     description: "Represented the Google Gemini program within the university by promoting AI technologies, encouraging student participation in AI initiatives, organizing awareness activities, and helping peers explore Google's latest AI tools and resources."
   },
   {
     title: "Microsoft Student Ambassador",
     company: "Microsoft",
     icon: "https://img.icons8.com/color/256/microsoft.png",
+    date: "July 2026",
     description: "Promoted Microsoft technologies and learning resources among students. Participated in technical events, workshops, and community initiatives while encouraging students to enhance their technical skills through Microsoft's developer ecosystem."
   },
   {
     title: "Paytm Campus Ambassador",
     company: "Paytm",
     icon: "https://img.icons8.com/color/256/paytm.png",
+    date: "June 2026",
     description: "Worked as a student representative to promote Paytm's digital payment ecosystem. Conducted awareness campaigns, engaged with students, and assisted in increasing adoption of digital financial solutions on campus."
   },
   {
     title: "BGMI Campus Ambassador",
     company: "BGMI",
     icon: "/brands/bgmi-modified.png",
+    date: "July 2026",
     description: "Represented the BGMI community by promoting esports activities, organizing gaming-related engagement, encouraging participation in tournaments, and connecting students with official BGMI campaigns."
   },
   {
     title: "OnePlus Campus Ambassador",
     company: "OnePlus",
     icon: "/brands/oneplus-modified.png",
+    date: "June 2026",
     description: "Promoted OnePlus products and community initiatives through campus engagement, marketing campaigns, and social media activities while collecting user feedback and increasing brand awareness."
   },
   {
     title: "GeeksforGeeks Campus Ambassador",
     company: "GeeksforGeeks",
     icon: "/brands/gfg.png",
+    date: "July 2026",
     description: "Promoted coding culture by encouraging students to participate in technical workshops, coding contests, and learning programs offered by GeeksforGeeks while helping peers access educational resources."
   },
   {
     title: "AWS Builder Group Lead",
     company: "AWS",
     icon: "/brands/aws builder-modified.png",
+    date: "June 2026",
     description: "Led AWS-focused community initiatives by organizing cloud computing sessions, guiding students in learning AWS services, promoting hands-on cloud projects, and fostering an active cloud developer community."
   },
   {
     title: "Google Developer Student Club (GDSC) Member",
     company: "GDSC",
     icon: "/brands/google devs-modified.png",
+    date: "July 2026",
     description: "Actively participated in developer-focused events, technical workshops, hackathons, and collaborative projects while expanding knowledge of Google technologies and software development practices."
   },
   {
     title: "E-Cell IIT Bombay Campus Ambassador",
     company: "IIT Bombay",
     icon: "/brands/ecell-modified.png",
+    date: "June 2026",
     description: "Represented IIT Bombay's Entrepreneurship Cell by promoting entrepreneurship programs, startup events, innovation challenges, and encouraging students to participate in entrepreneurial initiatives."
   },
   {
     title: "Techfest IIT Bombay Campus Ambassador",
     company: "IIT Bombay",
     icon: "/brands/techfest-modified.png",
+    date: "July 2026",
     description: "Promoted Techfest IIT Bombay, one of Asia's largest science and technology festivals, by increasing student participation, organizing outreach activities, and spreading awareness about technical competitions and workshops."
   }
 ];
@@ -243,18 +253,21 @@ export const INTERNSHIPS: InternshipItem[] = [
     title: "AWS Cloud Computing Intern",
     company: "AWS",
     icon: "/brands/aws cloud-modified.png",
+    date: "May 2026 - June 2026",
     description: "Worked on cloud computing concepts including AWS services, cloud infrastructure, deployment models, networking, storage solutions, and security fundamentals while gaining practical experience with cloud technologies."
   },
   {
     title: "Web Developer Intern",
     company: "Oasis Infobyte",
     icon: "/brands/oasis.png",
+    date: "May 05, 2026 - July 05, 2026",
     description: "Developed responsive web applications using modern frontend and backend technologies. Worked on real-world projects involving UI development, database integration, authentication, API integration, and debugging while improving software development best practices."
   },
   {
     title: "Full Stack Development Intern",
     company: "CodeAlpha",
     icon: "/brands/code alpha-modified.png",
+    date: "May 10, 2026 - July 10, 2026",
     description: "Built and maintained web applications using modern web technologies. Worked on frontend interfaces, backend logic, database management, REST APIs, and version control while delivering practical software development solutions."
   }
 ];

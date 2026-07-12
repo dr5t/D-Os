@@ -91,6 +91,7 @@ export interface AmbassadorRole {
   company: string;
   icon: string;
   description: string;
+  date?: string;
 }
 
 export interface InternshipItem {
@@ -98,6 +99,7 @@ export interface InternshipItem {
   company: string;
   icon: string;
   description: string;
+  date?: string;
 }
 
 export interface SystemNotification {
