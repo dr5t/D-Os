@@ -1,18 +1,18 @@
 "use client";
 
-import React, {} from "react";
+import React from "react";
 import Draggable from "react-draggable";
 import { useWorkspaceStore } from "@/stores/workspace-store";
 import { useFinderStore } from "@/stores/finder-store";
 import { AppID, FinderSection } from "@/types";
-import { Folder, Code, Terminal, FileText, Mail } from "lucide-react";
+import Image from "next/image";
 
 interface DesktopIconInfo {
   label: string;
   appId: AppID;
   section?: FinderSection;
-  icon: React.ReactNode;
-  defaultPosition: { x: number; y: number };
+  iconName: string;
+  defaultY: number;
 }
 
 export const DesktopIcons: React.FC = () => {
@@ -23,33 +23,33 @@ export const DesktopIcons: React.FC = () => {
     {
       label: "Finder",
       appId: "finder",
-      icon: <Folder className="w-10 h-10 text-sky-400 drop-shadow-md" />,
-      defaultPosition: { x: 20, y: 50 },
+      iconName: "finder",
+      defaultY: 50,
     },
     {
       label: "Projects",
       appId: "projects",
-      icon: <Code className="w-10 h-10 text-emerald-400 drop-shadow-md" />,
-      defaultPosition: { x: 20, y: 150 },
+      iconName: "vscode",
+      defaultY: 150,
     },
     {
       label: "Terminal",
       appId: "terminal",
-      icon: <Terminal className="w-10 h-10 text-neutral-300 drop-shadow-md" />,
-      defaultPosition: { x: 20, y: 250 },
+      iconName: "terminal",
+      defaultY: 250,
     },
     {
       label: "My Resume",
       appId: "finder",
       section: "resume",
-      icon: <FileText className="w-10 h-10 text-amber-400 drop-shadow-md" />,
-      defaultPosition: { x: 20, y: 350 },
+      iconName: "notes",
+      defaultY: 350,
     },
     {
       label: "Contact",
       appId: "mail",
-      icon: <Mail className="w-10 h-10 text-indigo-400 drop-shadow-md" />,
-      defaultPosition: { x: 20, y: 450 },
+      iconName: "mail",
+      defaultY: 450,
     },
   ];
 
@@ -68,16 +68,23 @@ export const DesktopIcons: React.FC = () => {
           <Draggable
             key={idx}
             nodeRef={iconRef}
-            defaultPosition={icon.defaultPosition}
             bounds="parent"
           >
             <div
               ref={iconRef}
               onDoubleClick={() => handleDoubleClick(icon)}
               className="absolute pointer-events-auto w-20 flex flex-col items-center gap-1.5 p-1 rounded-lg hover:bg-white/10 dark:hover:bg-white/5 active:bg-white/15 cursor-pointer text-center group transition-colors duration-150"
+              style={{ right: 20, top: icon.defaultY }}
             >
-              <div className="transform group-hover:scale-105 transition-transform duration-200">
-                {icon.icon}
+              <div className="w-10 h-10 relative transform group-hover:scale-105 transition-transform duration-200">
+                <Image
+                  src={`/icons/${icon.iconName}.png`}
+                  alt={icon.label}
+                  fill
+                  sizes="40px"
+                  className="object-contain drop-shadow-md pointer-events-none"
+                  unoptimized
+                />
               </div>
               <span className="text-[11px] font-semibold text-white tracking-wide leading-tight drop-shadow-[0_1.5px_1.5px_rgba(0,0,0,0.8)] text-shadow-sm select-none">
                 {icon.label}

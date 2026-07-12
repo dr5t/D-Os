@@ -67,7 +67,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
   dockBounceApp: null,
   
   theme: "dark",
-  wallpaper: "minimal", // default wallpaper option
+  wallpaper: "joker", // default wallpaper option
   
   soundVolume: 80,
   wifiOn: true,

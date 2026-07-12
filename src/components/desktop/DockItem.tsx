@@ -4,15 +4,33 @@ import React, { useRef } from "react";
 import { motion, useSpring, useTransform, MotionValue } from "framer-motion";
 import { AppID } from "@/types";
 import { useWorkspaceStore } from "@/stores/workspace-store";
+import Image from "next/image";
 
 interface DockItemProps {
   id: AppID;
   name: string;
-  icon: React.ReactNode;
   mouseX: MotionValue<number>;
 }
 
-export const DockItem: React.FC<DockItemProps> = ({ id, name, icon, mouseX }) => {
+const iconMap: Record<AppID, string> = {
+  finder: "finder",
+  projects: "vscode",
+  photos: "photos",
+  terminal: "terminal",
+  safari: "safari",
+  mail: "mail",
+  calendar: "calendar",
+  contacts: "contacts",
+  settings: "settings",
+  github: "github",
+  linkedin: "linkedin",
+  instagram: "instagram",
+  discord: "discord",
+  twitter: "twitter",
+  trash: "trash"
+};
+
+export const DockItem: React.FC<DockItemProps> = ({ id, name, mouseX }) => {
   const { openApps, focusedWindowId, openApp, dockBounceApp } = useWorkspaceStore();
   const ref = useRef<HTMLDivElement>(null);
 
@@ -50,10 +68,12 @@ export const DockItem: React.FC<DockItemProps> = ({ id, name, icon, mouseX }) =>
     openApp(id);
   };
 
+  const imageName = iconMap[id] || id;
+
   return (
     <div ref={ref} className="relative flex flex-col items-center group select-none">
       {/* Tooltip */}
-      <div className="absolute bottom-16 opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 transform translate-y-2 group-hover:translate-y-0 z-50">
+      <div className="absolute bottom-18 opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 transform translate-y-2 group-hover:translate-y-0 z-50">
         <div className="bg-[#1e1e2e]/90 text-white border border-white/10 backdrop-blur-md text-[11px] font-semibold px-2.5 py-1 rounded-md shadow-lg whitespace-nowrap">
           {name}
         </div>
@@ -72,10 +92,17 @@ export const DockItem: React.FC<DockItemProps> = ({ id, name, icon, mouseX }) =>
           repeat: Infinity,
           repeatDelay: 0.2
         } : {}}
-        className="flex items-center justify-center rounded-xl bg-white/15 dark:bg-white/10 border border-white/20 dark:border-white/10 backdrop-blur-md shadow-md text-neutral-800 dark:text-neutral-200 hover:brightness-125 hover:border-white/30 cursor-pointer p-2 transition-all duration-150 origin-bottom"
+        className="flex items-center justify-center cursor-pointer hover:brightness-110 active:scale-95 transition-all duration-150 origin-bottom relative"
       >
-        <div className="w-full h-full flex items-center justify-center">
-          {icon}
+        <div className="w-full h-full relative">
+          <Image
+            src={`/icons/${imageName}.png`}
+            alt={name}
+            fill
+            sizes="70px"
+            className="object-contain pointer-events-none"
+            unoptimized
+          />
         </div>
       </motion.button>
 

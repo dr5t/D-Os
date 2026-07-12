@@ -18,6 +18,7 @@ export const SettingsApp: React.FC = () => {
   const [activeTab, setActiveTab] = useState<"did" | "appearance" | "wallpaper" | "activity" | "network" | "about">("did");
 
   const wallpaperPresets = [
+    { key: "joker", label: "Joker Theme (Default)", desc: "Skeuomorphic Joaquin Phoenix Joker artwork" },
     { key: "coding", label: "Coding Setup", desc: "Dark matrix coding terminal vibe" },
     { key: "gaming", label: "Gaming Setup", desc: "Crimson neon gaming lights gradient" },
     { key: "college", label: "College Setup", desc: "Classic blue academy workspace" },

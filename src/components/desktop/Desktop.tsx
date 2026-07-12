@@ -5,6 +5,7 @@ import { useWorkspaceStore } from "@/stores/workspace-store";
 import { MenuBar } from "./MenuBar";
 import { Wallpaper } from "./Wallpaper";
 import { DesktopIcons } from "./DesktopIcons";
+import { DesktopWidgets } from "./DesktopWidgets";
 import { WindowManager } from "./WindowManager";
 import { Dock } from "./Dock";
 import { ContextMenu } from "./ContextMenu";
@@ -111,6 +112,9 @@ export const Desktop: React.FC = () => {
 
       {/* Main Desktop Grid Workspace Area */}
       <div className="relative w-full h-[calc(100vh-28px)] top-7 select-none">
+        {/* Desktop Widgets */}
+        <DesktopWidgets />
+
         {/* Desktop Shortcut Icons */}
         <DesktopIcons />
 

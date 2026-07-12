@@ -7,7 +7,7 @@ import { DLogo } from "../boot/DLogo";
 import { 
   Wifi, WifiOff, Volume2, VolumeX, Battery, BatteryCharging, 
   Search, Sun, Moon, Bell, Settings as SettingsIcon,
-  Unlock, RotateCcw
+  Unlock, RotateCcw, Cloud
 } from "lucide-react";
 import { FinderSection } from "@/types";
 
@@ -25,21 +25,26 @@ export const MenuBar: React.FC = () => {
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  // Live clock
+  // Live clock matching Sun 12 Jul 3:16 PM
   useEffect(() => {
     const updateTime = () => {
       const now = new Date();
-      setTimeStr(
-        now.toLocaleTimeString("en-US", {
-          hour: "numeric",
-          minute: "2-digit",
-          second: "2-digit",
-          hour12: true,
-        })
-      );
+      const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+      const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      
+      const dayName = days[now.getDay()];
+      const dateVal = now.getDate();
+      const monthName = months[now.getMonth()];
+      const timeVal = now.toLocaleTimeString("en-US", {
+        hour: "numeric",
+        minute: "2-digit",
+        hour12: true,
+      });
+
+      setTimeStr(`${dayName} ${dateVal} ${monthName} ${timeVal}`);
     };
     updateTime();
-    const interval = setInterval(updateTime, 1000);
+    const interval = setInterval(updateTime, 60000); // update every minute
     return () => clearInterval(interval);
   }, []);
 
@@ -137,7 +142,7 @@ export const MenuBar: React.FC = () => {
   return (
     <div
       ref={dropdownRef}
-      className="fixed top-0 left-0 right-0 h-7 bg-black/20 dark:bg-white/10 backdrop-blur-md border-b border-black/10 dark:border-white/10 z-30 flex items-center justify-between px-4 text-xs font-semibold text-neutral-800 dark:text-neutral-200 select-none shadow-sm"
+      className="fixed top-0 left-0 right-0 h-7 bg-white/10 dark:bg-black/15 backdrop-blur-md border-b border-black/5 dark:border-white/5 z-30 flex items-center justify-between px-4 text-xs font-semibold text-neutral-800 dark:text-neutral-200 select-none shadow-sm"
     >
       {/* Left Menu Items */}
       <div className="flex items-center gap-4">
@@ -190,7 +195,18 @@ export const MenuBar: React.FC = () => {
       </div>
 
       {/* Right Menu Items (System Tray) */}
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-3.5 text-[11px] font-medium tracking-tight">
+        {/* Weather Menu bar display */}
+        <div className="flex items-center gap-1 cursor-default opacity-85">
+          <Cloud className="w-3.5 h-3.5 text-sky-400" />
+          <span>34°C</span>
+        </div>
+
+        {/* Shaurya Tiwari username */}
+        <span className="hidden sm:inline opacity-85 select-none cursor-default font-semibold text-neutral-800 dark:text-neutral-200">
+          Shaurya Tiwari
+        </span>
+
         {/* Spotlight Icon */}
         <button
           onClick={() => setSpotlightOpen(true)}
@@ -248,13 +264,13 @@ export const MenuBar: React.FC = () => {
         </button>
 
         {/* Battery Status */}
-        <div className="flex items-center gap-1.5" title={batteryCharging ? "Charging" : `${batteryLevel}% Remaining`}>
+        <div className="flex items-center gap-1" title={batteryCharging ? "Charging" : `${batteryLevel}% Remaining`}>
           {batteryCharging ? (
             <BatteryCharging className="w-4 h-4 text-emerald-400 animate-pulse" />
           ) : (
-            <Battery className="w-4 h-4 text-neutral-700 dark:text-neutral-300" />
+            <Battery className="w-4 h-4 text-neutral-700 dark:text-neutral-300 rotate-90 scale-85 origin-center" />
           )}
-          <span className="text-[10px] tabular-nums">{batteryLevel}%</span>
+          <span className="tabular-nums pr-0.5">{batteryLevel}%</span>
         </div>
 
         {/* Notification Bell */}
@@ -271,7 +287,7 @@ export const MenuBar: React.FC = () => {
         </button>
 
         {/* Live Clock */}
-        <div className="text-[11px] font-medium tracking-tight pl-1 select-all cursor-default text-neutral-800 dark:text-neutral-200">
+        <div className="text-[11px] font-medium tracking-tight pl-0.5 select-all cursor-default text-neutral-800 dark:text-neutral-200">
           {timeStr}
         </div>
       </div>

@@ -2,10 +2,14 @@
 
 import React from "react";
 import { useWorkspaceStore } from "@/stores/workspace-store";
+import Image from "next/image";
 
 export const Wallpaper: React.FC = () => {
   const wallpaper = useWorkspaceStore((state) => state.wallpaper);
   const theme = useWorkspaceStore((state) => state.theme);
+
+  const isImageWallpaper = wallpaper === "joker" || wallpaper.startsWith("/");
+  const imageSrc = wallpaper === "joker" ? "/wallpapers/joker.jpg" : wallpaper;
 
   // Map wallpaper keys to CSS styles
   const getWallpaperStyle = () => {
@@ -30,12 +34,25 @@ export const Wallpaper: React.FC = () => {
 
   return (
     <div
-      className={`fixed inset-0 -z-10 w-full h-full transition-all duration-1000 ease-in-out ${getWallpaperStyle()}`}
+      className="fixed inset-0 -z-10 w-full h-full transition-all duration-1000 ease-in-out"
     >
-      {/* Mesh gradients for extra premium look */}
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(139,92,246,0.15),transparent_40%)]" />
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_60%,rgba(59,130,246,0.15),transparent_40%)]" />
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_80%,rgba(236,72,153,0.1),transparent_45%)]" />
+      {isImageWallpaper ? (
+        <Image
+          src={imageSrc}
+          alt="Wallpaper"
+          fill
+          priority
+          className="object-cover w-full h-full select-none pointer-events-none"
+          unoptimized
+        />
+      ) : (
+        <div className={`w-full h-full ${getWallpaperStyle()}`}>
+          {/* Mesh gradients for extra premium look */}
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(139,92,246,0.15),transparent_40%)]" />
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_60%,rgba(59,130,246,0.15),transparent_40%)]" />
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_80%,rgba(236,72,153,0.1),transparent_45%)]" />
+        </div>
+      )}
     </div>
   );
 };
