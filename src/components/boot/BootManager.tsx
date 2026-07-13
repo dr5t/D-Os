@@ -42,11 +42,15 @@ export const BootManager: React.FC = () => {
     }
   };
 
+  const startupSoundEnabled = useWorkspaceStore((state) => state.startupSoundEnabled);
+
   const boot = async () => {
     console.log("[BOOT] Starting Boot Sequence");
-    console.log("[BOOT] Creating Audio Instance");
-    const audio = createAudio();
-    await playAudio(audio);
+    if (startupSoundEnabled) {
+      console.log("[BOOT] Creating Audio Instance");
+      const audio = createAudio();
+      await playAudio(audio);
+    }
   };
 
   const restart = async () => {
