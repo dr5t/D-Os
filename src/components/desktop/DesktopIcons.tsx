@@ -42,6 +42,7 @@ const safeParsePositions = (value: string | null) => {
 
 export const DesktopIcons: React.FC = () => {
   const openApp = useWorkspaceStore((state) => state.openApp);
+  const { showDesktopIcons, autoArrangeIcons } = useWorkspaceStore();
   const setActiveSection = useFinderStore((state) => state.setActiveSection);
   const boundsRef = React.useRef<HTMLDivElement>(null);
   const [selectedIcon, setSelectedIcon] = React.useState<string | null>(null);
@@ -65,6 +66,12 @@ export const DesktopIcons: React.FC = () => {
     });
     return () => cancelAnimationFrame(frame);
   }, []);
+
+  React.useEffect(() => {
+    if (autoArrangeIcons) {
+      setPositions(defaultPositions());
+    }
+  }, [autoArrangeIcons]);
 
   const savePosition = (key: string, position: { x: number; y: number }) => {
     setPositions((prev) => {
@@ -122,6 +129,8 @@ export const DesktopIcons: React.FC = () => {
       event.currentTarget.releasePointerCapture(event.pointerId);
     }
   };
+
+  if (!showDesktopIcons) return null;
 
   return (
     <div
