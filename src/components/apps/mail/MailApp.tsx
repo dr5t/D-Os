@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { Mail, Send, Inbox, Star, Trash, Plus, Check } from "lucide-react";
+import { submitContactForm } from "@/app/actions/contact";
 
 interface MockEmail {
   id: string;
@@ -72,19 +73,35 @@ export const MailApp: React.FC = () => {
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleSend = (e: React.FormEvent) => {
+  const handleSend = async (e: React.FormEvent) => {
     e.preventDefault();
     setSending(true);
-    setTimeout(() => {
+    
+    const formDataPayload = new FormData();
+    formDataPayload.append("name", formData.name);
+    formDataPayload.append("email", formData.email);
+    formDataPayload.append("subject", formData.subject);
+    formDataPayload.append("body", formData.body);
+
+    try {
+      const result = await submitContactForm(formDataPayload);
+      if (result.success) {
+        setSending(false);
+        setSent(true);
+        setFormData({ name: "", email: "", subject: "", body: "" });
+        setTimeout(() => {
+          setSent(false);
+          setIsComposing(false);
+          setActiveMail(mockInbox[0]); // return to inbox view
+        }, 2000);
+      } else {
+        alert("Error sending email: " + result.message);
+        setSending(false);
+      }
+    } catch (error) {
+      alert("Error sending email.");
       setSending(false);
-      setSent(true);
-      setFormData({ name: "", email: "", subject: "", body: "" });
-      setTimeout(() => {
-        setSent(false);
-        setIsComposing(false);
-        setActiveMail(mockInbox[0]); // return to inbox view
-      }, 2000);
-    }, 1200);
+    }
   };
 
   return (
