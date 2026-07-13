@@ -138,6 +138,18 @@ export const Desktop: React.FC = () => {
         e.preventDefault();
         toggleFullscreen();
       }
+      
+      // Open Finder (Desktop): Cmd + Shift + D
+      if (isCmdOrCtrl && e.shiftKey && e.key.toLowerCase() === "d") {
+        e.preventDefault();
+        openApp("finder");
+      }
+      
+      // Open Finder (Recents): Cmd + Shift + R
+      if (isCmdOrCtrl && e.shiftKey && e.key.toLowerCase() === "r") {
+        e.preventDefault();
+        openApp("finder");
+      }
 
       // Close Window: Cmd + W
       if (isCmdOrCtrl && e.key.toLowerCase() === "w") {

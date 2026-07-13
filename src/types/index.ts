@@ -15,6 +15,7 @@ export type AppID =
   | "settings"
   | "spotify"
   | "trash"
+  | "about"
   | "journey";
 
 export interface WindowPosition {
@@ -72,18 +73,22 @@ export interface PortfolioProject {
   isFeatured?: boolean;
   
   // Case Study Fields
-  businessGoal?: string;
-  userProblem?: string;
-  strategy?: string;
-  implementation?: string;
-  obstacles?: string;
+  overview?: string;
+  problem?: string;
+  research?: string;
+  solution?: string;
+  challenges?: string;
   results?: string;
+  lessonsLearned?: string;
+  impact?: string;
+  screenshots?: string[];
   
   // Architecture Diagram Nodes
   architecture?: {
     frontend?: string[];
     backend?: string[];
     database?: string[];
+    infrastructure?: string[];
     externalAPIs?: string[];
     deployment?: string[];
   };

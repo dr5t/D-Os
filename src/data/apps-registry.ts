@@ -15,10 +15,10 @@ export const APPS_REGISTRY: Record<AppID, AppMetadata> = {
   finder: {
     id: "finder",
     name: "Finder",
-    defaultWidth: 900,
-    defaultHeight: 580,
-    minWidth: 700,
-    minHeight: 450,
+    defaultWidth: 1300, 
+    defaultHeight: 800, 
+    minWidth: 1100,
+    minHeight: 600,
     resizable: true,
     hideTitleBar: true
   },
@@ -159,11 +159,22 @@ export const APPS_REGISTRY: Record<AppID, AppMetadata> = {
   },
   journey: {
     id: "journey",
-    name: "My Journey",
-    defaultWidth: 950,
+    name: "Journey",
+    defaultWidth: 900,
     defaultHeight: 650,
-    minWidth: 700,
-    minHeight: 500,
-    resizable: true
+    minWidth: 600,
+    minHeight: 450,
+    resizable: true,
+    hideTitleBar: true
+  },
+  about: {
+    id: "about",
+    name: "About This Mac",
+    defaultWidth: 350,
+    defaultHeight: 380,
+    minWidth: 350,
+    minHeight: 380,
+    resizable: false,
+    hideTitleBar: true
   }
 };

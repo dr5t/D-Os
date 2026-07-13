@@ -229,22 +229,22 @@ const DesktopIcon = ({
         }
         onOpen();
       }}
-      className={`absolute left-0 top-0 pointer-events-auto w-[84px] touch-none flex flex-col items-center gap-1 p-1 rounded-lg cursor-default text-center z-10 ${
+      className={`absolute left-0 top-0 pointer-events-auto w-[84px] touch-none flex flex-col items-center gap-0 p-1 rounded-lg cursor-default text-center z-10 ${
         isDragging ? "z-20 opacity-80" : ""
       }`}
     >
-      <div className={`relative h-14 w-14 transition-all duration-100 ${selected ? "brightness-[0.7]" : ""}`}>
+      <div className={`relative h-[52px] w-[52px] transition-all duration-100 ${selected ? "brightness-[0.7]" : ""}`}>
         <Image 
           src={icon.appId === "journey" ? "/login-icon.jpeg" : `/icons/${icon.iconName}.png`} 
           alt={icon.label} 
           fill 
-          sizes="56px" 
+          sizes="52px" 
           className={`object-contain drop-shadow-md pointer-events-none ${icon.appId === "journey" ? "rounded-full" : ""}`} 
           unoptimized 
         />
       </div>
       <span 
-        className={`px-1.5 py-0.5 text-[11.5px] font-medium leading-tight rounded-[4px] border border-transparent transition-colors line-clamp-2 ${
+        className={`px-1.5 py-[1px] mt-0.5 text-[11px] font-medium leading-[1.1] rounded-[4px] border border-transparent transition-colors line-clamp-2 ${
           selected 
             ? "bg-[#0058d0] text-white" 
             : "text-white text-shadow-desktop drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]"

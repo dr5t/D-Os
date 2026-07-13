@@ -129,7 +129,7 @@ const defaultSettings: DesktopSettings = {
   showDesktopIcons: true,
   autoArrangeIcons: true,
   dockSize: "medium",
-  dockMagnification: false,
+  dockMagnification: true,
   dockAutoHide: false,
   dockShowRunning: true,
   soundVolume: 80,

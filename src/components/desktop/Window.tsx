@@ -172,11 +172,11 @@ export const Window: React.FC<WindowProps> = ({ id, title, children, mcTransform
         width: isMaximized ? "100vw" : width,
         height: isMaximized ? "calc(100vh - 28px - 70px)" : height,
       }}
-      className={`flex flex-col bg-white/80 dark:bg-[#0f1115]/75 backdrop-blur-3xl border ${
+      className={`flex flex-col bg-white/70 dark:bg-[rgba(30,30,35,0.55)] backdrop-blur-[40px] ${
         isFocused 
-          ? "border-black/[0.08] dark:border-white/6 shadow-[0_25px_60px_rgba(0,0,0,0.35)]" 
-          : "border-black/[0.04] dark:border-white/[0.03] shadow-[0_18px_45px_rgba(0,0,0,0.24)]"
-      } rounded-xl overflow-hidden select-none transition-all duration-200 hover:shadow-[0_28px_66px_rgba(0,0,0,0.38)]`}
+          ? "shadow-[inset_0_0_0_1px_rgba(255,255,255,0.12),0_0_0_1px_rgba(255,255,255,0.08),0_25px_80px_rgba(0,0,0,0.45)]" 
+          : "shadow-[inset_0_0_0_1px_rgba(255,255,255,0.12),0_0_0_1px_rgba(255,255,255,0.08),0_18px_45px_rgba(0,0,0,0.24)]"
+      } rounded-xl overflow-hidden select-none transition-all duration-200 hover:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.12),0_0_0_1px_rgba(255,255,255,0.08),0_28px_66px_rgba(0,0,0,0.38)]`}
       onClick={() => {
         if (missionControlOpen) setMissionControlOpen(false);
         focusApp(id);

@@ -89,7 +89,7 @@ export const MenuBar: React.FC<MenuBarProps> = ({ isFullscreen, onToggleFullscre
       name: "Apple",
       isLogo: true,
       items: [
-        { label: "About This Mac", action: () => openApp("settings") },
+        { label: "About This Mac", action: () => openApp("about") },
         { type: "separator" },
         { label: "System Settings...", icon: SettingsIcon, action: () => openApp("settings") },
         { label: "App Store...", action: () => {} },

@@ -21,6 +21,7 @@ import { InstagramApp } from "../apps/socials/InstagramApp";
 import { DiscordApp } from "../apps/socials/DiscordApp";
 import { XTwitterApp } from "../apps/socials/XTwitterApp";
 import { SpotifyApp } from "../apps/spotify/SpotifyApp";
+import { AboutThisMacApp } from "../apps/about/AboutThisMacApp";
 
 export const WindowManager: React.FC = () => {
   const windows = useWorkspaceStore((state) => state.windows);
@@ -61,6 +62,8 @@ export const WindowManager: React.FC = () => {
         return <TrashApp />;
       case "journey":
         return <JourneyApp />;
+      case "about":
+        return <AboutThisMacApp />;
       default:
         return <div className="p-4">App not found</div>;
     }
