@@ -13,12 +13,13 @@ import { ContextMenu } from "./ContextMenu";
 import { SpotlightSearch } from "../overlays/SpotlightSearch";
 import { CommandPalette } from "../overlays/CommandPalette";
 import { NotificationCenter } from "../overlays/NotificationCenter";
+import { ControlCenter } from "../overlays/ControlCenter";
 
 export const Desktop: React.FC = () => {
   const { 
     theme, openApp, spotlightOpen, setSpotlightOpen,
     commandPaletteOpen, setCommandPaletteOpen,
-    focusedWindowId, closeApp, minimizeApp
+    focusedWindowId, closeApp, minimizeApp, performanceMode
   } = useWorkspaceStore();
   const desktopWidgetsEnabled = useWorkspaceStore((state) => state.desktopWidgetsEnabled);
 
@@ -164,15 +165,31 @@ export const Desktop: React.FC = () => {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [spotlightOpen, commandPaletteOpen, focusedWindowId, openApp, closeApp, minimizeApp, setSpotlightOpen, setCommandPaletteOpen, toggleFullscreen]);
 
-  // Apply root theme class for Tailwind compatibility
+  // Apply root theme class for Tailwind compatibility and performance mode
   useEffect(() => {
     const root = window.document.documentElement;
+    
+    // Clear all existing theme classes
+    root.classList.remove("dark", "theme-midnight", "theme-black");
+
     if (theme === "dark") {
       root.classList.add("dark");
-    } else {
-      root.classList.remove("dark");
+    } else if (theme === "midnight") {
+      root.classList.add("dark", "theme-midnight");
+    } else if (theme === "black") {
+      root.classList.add("dark", "theme-black");
+    } else if (theme === "auto") {
+      if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        root.classList.add("dark");
+      }
     }
-  }, [theme]);
+
+    if (performanceMode === "performance") {
+      root.classList.add("reduce-motion");
+    } else {
+      root.classList.remove("reduce-motion");
+    }
+  }, [theme, performanceMode]);
 
   return (
     <div
@@ -209,10 +226,11 @@ export const Desktop: React.FC = () => {
 
       <Dock />
 
-      {/* Overlay Search systems */}
+      {/* Overlay Search & Control systems */}
       <SpotlightSearch />
       <CommandPalette />
       <NotificationCenter />
+      <ControlCenter />
 
       <AnimatePresence>
         {toast && (

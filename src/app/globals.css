@@ -25,6 +25,24 @@ body {
   font-family: "SF Pro Display", Inter, "Helvetica Neue", Arial, Helvetica, sans-serif;
 }
 
+/* Custom Themes Overrides */
+html.theme-black body {
+  --background: #000000;
+  background-color: #000000;
+}
+
+html.theme-midnight body {
+  --background: #09111e;
+  background-color: #09111e;
+}
+
+/* Reduce Motion (Performance Mode) */
+html.reduce-motion * {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+}
+
 /* Custom scrollbar for desktop widgets */
 .widgets-scrollbar::-webkit-scrollbar {
   width: 4px;

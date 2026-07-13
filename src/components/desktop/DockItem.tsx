@@ -11,6 +11,9 @@ interface DockItemProps {
   id: AppID;
   name: string;
   mouseX: MotionValue<number>;
+  dockSize: "small" | "medium" | "large";
+  dockMagnification: boolean;
+  dockShowRunning: boolean;
 }
 
 const iconMap: Record<AppID, string> = {
@@ -32,7 +35,7 @@ const iconMap: Record<AppID, string> = {
   trash: "trash"
 };
 
-export const DockItem: React.FC<DockItemProps> = ({ id, name, mouseX }) => {
+export const DockItem: React.FC<DockItemProps> = ({ id, name, mouseX, dockSize, dockMagnification, dockShowRunning }) => {
   const { openApps, focusedWindowId, openApp, dockBounceApp, setDockIconRect } = useWorkspaceStore();
   const ref = useRef<HTMLDivElement>(null);
 
@@ -47,11 +50,13 @@ export const DockItem: React.FC<DockItemProps> = ({ id, name, mouseX }) => {
 
   const scaleTransform = useTransform(distance, [-150, -92, -46, 0, 46, 92, 150], [1, 1.1, 1.2, 1.4, 1.2, 1.1, 1]);
 
-  const scale = useSpring(scaleTransform, {
+  const scaleSpring = useSpring(scaleTransform, {
     mass: 0.1,
     stiffness: 200,
     damping: 15
   });
+
+  const scale = dockMagnification ? scaleSpring : 1;
 
   const isRunning = openApps.includes(id);
   const isFocused = focusedWindowId === id;
@@ -81,8 +86,16 @@ export const DockItem: React.FC<DockItemProps> = ({ id, name, mouseX }) => {
 
   const imageName = iconMap[id] || id;
 
+  const getDimensions = () => {
+    if (dockSize === "small") return { containerW: 40, containerH: 42, iconSize: 32 };
+    if (dockSize === "large") return { containerW: 60, containerH: 62, iconSize: 50 };
+    return { containerW: 50, containerH: 52, iconSize: 40 }; // medium
+  };
+
+  const dims = getDimensions();
+
   return (
-    <div ref={ref} className="relative flex h-[52px] w-[50px] shrink-0 flex-col items-center justify-end group select-none">
+    <div ref={ref} className="relative flex shrink-0 flex-col items-center justify-end group select-none transition-all duration-300" style={{ width: dims.containerW, height: dims.containerH }}>
       {/* Tooltip */}
       <div className="absolute bottom-[64px] opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 transform translate-y-2 group-hover:translate-y-0 z-50">
         <div className="bg-neutral-950/72 text-white border border-white/18 backdrop-blur-xl text-[11px] font-semibold px-2.5 py-1 rounded-md shadow-lg whitespace-nowrap">
@@ -93,7 +106,7 @@ export const DockItem: React.FC<DockItemProps> = ({ id, name, mouseX }) => {
       {/* App Icon Container */}
       <motion.button
         onClick={handleClick}
-        style={{ width: 40, height: 40, scale }}
+        style={{ width: dims.iconSize, height: dims.iconSize, scale }}
         animate={isBouncing ? {
           y: [0, -25, 0, -12, 0, -5, 0],
         } : { y: 0 }}
@@ -132,7 +145,7 @@ export const DockItem: React.FC<DockItemProps> = ({ id, name, mouseX }) => {
       </motion.button>
 
       {/* Running App Indicator Dot */}
-      {isRunning && (
+      {dockShowRunning && isRunning && (
         <div 
           className={`absolute -bottom-1.5 w-1.5 h-1.5 rounded-full transition-all duration-300 ${
             isFocused 

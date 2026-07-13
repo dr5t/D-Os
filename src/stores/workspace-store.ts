@@ -3,6 +3,8 @@ import { AppID, AppWindow, SystemNotification } from "@/types";
 import { APPS_REGISTRY } from "@/data/apps-registry";
 
 interface WorkspaceState {
+  controlCenterOpen: boolean;
+  setControlCenterOpen: (open: boolean) => void;
   phase: "boot" | "lock" | "desktop" | "shutdown";
   setPhase: (phase: "boot" | "lock" | "desktop" | "shutdown") => void;
   
@@ -12,15 +14,27 @@ interface WorkspaceState {
   dockBounceApp: AppID | null;
   dockIconRects: Partial<Record<AppID, { x: number; y: number; width: number; height: number }>>;
   
-  theme: "light" | "dark";
+  theme: "light" | "dark" | "auto" | "midnight" | "black";
   wallpaper: string;
   
   soundVolume: number;
   wifiOn: boolean;
   bluetoothOn: boolean;
+  focusModeOn: boolean;
+  airdropOn: boolean;
   desktopBrightness: number;
   wallpaperSharpness: number;
   desktopWidgetsEnabled: boolean;
+  showDesktopIcons: boolean;
+  autoArrangeIcons: boolean;
+  dockSize: "small" | "medium" | "large";
+  dockMagnification: boolean;
+  dockAutoHide: boolean;
+  dockShowRunning: boolean;
+  startupSoundEnabled: boolean;
+  notificationSoundEnabled: boolean;
+  portfolioSettings: { certificates: boolean; achievements: boolean; metrics: boolean; screenshots: boolean; };
+  performanceMode: "performance" | "balanced" | "quality";
   batteryLevel: number;
   batteryCharging: boolean;
   
@@ -45,14 +59,26 @@ interface WorkspaceState {
   updateWindowSize: (id: AppID, size: { width: number; height: number }) => void;
   setDockIconRect: (id: AppID, rect: { x: number; y: number; width: number; height: number }) => void;
   
-  setTheme: (theme: "light" | "dark") => void;
+  setTheme: (theme: "light" | "dark" | "auto" | "midnight" | "black") => void;
   setWallpaper: (wallpaper: string) => void;
   setSoundVolume: (volume: number) => void;
   setWifiOn: (on: boolean) => void;
   setBluetoothOn: (on: boolean) => void;
+  setFocusModeOn: (on: boolean) => void;
+  setAirdropOn: (on: boolean) => void;
   setDesktopBrightness: (brightness: number) => void;
   setWallpaperSharpness: (sharpness: number) => void;
   setDesktopWidgetsEnabled: (enabled: boolean) => void;
+  setShowDesktopIcons: (show: boolean) => void;
+  setAutoArrangeIcons: (auto: boolean) => void;
+  setDockSize: (size: "small" | "medium" | "large") => void;
+  setDockMagnification: (mag: boolean) => void;
+  setDockAutoHide: (hide: boolean) => void;
+  setDockShowRunning: (show: boolean) => void;
+  setStartupSoundEnabled: (enabled: boolean) => void;
+  setNotificationSoundEnabled: (enabled: boolean) => void;
+  setPortfolioSettings: (settings: Partial<{ certificates: boolean; achievements: boolean; metrics: boolean; screenshots: boolean; }>) => void;
+  setPerformanceMode: (mode: "performance" | "balanced" | "quality") => void;
   setNotifications: (notifications: SystemNotification[]) => void;
   addNotification: (title: string, message: string, appId?: AppID) => void;
   clearNotifications: () => void;
@@ -69,63 +95,73 @@ interface WorkspaceState {
 
 const desktopSettingsStorageKey = "portfolio-desktop-control-settings";
 
-const readDesktopSettings = () => {
-  if (typeof window === "undefined") {
-    return {
-      bluetoothOn: true,
-      desktopBrightness: 100,
-      wallpaperSharpness: 0,
-      desktopWidgetsEnabled: false
-    };
-  }
-
-  try {
-    const saved = window.localStorage.getItem(desktopSettingsStorageKey);
-    if (!saved) {
-      return {
-        bluetoothOn: true,
-        desktopBrightness: 100,
-        wallpaperSharpness: 0,
-        desktopWidgetsEnabled: false
-      };
-    }
-
-    const parsed = JSON.parse(saved) as Partial<{
-      bluetoothOn: boolean;
-      desktopBrightness: number;
-      wallpaperSharpness: number;
-      desktopWidgetsEnabled: boolean;
-    }>;
-
-    return {
-      bluetoothOn: parsed.bluetoothOn ?? true,
-      desktopBrightness: parsed.desktopBrightness ?? 100,
-      wallpaperSharpness: parsed.wallpaperSharpness ?? 0,
-      desktopWidgetsEnabled: parsed.desktopWidgetsEnabled ?? false
-    };
-  } catch {
-    return {
-      bluetoothOn: true,
-      desktopBrightness: 100,
-      wallpaperSharpness: 0,
-      desktopWidgetsEnabled: false
-    };
-  }
-};
-
-const persistDesktopSettings = (settings: {
+export interface DesktopSettings {
+  theme: "light" | "dark" | "auto" | "midnight" | "black";
   bluetoothOn: boolean;
+  focusModeOn: boolean;
+  airdropOn: boolean;
   desktopBrightness: number;
   wallpaperSharpness: number;
   desktopWidgetsEnabled: boolean;
-}) => {
+  showDesktopIcons: boolean;
+  autoArrangeIcons: boolean;
+  dockSize: "small" | "medium" | "large";
+  dockMagnification: boolean;
+  dockAutoHide: boolean;
+  dockShowRunning: boolean;
+  soundVolume: number;
+  startupSoundEnabled: boolean;
+  notificationSoundEnabled: boolean;
+  portfolioSettings: { certificates: boolean; achievements: boolean; metrics: boolean; screenshots: boolean };
+  performanceMode: "performance" | "balanced" | "quality";
+}
+
+const defaultSettings: DesktopSettings = {
+  theme: "dark",
+  bluetoothOn: true,
+  focusModeOn: false,
+  airdropOn: true,
+  desktopBrightness: 100,
+  wallpaperSharpness: 0,
+  desktopWidgetsEnabled: false,
+  showDesktopIcons: true,
+  autoArrangeIcons: true,
+  dockSize: "medium",
+  dockMagnification: false,
+  dockAutoHide: false,
+  dockShowRunning: true,
+  soundVolume: 80,
+  startupSoundEnabled: true,
+  notificationSoundEnabled: true,
+  portfolioSettings: { certificates: true, achievements: true, metrics: true, screenshots: true },
+  performanceMode: "balanced"
+};
+
+const readDesktopSettings = (): DesktopSettings => {
+  if (typeof window === "undefined") return defaultSettings;
+  try {
+    const saved = window.localStorage.getItem(desktopSettingsStorageKey);
+    if (!saved) return defaultSettings;
+    const parsed = JSON.parse(saved);
+    return { ...defaultSettings, ...parsed };
+  } catch {
+    return defaultSettings;
+  }
+};
+
+const persistDesktopSettings = (settings: Partial<DesktopSettings>) => {
   if (typeof window === "undefined") return;
-  window.localStorage.setItem(desktopSettingsStorageKey, JSON.stringify(settings));
+  try {
+    const current = readDesktopSettings();
+    window.localStorage.setItem(desktopSettingsStorageKey, JSON.stringify({ ...current, ...settings }));
+  } catch {}
 };
 
 const initialDesktopSettings = readDesktopSettings();
 
 export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
+  controlCenterOpen: false,
+  setControlCenterOpen: (open) => set({ controlCenterOpen: open }),
   phase: "boot",
   setPhase: (phase) => set({ phase }),
   
@@ -135,15 +171,27 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
   dockBounceApp: null,
   dockIconRects: {},
   
-  theme: "dark",
+  theme: initialDesktopSettings.theme,
   wallpaper: "/wallpaper.png",
   
   soundVolume: 80,
   wifiOn: true,
   bluetoothOn: initialDesktopSettings.bluetoothOn,
+  focusModeOn: initialDesktopSettings.focusModeOn,
+  airdropOn: initialDesktopSettings.airdropOn,
   desktopBrightness: initialDesktopSettings.desktopBrightness,
   wallpaperSharpness: initialDesktopSettings.wallpaperSharpness,
   desktopWidgetsEnabled: initialDesktopSettings.desktopWidgetsEnabled,
+  showDesktopIcons: initialDesktopSettings.showDesktopIcons,
+  autoArrangeIcons: initialDesktopSettings.autoArrangeIcons,
+  dockSize: initialDesktopSettings.dockSize,
+  dockMagnification: initialDesktopSettings.dockMagnification,
+  dockAutoHide: initialDesktopSettings.dockAutoHide,
+  dockShowRunning: initialDesktopSettings.dockShowRunning,
+  startupSoundEnabled: initialDesktopSettings.startupSoundEnabled,
+  notificationSoundEnabled: initialDesktopSettings.notificationSoundEnabled,
+  portfolioSettings: initialDesktopSettings.portfolioSettings,
+  performanceMode: initialDesktopSettings.performanceMode,
   batteryLevel: 94,
   batteryCharging: false,
   
@@ -355,47 +403,30 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
     dockIconRects: { ...state.dockIconRects, [id]: rect }
   })),
   
-  setTheme: (theme) => set({ theme }),
+  setTheme: (theme) => { persistDesktopSettings({ theme }); set({ theme }); },
   setWallpaper: (wallpaper) => set({ wallpaper }),
-  setSoundVolume: (soundVolume) => set({ soundVolume }),
+  setSoundVolume: (soundVolume) => { persistDesktopSettings({ soundVolume }); set({ soundVolume }); },
   setWifiOn: (wifiOn) => set({ wifiOn }),
-  setBluetoothOn: (bluetoothOn) => set((state) => {
-    const next = { ...state, bluetoothOn };
-    persistDesktopSettings({
-      bluetoothOn,
-      desktopBrightness: state.desktopBrightness,
-      wallpaperSharpness: state.wallpaperSharpness,
-      desktopWidgetsEnabled: state.desktopWidgetsEnabled
-    });
-    return { bluetoothOn: next.bluetoothOn };
+  setBluetoothOn: (bluetoothOn) => { persistDesktopSettings({ bluetoothOn }); set({ bluetoothOn }); },
+  setFocusModeOn: (focusModeOn) => { persistDesktopSettings({ focusModeOn }); set({ focusModeOn }); },
+  setAirdropOn: (airdropOn) => { persistDesktopSettings({ airdropOn }); set({ airdropOn }); },
+  setDesktopBrightness: (desktopBrightness) => { persistDesktopSettings({ desktopBrightness }); set({ desktopBrightness }); },
+  setWallpaperSharpness: (wallpaperSharpness) => { persistDesktopSettings({ wallpaperSharpness }); set({ wallpaperSharpness }); },
+  setDesktopWidgetsEnabled: (desktopWidgetsEnabled) => { persistDesktopSettings({ desktopWidgetsEnabled }); set({ desktopWidgetsEnabled }); },
+  setShowDesktopIcons: (showDesktopIcons) => { persistDesktopSettings({ showDesktopIcons }); set({ showDesktopIcons }); },
+  setAutoArrangeIcons: (autoArrangeIcons) => { persistDesktopSettings({ autoArrangeIcons }); set({ autoArrangeIcons }); },
+  setDockSize: (dockSize) => { persistDesktopSettings({ dockSize }); set({ dockSize }); },
+  setDockMagnification: (dockMagnification) => { persistDesktopSettings({ dockMagnification }); set({ dockMagnification }); },
+  setDockAutoHide: (dockAutoHide) => { persistDesktopSettings({ dockAutoHide }); set({ dockAutoHide }); },
+  setDockShowRunning: (dockShowRunning) => { persistDesktopSettings({ dockShowRunning }); set({ dockShowRunning }); },
+  setStartupSoundEnabled: (startupSoundEnabled) => { persistDesktopSettings({ startupSoundEnabled }); set({ startupSoundEnabled }); },
+  setNotificationSoundEnabled: (notificationSoundEnabled) => { persistDesktopSettings({ notificationSoundEnabled }); set({ notificationSoundEnabled }); },
+  setPortfolioSettings: (settings) => set((state) => {
+    const portfolioSettings = { ...state.portfolioSettings, ...settings };
+    persistDesktopSettings({ portfolioSettings });
+    return { portfolioSettings };
   }),
-  setDesktopBrightness: (desktopBrightness) => set((state) => {
-    persistDesktopSettings({
-      bluetoothOn: state.bluetoothOn,
-      desktopBrightness,
-      wallpaperSharpness: state.wallpaperSharpness,
-      desktopWidgetsEnabled: state.desktopWidgetsEnabled
-    });
-    return { desktopBrightness };
-  }),
-  setWallpaperSharpness: (wallpaperSharpness) => set((state) => {
-    persistDesktopSettings({
-      bluetoothOn: state.bluetoothOn,
-      desktopBrightness: state.desktopBrightness,
-      wallpaperSharpness,
-      desktopWidgetsEnabled: state.desktopWidgetsEnabled
-    });
-    return { wallpaperSharpness };
-  }),
-  setDesktopWidgetsEnabled: (desktopWidgetsEnabled) => set((state) => {
-    persistDesktopSettings({
-      bluetoothOn: state.bluetoothOn,
-      desktopBrightness: state.desktopBrightness,
-      wallpaperSharpness: state.wallpaperSharpness,
-      desktopWidgetsEnabled
-    });
-    return { desktopWidgetsEnabled };
-  }),
+  setPerformanceMode: (performanceMode) => { persistDesktopSettings({ performanceMode }); set({ performanceMode }); },
   
   setNotifications: (notifications) => set({ notifications }),
   addNotification: (title, message, appId) => {
@@ -412,7 +443,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
   },
   clearNotifications: () => set({ notifications: [] }),
   
-  setSpotlightOpen: (spotlightOpen) => set({ spotlightOpen, commandPaletteOpen: false }),
+  setSpotlightOpen: (spotlightOpen) => set({ spotlightOpen, commandPaletteOpen: false, controlCenterOpen: false }),
   setCommandPaletteOpen: (commandPaletteOpen) => set({ commandPaletteOpen, spotlightOpen: false }),
   setNotificationCenterOpen: (notificationCenterOpen) => set({ notificationCenterOpen }),
   

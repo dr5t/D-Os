@@ -23,7 +23,8 @@ export const MenuBar: React.FC<MenuBarProps> = ({ isFullscreen, onToggleFullscre
     wallpaperSharpness, setWallpaperSharpness, desktopWidgetsEnabled, setDesktopWidgetsEnabled,
     batteryLevel, batteryCharging, setPhase, restartWorkspace, openApp, closeApp,
     setSpotlightOpen, setNotificationCenterOpen, notificationCenterOpen,
-    notifications, focusedWindowId, minimizeApp, maximizeApp
+    notifications, focusedWindowId, minimizeApp, maximizeApp,
+    controlCenterOpen, setControlCenterOpen
   } = useWorkspaceStore();
 
   const setActiveSection = useFinderStore((state) => state.setActiveSection);
@@ -281,106 +282,14 @@ export const MenuBar: React.FC<MenuBarProps> = ({ isFullscreen, onToggleFullscre
 
         <div className="relative">
           <button
-            onClick={() => toggleDropdown("Control Center")}
+            onClick={() => setControlCenterOpen(!controlCenterOpen)}
             className={`hover:bg-white/12 p-1 rounded cursor-pointer transition-colors ${
-              activeDropdown === "Control Center" ? "bg-white/18" : ""
+              controlCenterOpen ? "bg-white/18" : ""
             }`}
             title="Control Center"
           >
             <SlidersHorizontal className="w-3.5 h-3.5" />
           </button>
-
-          {activeDropdown === "Control Center" && (
-            <div className="absolute right-0 top-7 w-[318px] rounded-[18px] border border-white/18 bg-neutral-950/72 p-3 text-white shadow-[0_24px_70px_rgba(0,0,0,0.42)] backdrop-blur-2xl backdrop-saturate-200">
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  onClick={() => setWifiOn(!wifiOn)}
-                  className={`flex items-center gap-2 rounded-[14px] p-3 text-left transition ${
-                    wifiOn ? "bg-sky-500 text-white" : "bg-white/10 text-white/72 hover:bg-white/14"
-                  }`}
-                >
-                  {wifiOn ? <Wifi className="h-4 w-4" /> : <WifiOff className="h-4 w-4" />}
-                  <span className="text-[13px] font-semibold">Wi-Fi</span>
-                </button>
-                <button
-                  onClick={() => setBluetoothOn(!bluetoothOn)}
-                  className={`flex items-center gap-2 rounded-[14px] p-3 text-left transition ${
-                    bluetoothOn ? "bg-sky-500 text-white" : "bg-white/10 text-white/72 hover:bg-white/14"
-                  }`}
-                >
-                  {bluetoothOn ? <Bluetooth className="h-4 w-4" /> : <BluetoothOff className="h-4 w-4" />}
-                  <span className="text-[13px] font-semibold">Bluetooth</span>
-                </button>
-              </div>
-
-              <div className="mt-3 rounded-[14px] bg-white/10 p-3">
-                <div className="mb-2 flex items-center justify-between text-[12px] font-semibold text-white/84">
-                  <span>Display</span>
-                  <span className="tabular-nums">{desktopBrightness}%</span>
-                </div>
-                <input
-                  type="range"
-                  min="50"
-                  max="125"
-                  step="25"
-                  value={desktopBrightness}
-                  onChange={(e) => setDesktopBrightness(Number(e.target.value))}
-                  className="w-full accent-white"
-                />
-              </div>
-
-              <div className="mt-2 rounded-[14px] bg-white/10 p-3">
-                <div className="mb-2 flex items-center justify-between text-[12px] font-semibold text-white/84">
-                  <span>Sound</span>
-                  <span className="tabular-nums">{soundVolume}%</span>
-                </div>
-                <input
-                  type="range"
-                  min="0"
-                  max="100"
-                  step="1"
-                  value={soundVolume}
-                  onChange={(e) => setSoundVolume(Number(e.target.value))}
-                  className="w-full accent-white"
-                />
-              </div>
-
-              <div className="mt-2 rounded-[14px] bg-white/10 p-3">
-                <div className="mb-2 flex items-center justify-between text-[12px] font-semibold text-white/84">
-                  <span>Wallpaper Sharpness</span>
-                  <span className="tabular-nums">{wallpaperSharpness}px</span>
-                </div>
-                <input
-                  type="range"
-                  min="0"
-                  max="2"
-                  step="1"
-                  value={wallpaperSharpness}
-                  onChange={(e) => setWallpaperSharpness(Number(e.target.value))}
-                  className="w-full accent-white"
-                />
-              </div>
-              
-              <div className="grid grid-cols-2 gap-2 mt-2">
-                <button
-                  onClick={() => setDesktopWidgetsEnabled(!desktopWidgetsEnabled)}
-                  className={`flex flex-col gap-1 items-start justify-center rounded-[14px] p-3 text-[13px] font-semibold transition ${
-                    desktopWidgetsEnabled ? "bg-sky-500 text-white" : "bg-white/10 text-white/78 hover:bg-white/14"
-                  }`}
-                >
-                  <span className="text-xs font-semibold">Widgets</span>
-                  <span className="text-[10px] font-normal opacity-80">{desktopWidgetsEnabled ? "On" : "Off"}</span>
-                </button>
-                <button
-                  onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-                  className={`flex flex-col gap-1 items-start justify-center rounded-[14px] p-3 text-[13px] font-semibold transition bg-white/10 text-white/78 hover:bg-white/14`}
-                >
-                  <span className="text-xs font-semibold">Appearance</span>
-                  <span className="text-[10px] font-normal opacity-80">{theme === "dark" ? "Dark Mode" : "Light Mode"}</span>
-                </button>
-              </div>
-            </div>
-          )}
         </div>
 
         <button
