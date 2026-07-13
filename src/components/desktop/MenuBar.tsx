@@ -7,7 +7,7 @@ import Image from "next/image";
 import { 
   Wifi, WifiOff, Volume2, VolumeX, Battery, BatteryCharging, 
   Search, Sun, Moon, Bell, Settings as SettingsIcon,
-  Unlock, RotateCcw, SlidersHorizontal, Bluetooth, BluetoothOff
+  Unlock, RotateCcw, SlidersHorizontal, Bluetooth, BluetoothOff, PowerOff, MoonStar
 } from "lucide-react";
 import { FinderSection } from "@/types";
 
@@ -21,7 +21,7 @@ export const MenuBar: React.FC<MenuBarProps> = ({ isFullscreen, onToggleFullscre
     theme, setTheme, wifiOn, setWifiOn, soundVolume, setSoundVolume,
     bluetoothOn, setBluetoothOn, desktopBrightness, setDesktopBrightness,
     wallpaperSharpness, setWallpaperSharpness, desktopWidgetsEnabled, setDesktopWidgetsEnabled,
-    batteryLevel, batteryCharging, setPhase, restartWorkspace, openApp,
+    batteryLevel, batteryCharging, setPhase, restartWorkspace, openApp, closeApp,
     setSpotlightOpen, setNotificationCenterOpen, notificationCenterOpen,
     notifications, focusedWindowId, minimizeApp, maximizeApp
   } = useWorkspaceStore();
@@ -80,32 +80,59 @@ export const MenuBar: React.FC<MenuBarProps> = ({ isFullscreen, onToggleFullscre
     openApp("finder");
   };
 
-  const leftMenus = [
-    {
+  // Dynamic App Menu Generation
+  const activeAppId = focusedWindowId || "finder";
+  const activeAppName = activeAppId === "finder" ? "Finder" : activeAppId.charAt(0).toUpperCase() + activeAppId.slice(1);
+
+  const getDynamicMenus = () => {
+    // 1. Apple Menu (Always the same)
+    const appleMenu = {
       name: "Apple",
       isLogo: true,
       items: [
-        { label: "About Shaurya", action: () => handleOpenFinderSection("about") },
-        { label: "Projects Info", action: () => openApp("projects") },
-        { label: "View Resume", action: () => handleOpenFinderSection("resume") },
-        { label: "Education Timeline", action: () => handleOpenFinderSection("education") },
-        { label: "Experience Details", action: () => handleOpenFinderSection("experience") },
-        { label: "Key Achievements", action: () => handleOpenFinderSection("achievements") },
+        { label: "About This Mac", action: () => openApp("settings") },
         { type: "separator" },
         { label: "System Settings...", icon: SettingsIcon, action: () => openApp("settings") },
+        { label: "App Store...", action: () => {} },
+        { type: "separator" },
+        { label: "Recent Items", action: () => handleOpenFinderSection("recents") },
+        { type: "separator" },
+        { label: "Force Quit...", action: () => focusedWindowId && closeApp(focusedWindowId) },
+        { type: "separator" },
+        { label: "Sleep", icon: MoonStar, action: () => setPhase("lock") },
+        { label: "Restart...", icon: RotateCcw, action: () => restartWorkspace() },
+        { label: "Shut Down...", icon: PowerOff, action: () => setPhase("shutdown") },
         { type: "separator" },
         { label: "Lock Screen", icon: Unlock, action: () => setPhase("lock") },
-        { label: "Restart Workspace...", icon: RotateCcw, action: () => restartWorkspace() },
       ],
-    },
-    {
-      name: "File",
+    };
+
+    // 2. App Name Menu (Bold)
+    const appMenu = {
+      name: activeAppName,
+      isBold: true,
       items: [
-        { label: "New Window", action: () => openApp("finder") },
-        { label: "Close Active App", action: () => {} },
+        { label: `About ${activeAppName}`, action: () => {} },
+        { type: "separator" },
+        { label: "Preferences...", action: () => openApp("settings") },
+        { type: "separator" },
+        { label: `Quit ${activeAppName}`, action: () => focusedWindowId && closeApp(focusedWindowId) },
       ],
-    },
-    {
+    };
+
+    // 3. File Menu
+    const fileMenu = {
+      name: activeAppId === "terminal" ? "Shell" : "File",
+      items: [
+        { label: activeAppId === "terminal" ? "New Window" : "New File", action: () => {} },
+        { label: "Open...", action: () => openApp("finder") },
+        { type: "separator" },
+        { label: "Close Window", action: () => focusedWindowId && closeApp(focusedWindowId) },
+      ],
+    };
+
+    // 4. Edit Menu
+    const editMenu = {
       name: "Edit",
       items: [
         { label: "Undo", action: () => {} },
@@ -114,39 +141,65 @@ export const MenuBar: React.FC<MenuBarProps> = ({ isFullscreen, onToggleFullscre
         { label: "Cut", action: () => {} },
         { label: "Copy", action: () => {} },
         { label: "Paste", action: () => {} },
+        { label: "Select All", action: () => {} },
       ],
-    },
-    {
+    };
+
+    // 5. View Menu
+    const viewMenu = {
       name: "View",
       items: [
-        { label: "Use Grid View", action: () => {} },
-        { label: "Use List View", action: () => {} },
+        { label: "Show Toolbar", action: () => {} },
+        { label: "Customize Toolbar...", action: () => {} },
+        { type: "separator" },
+        { label: isFullscreen ? "Exit Full Screen" : "Enter Full Screen", action: onToggleFullscreen },
       ],
-    },
-    {
+    };
+
+    // 6. Go Menu (Only Finder)
+    const goMenu = {
       name: "Go",
       items: [
-        { label: "Go to Finder", action: () => openApp("finder") },
-        { label: "Go to Terminal", action: () => openApp("terminal") },
-        { label: "Go to Settings", action: () => openApp("settings") },
+        { label: "Back", action: () => {} },
+        { label: "Forward", action: () => {} },
+        { type: "separator" },
+        { label: "Recents", action: () => handleOpenFinderSection("recents") },
+        { label: "Applications", action: () => handleOpenFinderSection("apps") },
+        { label: "Projects", action: () => handleOpenFinderSection("projects") },
       ],
-    },
-    {
+    };
+
+    // 7. Window Menu
+    const windowMenu = {
       name: "Window",
       items: [
         { label: "Minimize", action: () => focusedWindowId && minimizeApp(focusedWindowId) },
         { label: "Zoom", action: () => focusedWindowId && maximizeApp(focusedWindowId) },
         { type: "separator" },
-        { label: isFullscreen ? "Exit Full Screen" : "Enter Full Screen", action: onToggleFullscreen },
+        { label: "Bring All to Front", action: () => {} },
       ],
-    },
-    {
+    };
+
+    // 8. Help Menu
+    const helpMenu = {
       name: "Help",
       items: [
-        { label: "Workspace Help", action: () => handleOpenFinderSection("contact") },
+        { label: `${activeAppName} Help`, action: () => handleOpenFinderSection("contact") },
       ],
-    },
-  ];
+    };
+
+    const menus = [appleMenu, appMenu, fileMenu, editMenu, viewMenu];
+    
+    if (activeAppId === "finder") {
+      menus.push(goMenu);
+    }
+    
+    menus.push(windowMenu, helpMenu);
+
+    return menus;
+  };
+
+  const leftMenus = getDynamicMenus();
 
   return (
     <div
@@ -154,17 +207,19 @@ export const MenuBar: React.FC<MenuBarProps> = ({ isFullscreen, onToggleFullscre
       className="fixed top-0 left-0 right-0 h-7 bg-white/14 dark:bg-black/18 backdrop-blur-2xl backdrop-saturate-200 border-b border-white/18 z-30 flex items-center justify-between px-4 text-xs font-semibold text-white select-none shadow-[0_1px_18px_rgba(0,0,0,0.16)]"
     >
       <div className="flex items-center gap-4">
-        {leftMenus.map((menu) => (
-          <div key={menu.name} className="relative">
-            <button
-              onClick={() => toggleDropdown(menu.name)}
-              className={`px-2 py-0.5 rounded cursor-pointer transition-colors duration-150 flex items-center ${
-                activeDropdown === menu.name
-                  ? "bg-white/18"
-                  : "hover:bg-white/12"
-              }`}
-            >
-              {menu.isLogo ? (
+        {leftMenus.map((menu) => {
+          const isBold = (menu as Record<string, unknown>).isBold;
+          return (
+            <div key={menu.name} className="relative h-full">
+              <button
+                onMouseDown={() => toggleDropdown(menu.name)}
+                onMouseEnter={() => activeDropdown && setActiveDropdown(menu.name)}
+                className={`h-full px-3 flex items-center transition-colors
+                  ${activeDropdown === menu.name ? "bg-white/20 text-white" : "hover:bg-white/10"}
+                  ${isBold ? "font-bold text-[13px]" : ""}
+                `}
+              >
+              { (menu as Record<string, unknown>).isLogo ? (
                 <Image
                   src="/apple-removebg-preview.png"
                   alt="Apple menu"
@@ -205,7 +260,8 @@ export const MenuBar: React.FC<MenuBarProps> = ({ isFullscreen, onToggleFullscre
               </div>
             )}
           </div>
-        ))}
+          );
+        })}
         <button
           onClick={onToggleFullscreen}
           className="px-2 py-0.5 rounded cursor-pointer transition-colors duration-150 hover:bg-white/12"
@@ -259,7 +315,7 @@ export const MenuBar: React.FC<MenuBarProps> = ({ isFullscreen, onToggleFullscre
 
               <div className="mt-3 rounded-[14px] bg-white/10 p-3">
                 <div className="mb-2 flex items-center justify-between text-[12px] font-semibold text-white/84">
-                  <span>Desktop Brightness</span>
+                  <span>Display</span>
                   <span className="tabular-nums">{desktopBrightness}%</span>
                 </div>
                 <input
@@ -269,6 +325,22 @@ export const MenuBar: React.FC<MenuBarProps> = ({ isFullscreen, onToggleFullscre
                   step="25"
                   value={desktopBrightness}
                   onChange={(e) => setDesktopBrightness(Number(e.target.value))}
+                  className="w-full accent-white"
+                />
+              </div>
+
+              <div className="mt-2 rounded-[14px] bg-white/10 p-3">
+                <div className="mb-2 flex items-center justify-between text-[12px] font-semibold text-white/84">
+                  <span>Sound</span>
+                  <span className="tabular-nums">{soundVolume}%</span>
+                </div>
+                <input
+                  type="range"
+                  min="0"
+                  max="100"
+                  step="1"
+                  value={soundVolume}
+                  onChange={(e) => setSoundVolume(Number(e.target.value))}
                   className="w-full accent-white"
                 />
               </div>
@@ -288,16 +360,25 @@ export const MenuBar: React.FC<MenuBarProps> = ({ isFullscreen, onToggleFullscre
                   className="w-full accent-white"
                 />
               </div>
-
-              <button
-                onClick={() => setDesktopWidgetsEnabled(!desktopWidgetsEnabled)}
-                className={`mt-2 flex w-full items-center justify-between rounded-[14px] p-3 text-[13px] font-semibold transition ${
-                  desktopWidgetsEnabled ? "bg-sky-500 text-white" : "bg-white/10 text-white/78 hover:bg-white/14"
-                }`}
-              >
-                <span>Desktop Widgets</span>
-                <span>{desktopWidgetsEnabled ? "Enabled" : "Disabled"}</span>
-              </button>
+              
+              <div className="grid grid-cols-2 gap-2 mt-2">
+                <button
+                  onClick={() => setDesktopWidgetsEnabled(!desktopWidgetsEnabled)}
+                  className={`flex flex-col gap-1 items-start justify-center rounded-[14px] p-3 text-[13px] font-semibold transition ${
+                    desktopWidgetsEnabled ? "bg-sky-500 text-white" : "bg-white/10 text-white/78 hover:bg-white/14"
+                  }`}
+                >
+                  <span className="text-xs font-semibold">Widgets</span>
+                  <span className="text-[10px] font-normal opacity-80">{desktopWidgetsEnabled ? "On" : "Off"}</span>
+                </button>
+                <button
+                  onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+                  className={`flex flex-col gap-1 items-start justify-center rounded-[14px] p-3 text-[13px] font-semibold transition bg-white/10 text-white/78 hover:bg-white/14`}
+                >
+                  <span className="text-xs font-semibold">Appearance</span>
+                  <span className="text-[10px] font-normal opacity-80">{theme === "dark" ? "Dark Mode" : "Light Mode"}</span>
+                </button>
+              </div>
             </div>
           )}
         </div>

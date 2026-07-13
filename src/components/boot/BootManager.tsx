@@ -10,6 +10,7 @@ import { ShutdownScreen } from "@/components/boot/ShutdownScreen";
 export const BootManager: React.FC = () => {
   const phase = useWorkspaceStore((state) => state.phase);
   const setPhase = useWorkspaceStore((state) => state.setPhase);
+  const desktopBrightness = useWorkspaceStore((state) => state.desktopBrightness);
 
   const [audioUnlocked, setAudioUnlocked] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -92,6 +93,13 @@ export const BootManager: React.FC = () => {
 
   return (
     <>
+      <div 
+        className="pointer-events-none fixed inset-0 z-[99999] transition-all duration-300"
+        style={{
+          backdropFilter: desktopBrightness !== 100 ? `brightness(${desktopBrightness / 100})` : "none",
+          backgroundColor: desktopBrightness < 100 ? `rgba(0, 0, 0, ${(100 - desktopBrightness) / 200})` : "transparent"
+        }}
+      />
       {phase === "boot" && <BootScreen />}
       {phase === "lock" && <LockScreen />}
       {phase === "desktop" && <Desktop />}

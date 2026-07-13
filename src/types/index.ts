@@ -45,6 +45,7 @@ export interface AppWindow {
 
 export type FinderSection =
   | "recents"
+  | "apps"
   | "about"
   | "education"
   | "experience"

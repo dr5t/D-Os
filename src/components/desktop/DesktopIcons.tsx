@@ -216,14 +216,25 @@ const DesktopIcon = ({
         }
         onOpen();
       }}
-      className={`absolute left-0 top-0 pointer-events-auto w-20 touch-none flex flex-col items-center gap-1.5 p-1 rounded-lg cursor-default text-center transition-[background-color,box-shadow] ${
-        selected ? "bg-sky-500/30 ring-1 ring-white/30" : "hover:bg-white/10"
-      } ${isDragging ? "z-20 bg-sky-500/24 shadow-[0_14px_28px_rgba(0,0,0,0.22)]" : ""}`}
+      className={`absolute left-0 top-0 pointer-events-auto w-[84px] touch-none flex flex-col items-center gap-1 p-1 rounded-lg cursor-default text-center z-10 ${
+        isDragging ? "z-20 opacity-80" : ""
+      }`}
     >
-      <div className="relative h-10 w-10">
-        <Image src={`/icons/${icon.iconName}.png`} alt={icon.label} fill sizes="40px" className="object-contain drop-shadow-md pointer-events-none" unoptimized />
+      <div className={`relative h-14 w-14 transition-all duration-100 ${selected ? "brightness-[0.7]" : ""}`}>
+        <Image src={`/icons/${icon.iconName}.png`} alt={icon.label} fill sizes="56px" className="object-contain drop-shadow-md pointer-events-none" unoptimized />
       </div>
-      <span className="text-[11px] font-semibold leading-tight text-white drop-shadow-[0_1.5px_1.5px_rgba(0,0,0,0.8)]">{icon.label}</span>
+      <span 
+        className={`px-1.5 py-0.5 text-[11.5px] font-medium leading-tight rounded-[4px] border border-transparent transition-colors line-clamp-2 ${
+          selected 
+            ? "bg-[#0058d0] text-white" 
+            : "text-white text-shadow-desktop drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]"
+        }`}
+        style={{
+          textShadow: selected ? "none" : "0px 1px 2px rgba(0,0,0,0.8), 0px 1px 4px rgba(0,0,0,0.5)"
+        }}
+      >
+        {icon.label}
+      </span>
     </div>
   );
 };

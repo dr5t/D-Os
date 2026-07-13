@@ -6,7 +6,6 @@ import { useWorkspaceStore } from "@/stores/workspace-store";
 export const Wallpaper: React.FC = () => {
   const wallpaper = useWorkspaceStore((state) => state.wallpaper);
   const theme = useWorkspaceStore((state) => state.theme);
-  const desktopBrightness = useWorkspaceStore((state) => state.desktopBrightness);
   const wallpaperSharpness = useWorkspaceStore((state) => state.wallpaperSharpness);
   const [loadedSrc, setLoadedSrc] = React.useState<string | null>(null);
 
@@ -55,14 +54,13 @@ export const Wallpaper: React.FC = () => {
         <div
           className={`w-full h-full transition-opacity duration-700 ease-out ${loaded ? "opacity-100" : "opacity-0"}`}
           style={{
-            "--desktop-brightness": `${desktopBrightness / 100}`,
             "--wallpaper-sharpness": `${wallpaperSharpness}px`,
             backgroundImage: `url('${imageSrc}')`,
             backgroundSize: "cover",
             backgroundPosition: "center",
             backgroundRepeat: "no-repeat",
             backgroundColor: "#000000",
-            filter: "brightness(var(--desktop-brightness)) contrast(1.05) saturate(1.05) blur(var(--wallpaper-sharpness))",
+            filter: "contrast(1.05) saturate(1.05) blur(var(--wallpaper-sharpness))",
             transform: wallpaperSharpness > 0 ? "scale(1.01)" : "scale(1)"
           } as React.CSSProperties}
         >
