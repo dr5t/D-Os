@@ -200,7 +200,7 @@ export const JourneyApp: React.FC = () => {
               <h2 className="text-2xl font-bold">Custom Components</h2>
             </div>
             <p className="text-base leading-relaxed">
-              Standard UI libraries weren't enough. I built several custom components from scratch:
+              Standard UI libraries weren&apos;t enough. I built several custom components from scratch:
             </p>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="p-4 border border-neutral-200 dark:border-neutral-800 rounded-lg bg-white dark:bg-neutral-900">
