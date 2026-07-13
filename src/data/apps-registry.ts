@@ -8,17 +8,19 @@ export interface AppMetadata {
   minWidth: number;
   minHeight: number;
   resizable: boolean;
+  hideTitleBar?: boolean;
 }
 
 export const APPS_REGISTRY: Record<AppID, AppMetadata> = {
   finder: {
     id: "finder",
     name: "Finder",
-    defaultWidth: 850,
-    defaultHeight: 520,
-    minWidth: 660,
-    minHeight: 400,
-    resizable: true
+    defaultWidth: 900,
+    defaultHeight: 580,
+    minWidth: 700,
+    minHeight: 450,
+    resizable: true,
+    hideTitleBar: true
   },
   projects: {
     id: "projects",

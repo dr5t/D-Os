@@ -166,15 +166,16 @@ export const Window: React.FC<WindowProps> = ({ id, title, children, mcTransform
 
   const windowContent = (
     <div
+      aria-label={title}
       ref={nodeRef}
       style={{
         width: isMaximized ? "100vw" : width,
         height: isMaximized ? "calc(100vh - 28px - 70px)" : height,
       }}
-      className={`flex flex-col bg-white/72 dark:bg-neutral-950/62 backdrop-blur-2xl backdrop-saturate-200 border ${
+      className={`flex flex-col bg-white/80 dark:bg-[#0f1115]/75 backdrop-blur-3xl border ${
         isFocused 
-          ? "border-white/34 shadow-[0_25px_60px_rgba(0,0,0,0.35)]" 
-          : "border-white/18 shadow-[0_18px_45px_rgba(0,0,0,0.24)]"
+          ? "border-black/[0.08] dark:border-white/6 shadow-[0_25px_60px_rgba(0,0,0,0.35)]" 
+          : "border-black/[0.04] dark:border-white/[0.03] shadow-[0_18px_45px_rgba(0,0,0,0.24)]"
       } rounded-xl overflow-hidden select-none transition-all duration-200 hover:shadow-[0_28px_66px_rgba(0,0,0,0.38)]`}
       onClick={() => {
         if (missionControlOpen) setMissionControlOpen(false);
@@ -182,51 +183,53 @@ export const Window: React.FC<WindowProps> = ({ id, title, children, mcTransform
       }}
     >
       {/* Title Bar */}
-      <div
-        className="handle flex items-center justify-between px-4 py-2.5 bg-white/34 dark:bg-white/6 border-b border-white/16 cursor-default h-10 select-none"
-        onDoubleClick={() => !missionControlOpen && maximizeApp(id)}
-      >
-        {/* Traffic Light Buttons */}
-        <div className="flex items-center gap-2 group/traffic">
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              closeApp(id);
-            }}
-            className="w-3.5 h-3.5 rounded-full bg-rose-500 hover:bg-rose-600 flex items-center justify-center text-rose-950 font-bold border border-rose-600/30 cursor-pointer"
-          >
-            <X className="w-2.5 h-2.5 opacity-0 group-hover/traffic:opacity-100 transition-opacity" />
-          </button>
-          
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              minimizeApp(id);
-            }}
-            className="w-3.5 h-3.5 rounded-full bg-amber-500 hover:bg-amber-600 flex items-center justify-center text-amber-950 font-bold border border-amber-600/30 cursor-pointer"
-          >
-            <Minus className="w-2.5 h-2.5 opacity-0 group-hover/traffic:opacity-100 transition-opacity" />
-          </button>
+      {!appMeta.hideTitleBar && (
+        <div
+          className="handle flex items-center justify-between px-4 bg-white/34 dark:bg-white/6 border-b border-neutral-200/30 dark:border-white/6 cursor-default h-9 select-none"
+          onDoubleClick={() => !missionControlOpen && maximizeApp(id)}
+        >
+          {/* Traffic Light Buttons */}
+          <div className="flex items-center gap-2 group/traffic">
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                closeApp(id);
+              }}
+              className="w-3 h-3 rounded-full bg-rose-500 hover:bg-rose-600 flex items-center justify-center text-rose-950 font-bold border border-rose-600/30 cursor-pointer"
+            >
+              <X className="w-2 h-2 opacity-0 group-hover/traffic:opacity-100 transition-opacity" />
+            </button>
+            
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                minimizeApp(id);
+              }}
+              className="w-3 h-3 rounded-full bg-amber-500 hover:bg-amber-600 flex items-center justify-center text-amber-950 font-bold border border-amber-600/30 cursor-pointer"
+            >
+              <Minus className="w-2 h-2 opacity-0 group-hover/traffic:opacity-100 transition-opacity" />
+            </button>
 
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              maximizeApp(id);
-            }}
-            className="w-3.5 h-3.5 rounded-full bg-emerald-500 hover:bg-emerald-600 flex items-center justify-center text-emerald-950 font-bold border border-emerald-600/30 cursor-pointer"
-          >
-            <Maximize2 className="w-2 h-2 opacity-0 group-hover/traffic:opacity-100 transition-opacity" />
-          </button>
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                maximizeApp(id);
+              }}
+              className="w-3 h-3 rounded-full bg-emerald-500 hover:bg-emerald-600 flex items-center justify-center text-emerald-950 font-bold border border-emerald-600/30 cursor-pointer"
+            >
+              <Maximize2 className="w-1.5 h-1.5 opacity-0 group-hover/traffic:opacity-100 transition-opacity" />
+            </button>
+          </div>
+
+          {/* Window Title */}
+          <div className="text-[13px] font-medium text-neutral-700 dark:text-white/58 select-none">
+            {title}
+          </div>
+
+          {/* Spacer to balance traffic lights */}
+          <div className="w-12" />
         </div>
-
-        {/* Window Title */}
-        <div className="text-xs font-semibold text-neutral-700 dark:text-white/58 select-none">
-          {title}
-        </div>
-
-        {/* Spacer to balance traffic lights */}
-        <div className="w-14" />
-      </div>
+      )}
 
       {/* Main Window Content */}
       <div className="flex-1 overflow-auto text-neutral-800 dark:text-neutral-200">
