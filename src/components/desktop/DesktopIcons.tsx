@@ -69,7 +69,10 @@ export const DesktopIcons: React.FC = () => {
 
   React.useEffect(() => {
     if (autoArrangeIcons) {
-      setPositions(defaultPositions());
+      const frame = requestAnimationFrame(() => {
+        setPositions(defaultPositions());
+      });
+      return () => cancelAnimationFrame(frame);
     }
   }, [autoArrangeIcons]);
 

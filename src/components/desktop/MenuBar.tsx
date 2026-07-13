@@ -7,7 +7,7 @@ import Image from "next/image";
 import { 
   Wifi, WifiOff, Volume2, VolumeX, Battery, BatteryCharging, 
   Search, Sun, Moon, Bell, Settings as SettingsIcon,
-  Unlock, RotateCcw, SlidersHorizontal, Bluetooth, BluetoothOff, PowerOff, MoonStar
+  Unlock, RotateCcw, SlidersHorizontal, PowerOff, MoonStar
 } from "lucide-react";
 import { FinderSection } from "@/types";
 
@@ -19,8 +19,6 @@ interface MenuBarProps {
 export const MenuBar: React.FC<MenuBarProps> = ({ isFullscreen, onToggleFullscreen }) => {
   const {
     theme, setTheme, wifiOn, setWifiOn, soundVolume, setSoundVolume,
-    bluetoothOn, setBluetoothOn, desktopBrightness, setDesktopBrightness,
-    wallpaperSharpness, setWallpaperSharpness, desktopWidgetsEnabled, setDesktopWidgetsEnabled,
     batteryLevel, batteryCharging, setPhase, restartWorkspace, openApp, closeApp,
     setSpotlightOpen, setNotificationCenterOpen, notificationCenterOpen,
     notifications, focusedWindowId, minimizeApp, maximizeApp,
