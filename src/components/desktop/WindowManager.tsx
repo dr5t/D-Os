@@ -63,14 +63,74 @@ export const WindowManager: React.FC = () => {
     }
   };
 
-  const openWindows = windows.filter((win) => win.isOpen);
+  const openWindows = windows.filter((win) => win.isOpen && !win.isMinimized);
+  const missionControlOpen = useWorkspaceStore((state) => state.missionControlOpen);
+
+  const viewportWidth = typeof window !== "undefined" ? window.innerWidth : 1200;
+  const viewportHeight = typeof window !== "undefined" ? window.innerHeight : 800;
+
+  const getMissionControlLayout = () => {
+    if (!missionControlOpen || openWindows.length === 0) return {};
+    
+    const count = openWindows.length;
+    const cols = Math.ceil(Math.sqrt(count));
+    const rows = Math.ceil(count / cols);
+    
+    const padding = 60;
+    const gap = 40;
+    const availableWidth = viewportWidth - (padding * 2);
+    const availableHeight = viewportHeight - (padding * 2) - 80; // leave room for dock
+    
+    const cellWidth = (availableWidth - (gap * (cols - 1))) / cols;
+    const cellHeight = (availableHeight - (gap * (rows - 1))) / rows;
+    
+    const layout: Record<string, { x: number; y: number; scale: number }> = {};
+    
+    openWindows.forEach((win, i) => {
+      const r = Math.floor(i / cols);
+      const c = i % cols;
+      
+      const targetX = padding + c * (cellWidth + gap);
+      const targetY = padding + r * (cellHeight + gap);
+      
+      // Calculate scale to fit within cell
+      const winWidth = win.isMaximized ? viewportWidth : win.size.width;
+      const winHeight = win.isMaximized ? (viewportHeight - 100) : win.size.height;
+      
+      const scaleX = cellWidth / winWidth;
+      const scaleY = cellHeight / winHeight;
+      const scale = Math.min(scaleX, scaleY, 0.8); // max scale 0.8 in MC
+      
+      // Center the scaled window in the cell
+      const scaledWidth = winWidth * scale;
+      const scaledHeight = winHeight * scale;
+      
+      const centerX = targetX + (cellWidth - scaledWidth) / 2;
+      const centerY = targetY + (cellHeight - scaledHeight) / 2;
+      
+      layout[win.id] = {
+        x: centerX,
+        y: centerY,
+        scale
+      };
+    });
+    
+    return layout;
+  };
+
+  const mcLayout = getMissionControlLayout();
 
   return (
     <div className="absolute inset-0 pointer-events-none z-10 select-none">
       <div className="relative w-full h-full pointer-events-none">
         <AnimatePresence>
           {openWindows.map((win) => (
-            <Window key={win.id} id={win.id} title={win.title}>
+            <Window 
+              key={win.id} 
+              id={win.id} 
+              title={win.title}
+              mcTransform={mcLayout[win.id]}
+            >
               {renderAppContent(win.id)}
             </Window>
           ))}

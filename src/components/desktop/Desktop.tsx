@@ -19,6 +19,7 @@ export const Desktop: React.FC = () => {
   const { 
     theme, openApp, spotlightOpen, setSpotlightOpen,
     commandPaletteOpen, setCommandPaletteOpen,
+    missionControlOpen, setMissionControlOpen,
     focusedWindowId, closeApp, minimizeApp, performanceMode
   } = useWorkspaceStore();
   const desktopWidgetsEnabled = useWorkspaceStore((state) => state.desktopWidgetsEnabled);
@@ -154,16 +155,23 @@ export const Desktop: React.FC = () => {
         }
       }
 
-      // Escape key to close search overlays
+      // Escape key to close search overlays and mission control
       if (e.key === "Escape") {
         setSpotlightOpen(false);
         setCommandPaletteOpen(false);
+        setMissionControlOpen(false);
+      }
+
+      // Mission Control: F3 or Control + Up
+      if (e.key === "F3" || (e.ctrlKey && e.key === "ArrowUp")) {
+        e.preventDefault();
+        setMissionControlOpen(!missionControlOpen);
       }
     };
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [spotlightOpen, commandPaletteOpen, focusedWindowId, openApp, closeApp, minimizeApp, setSpotlightOpen, setCommandPaletteOpen, toggleFullscreen]);
+  }, [spotlightOpen, commandPaletteOpen, missionControlOpen, focusedWindowId, openApp, closeApp, minimizeApp, setSpotlightOpen, setCommandPaletteOpen, setMissionControlOpen, toggleFullscreen]);
 
   // Apply root theme class for Tailwind compatibility and performance mode
   useEffect(() => {
@@ -197,8 +205,6 @@ export const Desktop: React.FC = () => {
       onClick={handleCloseContextMenu}
       className="relative w-screen h-screen overflow-hidden select-none bg-black text-neutral-800 dark:text-neutral-200"
     >
-      <Wallpaper />
-
       <motion.div
         initial={{ opacity: 0, y: -12 }}
         animate={{ opacity: 1, y: 0 }}
@@ -210,17 +216,28 @@ export const Desktop: React.FC = () => {
         />
       </motion.div>
 
-      <div className="relative z-10 w-full h-[calc(100vh-28px)] top-7 select-none">
-        {desktopWidgetsEnabled && (
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.16, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-          >
-            <DesktopWidgets />
-          </motion.div>
-        )}
+      {/* Desktop Background & Icons */}
+      <div 
+        className={`absolute inset-0 z-0 transition-all duration-500 ease-[cubic-bezier(0.25,1,0.5,1)] ${
+          missionControlOpen ? "scale-[1.02] blur-md brightness-50" : ""
+        }`}
+        onClick={handleCloseContextMenu}
+      >
+        <Wallpaper />
+        {desktopWidgetsEnabled && <DesktopWidgets />}
         <DesktopIcons />
+      </div>
+
+      {/* Mission Control Overlay Click Handler */}
+      {missionControlOpen && (
+        <div 
+          className="absolute inset-0 z-10" 
+          onClick={() => setMissionControlOpen(false)} 
+        />
+      )}
+
+      {/* Windows Layer */}
+      <div className="absolute inset-0 z-10 pointer-events-none">
         <WindowManager />
       </div>
 

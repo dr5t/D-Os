@@ -41,6 +41,7 @@ interface WorkspaceState {
   spotlightOpen: boolean;
   commandPaletteOpen: boolean;
   notificationCenterOpen: boolean;
+  missionControlOpen: boolean;
   
   notifications: SystemNotification[];
   
@@ -86,6 +87,7 @@ interface WorkspaceState {
   setSpotlightOpen: (open: boolean) => void;
   setCommandPaletteOpen: (open: boolean) => void;
   setNotificationCenterOpen: (open: boolean) => void;
+  setMissionControlOpen: (open: boolean) => void;
   
   toggleAvailableForWork: () => void;
   toggleOpenForCollab: () => void;
@@ -198,6 +200,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
   spotlightOpen: false,
   commandPaletteOpen: false,
   notificationCenterOpen: false,
+  missionControlOpen: false,
   
   notifications: [
     {
@@ -446,6 +449,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
   setSpotlightOpen: (spotlightOpen) => set({ spotlightOpen, commandPaletteOpen: false, controlCenterOpen: false }),
   setCommandPaletteOpen: (commandPaletteOpen) => set({ commandPaletteOpen, spotlightOpen: false }),
   setNotificationCenterOpen: (notificationCenterOpen) => set({ notificationCenterOpen }),
+  setMissionControlOpen: (missionControlOpen) => set({ missionControlOpen }),
   
   toggleAvailableForWork: () => set((state) => ({
     settings: { ...state.settings, availableForWork: !state.settings.availableForWork }

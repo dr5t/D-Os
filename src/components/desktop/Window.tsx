@@ -13,11 +13,14 @@ interface WindowProps {
   id: AppID;
   title: string;
   children: React.ReactNode;
+  mcTransform?: { x: number; y: number; scale: number };
 }
 
-export const Window: React.FC<WindowProps> = ({ id, title, children }) => {
+export const Window: React.FC<WindowProps> = ({ id, title, children, mcTransform }) => {
   const {
     windows,
+    missionControlOpen,
+    setMissionControlOpen,
     focusedWindowId,
     focusApp,
     closeApp,
@@ -41,6 +44,7 @@ export const Window: React.FC<WindowProps> = ({ id, title, children }) => {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const handleDrag = (e: any, data: { x: number; y: number }) => {
+    if (missionControlOpen) return;
     updateWindowPosition(id, {
       x: Math.max(0, Math.min(data.x, viewportSize.width - win.size.width)),
       y: Math.max(28, Math.min(data.y, viewportSize.height - 72 - win.size.height)),
@@ -115,6 +119,20 @@ export const Window: React.FC<WindowProps> = ({ id, title, children }) => {
         ease: [0.18, 0.86, 0.28, 1],
       }
     },
+    missionControl: mcTransform ? {
+      opacity: 1,
+      scale: mcTransform.scale,
+      x: mcTransform.x - win.position.x,
+      y: mcTransform.y - win.position.y,
+      filter: "blur(0px)",
+      borderRadius: 16,
+      skewX: 0,
+      clipPath: "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)",
+      transition: {
+        duration: 0.45,
+        ease: [0.25, 1, 0.5, 1],
+      }
+    } : {},
     minimized: {
       opacity: 0,
       scale: 0.06,
@@ -152,21 +170,21 @@ export const Window: React.FC<WindowProps> = ({ id, title, children }) => {
       style={{
         width: isMaximized ? "100vw" : width,
         height: isMaximized ? "calc(100vh - 28px - 70px)" : height,
-        zIndex: win.zIndex,
       }}
-      className={`fixed ${
-        isMaximized ? "top-7 left-0" : ""
-      } flex flex-col bg-white/72 dark:bg-neutral-950/62 backdrop-blur-2xl backdrop-saturate-200 border ${
+      className={`flex flex-col bg-white/72 dark:bg-neutral-950/62 backdrop-blur-2xl backdrop-saturate-200 border ${
         isFocused 
           ? "border-white/34 shadow-[0_25px_60px_rgba(0,0,0,0.35)]" 
           : "border-white/18 shadow-[0_18px_45px_rgba(0,0,0,0.24)]"
       } rounded-xl overflow-hidden select-none transition-all duration-200 hover:shadow-[0_28px_66px_rgba(0,0,0,0.38)]`}
-      onClick={() => focusApp(id)}
+      onClick={() => {
+        if (missionControlOpen) setMissionControlOpen(false);
+        focusApp(id);
+      }}
     >
       {/* Title Bar */}
       <div
-        className="window-handle flex items-center justify-between px-4 py-2.5 bg-white/34 dark:bg-white/6 border-b border-white/16 cursor-default h-10 select-none"
-        onDoubleClick={() => maximizeApp(id)}
+        className="handle flex items-center justify-between px-4 py-2.5 bg-white/34 dark:bg-white/6 border-b border-white/16 cursor-default h-10 select-none"
+        onDoubleClick={() => !missionControlOpen && maximizeApp(id)}
       >
         {/* Traffic Light Buttons */}
         <div className="flex items-center gap-2 group/traffic">
@@ -219,39 +237,47 @@ export const Window: React.FC<WindowProps> = ({ id, title, children }) => {
 
   return (
     <motion.div
-      initial="hidden"
-      animate={win.isMinimized ? "minimized" : "visible"}
-      exit="exit"
+      layout
       variants={windowVariants}
-      className="fixed inset-0 pointer-events-none z-10"
-      style={{ zIndex: win.zIndex, transformOrigin }}
+      initial="hidden"
+      animate={missionControlOpen ? "missionControl" : (win.isMinimized ? "minimized" : "visible")}
+      exit="exit"
+      style={{
+        position: "absolute",
+        left: isMaximized && !missionControlOpen ? 0 : win.position.x,
+        top: isMaximized && !missionControlOpen ? 0 : win.position.y,
+        width: isMaximized && !missionControlOpen ? "100vw" : width,
+        height: isMaximized && !missionControlOpen ? "calc(100vh - 28px - 70px)" : height,
+        transformOrigin,
+        pointerEvents: missionControlOpen || win.isMinimized ? "none" : "auto",
+        zIndex: missionControlOpen ? win.zIndex : (isFocused ? 50 : win.zIndex),
+      }}
     >
-      <div className="pointer-events-auto w-full h-full relative">
-        {isMaximized ? (
-          windowContent
-        ) : (
-          <Draggable
-            nodeRef={nodeRef}
-            handle=".window-handle"
-            position={win.position}
-            onDrag={handleDrag}
-            onStart={() => focusApp(id)}
-            bounds={dragBounds}
+      <div className="w-full h-full relative">
+        <Draggable
+          nodeRef={nodeRef}
+          handle=".handle"
+          position={isMaximized && !missionControlOpen ? { x: 0, y: 0 } : win.position}
+          onDrag={handleDrag}
+          onStart={() => focusApp(id)}
+          bounds={dragBounds}
+          disabled={isMaximized || missionControlOpen}
+        >
+          <Resizable
+            width={win.size.width}
+            height={win.size.height}
+            onResize={handleResize}
+            minConstraints={[appMeta.minWidth, appMeta.minHeight]}
+            maxConstraints={[1200, 900]}
+            handle={
+              <div className="absolute right-0 bottom-0 w-4 h-4 cursor-se-resize z-50 bg-gradient-to-br from-transparent to-neutral-400/30 dark:to-neutral-600/20 rounded-br-xl" />
+            }
           >
-            <Resizable
-              width={win.size.width}
-              height={win.size.height}
-              onResize={handleResize}
-              minConstraints={[appMeta.minWidth, appMeta.minHeight]}
-              maxConstraints={[1200, 900]}
-              handle={
-                <div className="absolute right-0 bottom-0 w-4 h-4 cursor-se-resize z-50 bg-gradient-to-br from-transparent to-neutral-400/30 dark:to-neutral-600/20 rounded-br-xl" />
-              }
-            >
+            <div className={missionControlOpen ? "pointer-events-auto" : ""}>
               {windowContent}
-            </Resizable>
-          </Draggable>
-        )}
+            </div>
+          </Resizable>
+        </Draggable>
       </div>
     </motion.div>
   );
