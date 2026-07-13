@@ -134,11 +134,11 @@ export const DockItem: React.FC<DockItemProps> = ({ id, name, mouseX, dockSize, 
         ) : (
           <div className="w-full h-full relative">
             <Image
-              src={`/icons/${imageName}.png`}
+              src={id === "journey" ? "/avatar.png" : `/icons/${imageName}.png`}
               alt={name}
               fill
               sizes="70px"
-              className="object-contain pointer-events-none drop-shadow-[0_8px_14px_rgba(0,0,0,0.34)]"
+              className={`object-contain pointer-events-none drop-shadow-[0_8px_14px_rgba(0,0,0,0.34)] ${id === "journey" ? "rounded-full" : ""}`}
               unoptimized
             />
           </div>

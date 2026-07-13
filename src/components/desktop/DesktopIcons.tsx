@@ -234,7 +234,14 @@ const DesktopIcon = ({
       }`}
     >
       <div className={`relative h-14 w-14 transition-all duration-100 ${selected ? "brightness-[0.7]" : ""}`}>
-        <Image src={`/icons/${icon.iconName}.png`} alt={icon.label} fill sizes="56px" className="object-contain drop-shadow-md pointer-events-none" unoptimized />
+        <Image 
+          src={icon.appId === "journey" ? "/avatar.png" : `/icons/${icon.iconName}.png`} 
+          alt={icon.label} 
+          fill 
+          sizes="56px" 
+          className={`object-contain drop-shadow-md pointer-events-none ${icon.appId === "journey" ? "rounded-full" : ""}`} 
+          unoptimized 
+        />
       </div>
       <span 
         className={`px-1.5 py-0.5 text-[11.5px] font-medium leading-tight rounded-[4px] border border-transparent transition-colors line-clamp-2 ${
