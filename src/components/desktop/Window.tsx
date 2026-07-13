@@ -248,7 +248,7 @@ export const Window: React.FC<WindowProps> = ({ id, title, children, mcTransform
       style={{
         position: "absolute",
         left: isMaximized && !missionControlOpen ? 0 : win.position.x,
-        top: isMaximized && !missionControlOpen ? 0 : win.position.y,
+        top: isMaximized && !missionControlOpen ? 28 : win.position.y,
         width: isMaximized && !missionControlOpen ? "100vw" : width,
         height: isMaximized && !missionControlOpen ? "calc(100vh - 28px - 70px)" : height,
         transformOrigin,

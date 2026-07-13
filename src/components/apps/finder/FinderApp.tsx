@@ -1,13 +1,10 @@
 "use client";
 
-import React from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { useFinderStore } from "@/stores/finder-store";
 import { useWorkspaceStore } from "@/stores/workspace-store";
-import { FinderSection } from "@/types";
 import {
   Award,
-  Briefcase,
   ChevronLeft,
   ChevronRight,
   Code,
@@ -17,6 +14,7 @@ import {
   GraduationCap,
   Grid,
   Image as ImageIcon,
+  Briefcase,
   Link as LinkIcon,
   List,
   Mail,
@@ -25,6 +23,11 @@ import {
   X,
   Minus,
   Maximize2,
+  HardDrive,
+  Clock,
+  Columns,
+  LayoutGrid,
+  Sparkles,
 } from "lucide-react";
 import {
   AMBASSADOR_ROLES,
@@ -35,6 +38,8 @@ import {
   SKILLS,
   SOCIALS,
 } from "@/data/portfolio-data";
+
+/* ─── Types ─────────────────────────────────────────────────── */
 
 type PreviewItem = {
   id: string;
@@ -55,24 +60,35 @@ interface VirtualFile {
   kind: "Folder" | "Document" | "Application" | "Image" | "Contact" | "PDF" | "Web Link";
   size?: string;
   dateModified?: string;
+  dateCreated?: string;
   iconUrl?: string;
   previewData: PreviewItem;
 }
 
+/* ─── Sidebar Config ────────────────────────────────────────── */
+
+const SIDEBAR_FAVORITES = [
+  { id: "recents", label: "Recents", icon: Clock },
+  { id: "about", label: "About Me", icon: User },
+  { id: "projects", label: "Projects", icon: Code },
+  { id: "experience", label: "Experience", icon: Briefcase },
+  { id: "skills", label: "Skills", icon: Sparkles },
+  { id: "certificates", label: "Certificates", icon: Award },
+  { id: "resume", label: "Resume", icon: FileText },
+  { id: "contact", label: "Contact", icon: Mail },
+  { id: "journey", label: "Journey", icon: GraduationCap },
+] as const;
+
+/* ─── Helpers ───────────────────────────────────────────────── */
+
 const fallbackImage = "/wallpaper.png";
 
-const sidebarItems = [
-  { id: "recents", label: "Recents", icon: Folder },
-  { id: "about", label: "About Me", icon: User },
-  { id: "education", label: "Education", icon: GraduationCap },
-  { id: "experience", label: "Experience", icon: Briefcase },
-  { id: "skills", label: "Skills", icon: Code },
-  { id: "projects", label: "Projects", icon: Grid },
-  { id: "photos", label: "Photos", icon: ImageIcon },
-  { id: "resume", label: "Resume", icon: FileText },
-  { id: "achievements", label: "Achievements", icon: Award },
-  { id: "contact", label: "Contact", icon: Mail },
-] as const;
+const getCertImage = (cert: string) => {
+  if (cert.includes("AWS")) return "/brands/aws cloud-modified.png";
+  if (cert.includes("Google") || cert.includes("Gemini")) return "/brands/google-modified.png";
+  if (cert.includes("CodeAlpha")) return "/brands/code alpha-modified.png";
+  return "/wallpaper.png";
+};
 
 const imageForCompany = (company: string) => {
   const key = company.toLowerCase();
@@ -113,179 +129,164 @@ const imageForSkill = (skillName: string) => {
   return "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/devicon/devicon-original.svg";
 };
 
-const getCertImage = (cert: string) => {
-  if (cert.includes("AWS")) return "/brands/aws cloud-modified.png";
-  if (cert.includes("Google") || cert.includes("Gemini")) return "/brands/google-modified.png";
-  if (cert.includes("CodeAlpha")) return "/brands/code alpha-modified.png";
-  return "/wallpaper.png";
-};
+/* ─── Native macOS File Icon Component ──────────────────────── */
 
-const FileIcon: React.FC<{ kind: string; name: string; iconUrl?: string; className?: string }> = ({ kind, name, iconUrl, className = "h-11 w-11" }) => {
+const FileIcon: React.FC<{
+  kind: string;
+  name: string;
+  iconUrl?: string;
+  size?: "sm" | "md" | "lg" | "xl";
+}> = ({ kind, name, iconUrl, size = "md" }) => {
+  const dims = { sm: "w-4 h-4", md: "w-8 h-8", lg: "w-16 h-16", xl: "w-24 h-24" }[size];
+  const iconDims = { sm: "w-3 h-3", md: "w-6 h-6", lg: "w-12 h-12", xl: "w-20 h-20" }[size];
+  const innerText = { sm: "text-[5px]", md: "text-[6px]", lg: "text-[9px]", xl: "text-[11px]" }[size];
+  const innerIcon = { sm: "w-1.5 h-1.5", md: "w-3 h-3", lg: "w-6 h-6", xl: "w-8 h-8" }[size];
+
   if (iconUrl) {
     return (
-      <div className={`relative ${className} flex items-center justify-center`}>
+      <div className={`${dims} flex items-center justify-center shrink-0`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={iconUrl} alt={name} className="h-[82%] w-[82%] object-contain drop-shadow-sm" />
+        <img src={iconUrl} alt={name} className={`${iconDims} object-contain drop-shadow-sm`} />
       </div>
     );
   }
 
+  // Native macOS blue folder
   if (kind === "Folder") {
     return (
-      <div className={`relative ${className} flex items-center justify-center`}>
-        <div className="w-[84%] h-[72%] bg-sky-400 dark:bg-sky-500 rounded-[4px] shadow-[0_1px_2px_rgba(0,0,0,0.15)] border-b border-sky-600 relative">
-          <div className="absolute -top-1 left-1.5 w-[38%] h-[20%] bg-sky-400 dark:bg-sky-500 rounded-t-[2px]"></div>
-        </div>
+      <div className={`${dims} flex items-center justify-center shrink-0`}>
+        <svg viewBox="0 0 64 56" className={iconDims}>
+          {/* Tab */}
+          <path d="M4 8 L4 4 Q4 0 8 0 L22 0 Q26 0 28 4 L30 8" fill="#5AC8FA" />
+          {/* Body */}
+          <rect x="0" y="8" width="64" height="44" rx="6" fill="url(#folderGrad)" />
+          {/* Front face */}
+          <rect x="0" y="20" width="64" height="32" rx="5" fill="url(#folderFront)" />
+          <defs>
+            <linearGradient id="folderGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#6DD5FA" />
+              <stop offset="100%" stopColor="#2196F3" />
+            </linearGradient>
+            <linearGradient id="folderFront" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#42A5F5" />
+              <stop offset="100%" stopColor="#1E88E5" />
+            </linearGradient>
+          </defs>
+        </svg>
       </div>
     );
   }
 
+  // Application icon — rounded rect with gradient
   if (kind === "Application") {
+    const r = size === "sm" ? 3 : size === "md" ? 6 : size === "lg" ? 14 : 18;
     return (
-      <div className={`relative ${className} flex items-center justify-center`}>
-        <div className="w-[82%] h-[82%] rounded-[10px] bg-gradient-to-b from-neutral-200 to-neutral-300 dark:from-neutral-800 dark:to-neutral-900 border border-neutral-300/40 dark:border-neutral-700/50 flex items-center justify-center shadow-sm">
-          <Grid className="w-5 h-5 text-neutral-600 dark:text-neutral-300" />
+      <div className={`${dims} flex items-center justify-center shrink-0`}>
+        <div
+          className={`${iconDims} flex items-center justify-center shadow-md`}
+          style={{
+            borderRadius: r,
+            background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
+          }}
+        >
+          <Code className={`${innerIcon} text-white`} />
         </div>
       </div>
     );
   }
 
+  // PDF — white page with dog-ear + red badge
   if (kind === "PDF") {
     return (
-      <div className={`relative ${className} flex flex-col items-center justify-center`}>
-        <div className="w-[74%] h-[88%] bg-white dark:bg-neutral-800 border border-neutral-300 dark:border-neutral-700 rounded-[2px] shadow-sm relative overflow-hidden flex flex-col justify-between">
-          <div className="w-full bg-[#f44336] text-[7px] font-bold text-white text-center py-0.5 uppercase tracking-wide">PDF</div>
-          <div className="flex-1 flex flex-col gap-0.5 p-1 justify-center opacity-40">
-            <div className="h-[2px] bg-neutral-600 w-full rounded"></div>
-            <div className="h-[2px] bg-neutral-600 w-4/5 rounded"></div>
-            <div className="h-[2px] bg-neutral-600 w-5/6 rounded"></div>
+      <div className={`${dims} flex items-center justify-center shrink-0`}>
+        <div className={`${iconDims} relative`}>
+          <svg viewBox="0 0 44 56" className="w-full h-full">
+            <path d="M0 4 Q0 0 4 0 L30 0 L44 14 L44 52 Q44 56 40 56 L4 56 Q0 56 0 52 Z" fill="#F5F5F5" stroke="#D4D4D4" strokeWidth="1" />
+            <path d="M30 0 L30 10 Q30 14 34 14 L44 14" fill="#E0E0E0" stroke="#D4D4D4" strokeWidth="0.5" />
+          </svg>
+          <div className={`absolute bottom-1 left-1/2 -translate-x-1/2 bg-[#E53935] text-white font-bold uppercase rounded-[2px] px-1 ${innerText} leading-tight`}>
+            PDF
           </div>
         </div>
       </div>
     );
   }
 
+  // Contact card
   if (kind === "Contact") {
     return (
-      <div className={`relative ${className} flex items-center justify-center`}>
-        <div className="w-[82%] h-[82%] rounded-full bg-orange-100 dark:bg-orange-950/40 flex items-center justify-center text-orange-600 dark:text-orange-400 border border-orange-200/50 dark:border-orange-900/30 shadow-sm">
-          <User className="w-5 h-5" />
+      <div className={`${dims} flex items-center justify-center shrink-0`}>
+        <div className={`${iconDims} rounded-lg bg-gradient-to-b from-white to-neutral-100 dark:from-neutral-700 dark:to-neutral-800 border border-neutral-300 dark:border-neutral-600 shadow-sm flex items-center justify-center`}>
+          <User className={`${innerIcon} text-neutral-500 dark:text-neutral-300`} />
         </div>
       </div>
     );
   }
 
+  // Web Link (.webloc) — compass icon
   if (kind === "Web Link") {
     return (
-      <div className={`relative ${className} flex items-center justify-center`}>
-        <div className="w-[74%] h-[88%] bg-white dark:bg-neutral-800 border border-neutral-300 dark:border-neutral-700 rounded-[2px] shadow-sm flex flex-col justify-between p-1">
-          <div className="flex-1 flex flex-col gap-1 justify-center opacity-45">
-            <div className="h-[2px] bg-neutral-500 w-full rounded"></div>
-            <div className="h-[2px] bg-neutral-500 w-4/5 rounded"></div>
-          </div>
-          <div className="w-full text-right"><LinkIcon className="w-2.5 h-2.5 text-blue-500 inline-block" /></div>
+      <div className={`${dims} flex items-center justify-center shrink-0`}>
+        <div
+          className={`${iconDims} flex items-center justify-center shadow-sm`}
+          style={{
+            borderRadius: size === "sm" ? 3 : size === "md" ? 6 : 14,
+            background: "linear-gradient(135deg, #00B4DB 0%, #0083B0 100%)",
+          }}
+        >
+          <LinkIcon className={`${innerIcon} text-white`} />
         </div>
       </div>
     );
   }
 
-  // Fallback: Document / RTF
-  return (
-    <div className={`relative ${className} flex items-center justify-center`}>
-      <div className="w-[74%] h-[88%] bg-white dark:bg-neutral-800 border border-neutral-300 dark:border-neutral-700 rounded-[2px] shadow-sm flex flex-col justify-between p-1">
-        <div className="flex-1 flex flex-col gap-1 justify-center opacity-45">
-          <div className="h-[2px] bg-neutral-500 w-full rounded"></div>
-          <div className="h-[2px] bg-neutral-500 w-4/5 rounded"></div>
-          <div className="h-[2px] bg-neutral-500 w-5/6 rounded"></div>
+  // Image
+  if (kind === "Image") {
+    return (
+      <div className={`${dims} flex items-center justify-center shrink-0`}>
+        <div className={`${iconDims} rounded-md bg-gradient-to-b from-emerald-400 to-teal-600 flex items-center justify-center shadow-sm`}>
+          <ImageIcon className={`${innerIcon} text-white`} />
         </div>
+      </div>
+    );
+  }
+
+  // Document / RTF — white page with text lines
+  return (
+    <div className={`${dims} flex items-center justify-center shrink-0`}>
+      <div className={`${iconDims} relative`}>
+        <svg viewBox="0 0 44 56" className="w-full h-full">
+          <path d="M0 4 Q0 0 4 0 L30 0 L44 14 L44 52 Q44 56 40 56 L4 56 Q0 56 0 52 Z" fill="#F5F5F5" stroke="#D4D4D4" strokeWidth="1" />
+          <path d="M30 0 L30 10 Q30 14 34 14 L44 14" fill="#E0E0E0" stroke="#D4D4D4" strokeWidth="0.5" />
+          <line x1="8" y1="22" x2="36" y2="22" stroke="#BDBDBD" strokeWidth="1.5" />
+          <line x1="8" y1="28" x2="30" y2="28" stroke="#BDBDBD" strokeWidth="1.5" />
+          <line x1="8" y1="34" x2="33" y2="34" stroke="#BDBDBD" strokeWidth="1.5" />
+          <line x1="8" y1="40" x2="26" y2="40" stroke="#BDBDBD" strokeWidth="1.5" />
+        </svg>
       </div>
     </div>
   );
 };
 
+/* ─── Main Component ────────────────────────────────────────── */
+
 export const FinderApp: React.FC = () => {
-  const {
-    activeSection,
-    viewModes,
-    searchQuery,
-    history,
-    historyIndex,
-    setActiveSection,
-    setViewMode,
-    setSearchQuery,
-    navigateBack,
-    navigateForward,
-  } = useFinderStore();
+  const { closeApp, minimizeApp, maximizeApp } = useWorkspaceStore();
 
-  const { openApp, closeApp, minimizeApp, maximizeApp } = useWorkspaceStore();
-  const [preview, setPreview] = React.useState<PreviewItem | null>(null);
+  // Navigation
+  const [currentPath, setCurrentPath] = useState<string[]>(["Shaurya Portfolio"]);
+  const [pathHistory, setPathHistory] = useState<string[][]>([["Shaurya Portfolio"]]);
+  const [historyIndex, setHistoryIndex] = useState(0);
 
-  const activeLabel = sidebarItems.find((item) => item.id === activeSection)?.label ?? "Finder";
-  const currentViewMode = viewModes[activeSection] || "grid";
+  // View
+  const [viewMode, setViewMode] = useState<"grid" | "list" | "gallery" | "column">("grid");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [searchExpanded, setSearchExpanded] = useState(false);
+  const [selectedFile, setSelectedFile] = useState<VirtualFile | null>(null);
+  const [quickLookOpen, setQuickLookOpen] = useState(false);
 
-  // Data definitions
-  const projectItems: PreviewItem[] = PROJECTS.map((project, index) => ({
-    id: `project-${index}`,
-    title: project.title,
-    subtitle: project.techStack?.join(" • ") ?? "Project",
-    image: project.image,
-    imageStyle: { filter: `hue-rotate(${index * 45}deg) saturate(1.2)` },
-    kicker: "Project",
-    description: project.details ?? project.description,
-    meta: project.featured ? "Featured Build" : "Portfolio Build",
-    bullets: [
-      project.description,
-      `Stack: ${project.techStack?.join(", ") ?? "Modern web stack"}`,
-      "Designed as a polished, production-facing experience.",
-    ],
-    actions: [
-      { label: "Open Project", href: project.link },
-      { label: "Source Code", href: project.github },
-    ],
-  }));
 
-  const achievementItems: PreviewItem[] = AMBASSADOR_ROLES.map((role, index) => ({
-    id: `achievement-${index}`,
-    title: role.title,
-    subtitle: role.company,
-    image: role.icon || imageForCompany(role.company),
-    kicker: "Achievement",
-    description: role.description,
-    meta: role.date || "Campus Leadership",
-    bullets: [
-      "Brand representation and student outreach.",
-      "Community activation, awareness, and peer enablement.",
-      "Impact through workshops, campaigns, and participation drives.",
-    ],
-  }));
-
-  const experienceItems: PreviewItem[] = [...INTERNSHIPS, ...EXPERIENCE].map((item, index) => {
-    const meta = "date" in item && typeof item.date === "string" ? item.date : "Internship";
-    return {
-      id: `experience-${index}`,
-      title: item.title,
-      subtitle: item.company,
-      image: item.icon,
-      kicker: index < INTERNSHIPS.length ? "Work Experience" : "Hackathon",
-      description: item.description,
-      meta,
-      bullets: [
-        "Hands-on practical work across modern development workflows.",
-        "Collaboration, delivery, and technical learning under real constraints.",
-      ],
-    };
-  });
-
-  const educationItem: PreviewItem = {
-    id: "education-main",
-    title: PERSONAL_INFO.education.university,
-    subtitle: PERSONAL_INFO.education.degree,
-    image: "/certifications/uu-logo.png",
-    kicker: "Education",
-    description: `${PERSONAL_INFO.education.degree}, focused on software engineering, web development, databases, and modern system architecture.`,
-    meta: PERSONAL_INFO.education.timeline,
-    bullets: PERSONAL_INFO.education.courses,
-  };
+  /* ─── Portfolio Data → PreviewItems ─────────────────────── */
 
   const aboutItem: PreviewItem = {
     id: "about-main",
@@ -299,8 +300,55 @@ export const FinderApp: React.FC = () => {
     actions: [
       { label: "GitHub", href: SOCIALS.github },
       { label: "LinkedIn", href: SOCIALS.linkedin },
-      { label: "Contact Email", href: `mailto:${SOCIALS.email}` },
+      { label: "Email", href: `mailto:${SOCIALS.email}` },
     ],
+  };
+
+  const projectItems: PreviewItem[] = PROJECTS.map((project, i) => ({
+    id: `project-${i}`,
+    title: project.title,
+    subtitle: project.techStack?.join(" · ") ?? "Project",
+    image: project.image,
+    kicker: "Project",
+    description: project.details ?? project.description,
+    meta: project.featured ? "Featured" : "Portfolio",
+    bullets: [project.description, `Stack: ${project.techStack?.join(", ") ?? "Modern web stack"}`],
+    actions: [
+      { label: "Open Project", href: project.link },
+      { label: "Source Code", href: project.github },
+    ],
+  }));
+
+  const experienceItems: PreviewItem[] = [...INTERNSHIPS, ...EXPERIENCE].map((item, i) => ({
+    id: `exp-${i}`,
+    title: item.title,
+    subtitle: item.company,
+    image: item.icon,
+    kicker: i < INTERNSHIPS.length ? "Internship" : "Experience",
+    description: item.description,
+    meta: item.date || "2025",
+    bullets: [item.description],
+  }));
+
+  const achievementItems: PreviewItem[] = AMBASSADOR_ROLES.map((role, i) => ({
+    id: `ach-${i}`,
+    title: role.title,
+    subtitle: role.company,
+    image: role.icon || imageForCompany(role.company),
+    kicker: "Achievement",
+    description: role.description,
+    meta: role.date || "Campus Leadership",
+  }));
+
+  const educationItem: PreviewItem = {
+    id: "edu-main",
+    title: PERSONAL_INFO.education.university,
+    subtitle: PERSONAL_INFO.education.degree,
+    image: "/certifications/uu-logo.png",
+    kicker: "Education",
+    description: `${PERSONAL_INFO.education.degree}, focused on software engineering, web development, databases, and modern system architecture.`,
+    meta: PERSONAL_INFO.education.timeline,
+    bullets: PERSONAL_INFO.education.courses,
   };
 
   const resumeItem: PreviewItem = {
@@ -309,584 +357,578 @@ export const FinderApp: React.FC = () => {
     subtitle: PERSONAL_INFO.subtitle,
     image: "/icons/notes.png",
     kicker: "Resume",
-    description: "A compact professional summary covering education, internships, leadership roles, projects, and contact channels.",
-    meta: "PDF document",
-    bullets: ["Full-stack developer", "Google Gemini Campus Ambassador", "AWS Builder Group Lead"],
+    description: "Professional summary — education, internships, leadership, projects, and contact.",
+    meta: "PDF · 123 KB",
     actions: [
       { label: "View Resume", href: "/resume.pdf" },
-      { label: "Download", href: "/resume.pdf", download: "Shaurya_Tiwari_Resume.pdf" }
+      { label: "Download", href: "/resume.pdf", download: "Shaurya_Tiwari_Resume.pdf" },
     ],
   };
 
-  const stats = [
-    { title: "Experience", body: "Internships, hackathons, and campus leadership.", image: "https://img.icons8.com/color/512/briefcase.png" },
-    { title: "Achievements", body: `${AMBASSADOR_ROLES.length}+ ambassador and community roles.`, image: "https://img.icons8.com/color/512/trophy.png" },
-    { title: "Projects", body: `${PROJECTS.length} shipped portfolio projects.`, image: "https://img.icons8.com/color/512/code.png" },
-    { title: "Location", body: PERSONAL_INFO.address, image: "https://img.icons8.com/color/512/marker.png" },
-  ];
+  /* ─── Virtual Filesystem ────────────────────────────────── */
 
-  // Helper to map active section to virtual file structure
-  const getSectionFiles = (): VirtualFile[] => {
-    let list: VirtualFile[] = [];
+  const getFilesForPath = useCallback((pathArr: string[]): VirtualFile[] => {
+    const p = pathArr.join("/");
 
-    switch (activeSection) {
-      case "about":
-        list = [
-          {
-            id: "about-main",
-            name: "About_Shaurya.rtf",
-            kind: "Document",
-            size: "4 KB",
-            dateModified: "Jul 13, 2026",
-            previewData: aboutItem,
-          },
-          ...stats.map((stat): VirtualFile => ({
-            id: `stat-${stat.title}`,
-            name: `${stat.title}.rtf`,
-            kind: "Document",
-            size: "2 KB",
-            dateModified: "Jul 13, 2026",
-            previewData: {
-              id: `stat-${stat.title}`,
-              title: stat.title,
-              subtitle: "Quick Stat",
-              image: stat.image,
-              kicker: "Profile",
-              description: stat.body,
-              meta: stat.body,
-              bullets: [stat.body],
-            },
-          })),
-        ];
-        break;
+    if (p === "Shaurya Portfolio") {
+      return [
+        { id: "d-about", name: "About Me", kind: "Folder", size: "—", dateModified: "Today", previewData: aboutItem },
+        { id: "d-projects", name: "Projects", kind: "Folder", size: "—", dateModified: "Today", previewData: projectItems[0] },
+        { id: "d-experience", name: "Experience", kind: "Folder", size: "—", dateModified: "Today", previewData: experienceItems[0] },
+        { id: "d-skills", name: "Skills", kind: "Folder", size: "—", dateModified: "Today", previewData: aboutItem },
+        { id: "d-achievements", name: "Achievements", kind: "Folder", size: "—", dateModified: "Today", previewData: achievementItems[0] },
+        { id: "d-certificates", name: "Certificates", kind: "Folder", size: "—", dateModified: "Today", previewData: educationItem },
+        { id: "d-journey", name: "Journey", kind: "Folder", size: "—", dateModified: "Today", previewData: aboutItem },
+        { id: "f-resume", name: "Resume.pdf", kind: "PDF", size: "123 KB", dateModified: "Today", previewData: resumeItem },
+        { id: "f-contact", name: "Contact.vcf", kind: "Contact", size: "1 KB", dateModified: "Today", previewData: { id: "contact", title: SOCIALS.email, subtitle: "Contact Card", image: "/icons/mail.png", kicker: "Contact", description: "Professional contact for opportunities and collaboration.", actions: [{ label: "Send Email", href: `mailto:${SOCIALS.email}` }] } },
+      ];
+    }
 
-      case "projects":
-        list = projectItems.map((proj): VirtualFile => ({
-          id: proj.id,
-          name: `${proj.title.replace(/\s+/g, "_")}.app`,
-          kind: "Application",
-          size: "45 MB",
+    if (p === "Shaurya Portfolio/About Me") {
+      return [
+        { id: "a-pic", name: "Profile_Photo.jpg", kind: "Image", size: "240 KB", dateModified: "Today", iconUrl: "/login-icon.jpeg", previewData: aboutItem },
+        { id: "a-bio", name: "Bio.rtf", kind: "Document", size: "4 KB", dateModified: "Today", previewData: { ...aboutItem, id: "a-bio", title: "Short Bio" } },
+        { id: "a-focus", name: "Current_Focus.rtf", kind: "Document", size: "2 KB", dateModified: "Today", previewData: { id: "a-focus", title: "Current Focus", subtitle: "Goals", image: "/login-icon.jpeg", kicker: "Profile", description: PERSONAL_INFO.about.goals } },
+        { id: "a-loc", name: "Location.rtf", kind: "Document", size: "1 KB", dateModified: "Today", previewData: { id: "a-loc", title: "Location", subtitle: PERSONAL_INFO.address, image: "/login-icon.jpeg", kicker: "Profile", description: `Based in ${PERSONAL_INFO.address}. Open to relocation.` } },
+        { id: "a-social", name: "Social_Links.webloc", kind: "Web Link", size: "1 KB", dateModified: "Today", previewData: { id: "a-social", title: "Social Links", subtitle: "Online Profiles", image: "/login-icon.jpeg", kicker: "Profile", description: "GitHub, LinkedIn, and professional online presence.", actions: [{ label: "GitHub", href: SOCIALS.github }, { label: "LinkedIn", href: SOCIALS.linkedin }] } },
+      ];
+    }
+
+    if (p === "Shaurya Portfolio/Projects") {
+      return projectItems.map((proj) => ({
+        id: proj.id, name: `${proj.title.replace(/\s+/g, "_")}.app`, kind: "Application" as const, size: "45 MB", dateModified: "2026", iconUrl: proj.image.startsWith("http") ? proj.image : undefined, previewData: proj,
+      }));
+    }
+
+    if (p === "Shaurya Portfolio/Experience") {
+      return [...INTERNSHIPS, ...EXPERIENCE].map((exp, i) => ({
+        id: experienceItems[i].id, name: `${exp.company.replace(/[^a-zA-Z0-9 ]/g, "")}_${exp.title.replace(/[^a-zA-Z0-9 ]/g, "")}.rtf`.replace(/\s+/g, "_"), kind: "Document" as const, size: "3 KB", dateModified: exp.date || "2025", previewData: experienceItems[i],
+      }));
+    }
+
+    if (p === "Shaurya Portfolio/Skills") {
+      return SKILLS.flatMap((cat) =>
+        cat.items.map((skill, si) => ({
+          id: `skill-${cat.category}-${si}`,
+          name: `${skill.skill_name}.svg`,
+          kind: "Image" as const,
+          size: "8 KB",
           dateModified: "2026",
-          iconUrl: proj.image.startsWith("http") ? proj.image : undefined,
-          previewData: proj,
-        }));
-        break;
-
-      case "education":
-        list = [
-          {
-            id: "education-main",
-            name: "University_Degree.pdf",
-            kind: "PDF",
-            size: "1.4 MB",
-            dateModified: PERSONAL_INFO.education.timeline,
-            previewData: educationItem,
-          },
-          ...PERSONAL_INFO.education.certifications.map((cert, idx): VirtualFile => ({
-            id: `cert-${idx}`,
-            name: `${cert.replace(/[^a-zA-Z0-9]/g, "_")}.pdf`,
-            kind: "PDF",
-            size: "320 KB",
-            dateModified: "2025",
-            previewData: {
-              id: `cert-${idx}`,
-              title: cert,
-              subtitle: "Professional Certification",
-              image: getCertImage(cert),
-              kicker: "Education",
-              description: `Professional certification in ${cert}.`,
-              meta: "Verified Certification",
-            },
-          })),
-        ];
-        break;
-
-      case "experience":
-        list = [...INTERNSHIPS, ...EXPERIENCE].map((exp, idx): VirtualFile => {
-          const item = experienceItems[idx];
-          return {
-            id: item.id,
-            name: `${exp.company.replace(/[^a-zA-Z0-9]/g, "_")}_${exp.title.replace(/[^a-zA-Z0-9]/g, "_")}.rtf`,
-            kind: "Document",
-            size: "5 KB",
-            dateModified: "2025",
-            previewData: item,
-          };
-        });
-        break;
-
-      case "skills":
-        list = SKILLS.flatMap((category) =>
-          category.items.map((skill): VirtualFile => {
-            const skillLower = skill.skill_name.toLowerCase();
-            const matchingProjects = PROJECTS.filter(p => p.techStack?.some(t => t.toLowerCase().includes(skillLower) || skillLower.includes(t.toLowerCase())));
-            const projectBullets = matchingProjects.length > 0 
-              ? matchingProjects.map(p => `Used in project: ${p.title}`)
-              : ["Used in various academic/personal builds."];
-            
-            return {
-              id: `skill-${skill.skill_name}`,
-              name: `${skill.skill_name}.skill`,
-              kind: "Document",
-              size: "1 KB",
-              dateModified: "2026",
-              iconUrl: imageForSkill(skill.skill_name),
-              previewData: {
-                id: `skill-${skill.skill_name}`,
-                title: skill.skill_name,
-                subtitle: category.category,
-                image: imageForSkill(skill.skill_name),
-                kicker: `Skill (${category.category})`,
-                description: `Proficiency level: ${skill.level ?? 85}%.`,
-                meta: `${skill.level ?? 85}% Proficiency`,
-                bullets: projectBullets,
-                actions: matchingProjects.map(p => ({
-                  label: `View ${p.title}`,
-                  href: p.github || p.link
-                }))
-              }
-            };
-          })
-        );
-        break;
-
-      case "photos":
-        list = [
-          { id: "album-hackathons", name: "Hackathons_Album.jpg", kind: "Image", size: "2.4 MB", dateModified: "2025", iconUrl: "/albums/hackathons.png", previewData: { id: "album-hackathons", title: "Hackathons", subtitle: "6 items", image: "/albums/hackathons.png", kicker: "Photo Album", description: "Hackathon project building, team collabs, and prototypes." } },
-          { id: "album-college", name: "College_Events.jpg", kind: "Image", size: "4.1 MB", dateModified: "2026", iconUrl: "/albums/college_events.png", previewData: { id: "album-college", title: "College Events", subtitle: "8 items", image: "/albums/college_events.png", kicker: "Photo Album", description: "Campus presentations, tech drives, and ambassador workshops." } },
-          { id: "album-esports", name: "Esports_Tournaments.jpg", kind: "Image", size: "1.8 MB", dateModified: "2025", iconUrl: "/albums/esports.png", previewData: { id: "album-esports", title: "Esports Tournaments", subtitle: "10 items", image: "/albums/esports.png", kicker: "Photo Album", description: "Gaming tournaments, team leadership, and competitive matches." } },
-          { id: "album-certificates", name: "Certificates_Album.jpg", kind: "Image", size: "3.2 MB", dateModified: "2026", iconUrl: "/albums/certificates.png", previewData: { id: "album-certificates", title: "Certificates", subtitle: "12 items", image: "/albums/certificates.png", kicker: "Photo Album", description: "Academic awards, course certificates, and event honors." } }
-        ];
-        break;
-
-      case "resume":
-        list = [
-          {
-            id: "resume-main",
-            name: "Shaurya_Tiwari_Resume.pdf",
-            kind: "PDF",
-            size: "123 KB",
-            dateModified: "Jul 13, 2026",
-            previewData: resumeItem,
-          }
-        ];
-        break;
-
-      case "achievements":
-        list = AMBASSADOR_ROLES.map((role, idx): VirtualFile => ({
-          id: `achievement-${idx}`,
-          name: `${role.title.replace(/[^a-zA-Z0-9]/g, "_")}.rtf`,
-          kind: "Document",
-          size: "3 KB",
-          dateModified: role.date || "2025",
-          previewData: achievementItems[idx],
-        }));
-        break;
-
-      case "contact":
-        list = [
-          {
-            id: "contact-email",
-            name: "Email_Shaurya.contact",
-            kind: "Contact",
-            size: "1 KB",
-            dateModified: "Jul 13, 2026",
-            previewData: { id: "contact-email", title: SOCIALS.email, subtitle: "Email", image: "/icons/mail.png", kicker: "Contact", description: "Primary email for project, internship, and collaboration inquiries.", actions: [{ label: "Send Email", href: `mailto:${SOCIALS.email}` }] }
-          },
-          {
-            id: "contact-github",
-            name: "GitHub_Profile.webloc",
-            kind: "Web Link",
-            size: "1 KB",
-            dateModified: "Jul 13, 2026",
-            iconUrl: "/icons/github.png",
-            previewData: { id: "contact-github", title: "GitHub Profile", subtitle: "@dr5t", image: "/icons/github.png", kicker: "Web Link", description: "Source code, experiments, and shipped repositories.", actions: [{ label: "Open GitHub", href: SOCIALS.github }] }
-          },
-          {
-            id: "contact-linkedin",
-            name: "LinkedIn_Profile.webloc",
-            kind: "Web Link",
-            size: "1 KB",
-            dateModified: "Jul 13, 2026",
-            iconUrl: "/icons/linkedin.png",
-            previewData: { id: "contact-linkedin", title: "LinkedIn Profile", subtitle: "Professional network", image: "/icons/linkedin.png", kicker: "Web Link", description: "Professional updates, roles, and connection channel.", actions: [{ label: "Open LinkedIn", href: SOCIALS.linkedin }] }
-          }
-        ];
-        break;
-
-      case "recents":
-      default:
-        list = [
-          { id: "about-main", name: "About_Shaurya.rtf", kind: "Document", size: "4 KB", dateModified: "Jul 13, 2026", previewData: aboutItem },
-          { id: "resume-main", name: "Shaurya_Tiwari_Resume.pdf", kind: "PDF", size: "123 KB", dateModified: "Jul 13, 2026", previewData: resumeItem },
-          { id: "education-main", name: "University_Degree.pdf", kind: "PDF", size: "1.4 MB", dateModified: PERSONAL_INFO.education.timeline, previewData: educationItem },
-          { id: projectItems[0].id, name: `${projectItems[0].title.replace(/\s+/g, "_")}.app`, kind: "Application", size: "45 MB", dateModified: "2026", iconUrl: projectItems[0].image.startsWith("http") ? projectItems[0].image : undefined, previewData: projectItems[0] },
-          { id: "contact-email", name: "Email_Shaurya.contact", kind: "Contact", size: "1 KB", dateModified: "Jul 13, 2026", previewData: { id: "contact-email", title: SOCIALS.email, subtitle: "Email", image: "/icons/mail.png", kicker: "Contact", description: "Primary email for project, internship, and collaboration inquiries.", actions: [{ label: "Send Email", href: `mailto:${SOCIALS.email}` }] } }
-        ];
-        break;
+          iconUrl: imageForSkill(skill.skill_name),
+          previewData: { id: `skill-${cat.category}-${si}`, title: skill.skill_name, subtitle: cat.category, image: imageForSkill(skill.skill_name), kicker: "Skill", description: `${skill.skill_name} — ${cat.category} technology.` },
+        }))
+      );
     }
 
-    if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase();
-      return list.filter(f => f.name.toLowerCase().includes(q) || f.previewData.description.toLowerCase().includes(q) || f.previewData.title.toLowerCase().includes(q));
+    if (p === "Shaurya Portfolio/Achievements") {
+      return AMBASSADOR_ROLES.map((role, i) => ({
+        id: `ach-${i}`, name: `${role.title.replace(/[^a-zA-Z0-9 ]/g, "")}.rtf`.replace(/\s+/g, "_"), kind: "Document" as const, size: "3 KB", dateModified: role.date || "2025", previewData: achievementItems[i],
+      }));
     }
 
-    return list;
-  };
+    if (p === "Shaurya Portfolio/Certificates") {
+      return [
+        { id: "edu-deg", name: "University_Degree.pdf", kind: "PDF" as const, size: "1.4 MB", dateModified: PERSONAL_INFO.education.timeline, previewData: educationItem },
+        ...PERSONAL_INFO.education.certifications.map((cert, i) => ({
+          id: `cert-${i}`, name: `${cert.replace(/[^a-zA-Z0-9 ]/g, "")}.pdf`.replace(/\s+/g, "_"), kind: "PDF" as const, size: "320 KB", dateModified: "2025", previewData: { id: `cert-${i}`, title: cert, subtitle: "Certification", image: getCertImage(cert), kicker: "Certificate", description: `Professional certification: ${cert}.`, meta: "Verified" },
+        })),
+      ];
+    }
 
-  const files = getSectionFiles();
+    if (p === "Shaurya Portfolio/Journey") {
+      return [
+        { id: "j-1", name: "Google_Ambassador.jpg", kind: "Image" as const, size: "1.8 MB", dateModified: "2024", iconUrl: "/albums/hackathons.png", previewData: { id: "j-1", title: "Google Gemini Ambassador", subtitle: "Leadership", image: "/albums/hackathons.png", kicker: "Milestone", description: "Promoting Gemini, hosting student sessions, and enabling ambassador programs on campus." } },
+        { id: "j-2", name: "AWS_Builder_Lead.jpg", kind: "Image" as const, size: "2.1 MB", dateModified: "2025", iconUrl: "/albums/college_events.png", previewData: { id: "j-2", title: "AWS Builder Group Lead", subtitle: "Technical Leadership", image: "/albums/college_events.png", kicker: "Milestone", description: "Organized cloud workshops, led AWS builds, enabled cloud architecture on campus." } },
+        { id: "j-3", name: "Portfolio_OS.jpg", kind: "Image" as const, size: "3.5 MB", dateModified: "2026", iconUrl: "/albums/personal_highlights.png", previewData: { id: "j-3", title: "Portfolio macOS Project", subtitle: "Engineering", image: "/albums/personal_highlights.png", kicker: "Milestone", description: "Shipped a fully functional portfolio-OS in the browser using Next.js and Zustand." } },
+      ];
+    }
 
-  // Double click handler
-  const handleDoubleClick = (file: VirtualFile) => {
-    if (file.kind === "Application") {
-      const act = file.previewData.actions?.[0];
-      if (act?.href) window.open(act.href, "_blank");
+    if (p === "Shaurya Portfolio/Resume") {
+      return [{ id: "resume-f", name: "Shaurya_Tiwari_Resume.pdf", kind: "PDF" as const, size: "123 KB", dateModified: "Today", previewData: resumeItem }];
+    }
+
+    if (p === "Shaurya Portfolio/Contact") {
+      return [
+        { id: "c-email", name: "Email.contact", kind: "Contact" as const, size: "1 KB", dateModified: "Today", previewData: { id: "c-email", title: SOCIALS.email, subtitle: "Email", image: "/icons/mail.png", kicker: "Contact", description: "Primary email for professional inquiries.", actions: [{ label: "Send Email", href: `mailto:${SOCIALS.email}` }] } },
+        { id: "c-gh", name: "GitHub.webloc", kind: "Web Link" as const, size: "1 KB", dateModified: "Today", previewData: { id: "c-gh", title: "GitHub", subtitle: "@dr5t", image: "/icons/github.png", kicker: "Web Link", description: "Open source projects and repositories.", actions: [{ label: "Visit", href: SOCIALS.github }] } },
+        { id: "c-li", name: "LinkedIn.webloc", kind: "Web Link" as const, size: "1 KB", dateModified: "Today", previewData: { id: "c-li", title: "LinkedIn", subtitle: "Professional", image: "/icons/linkedin.png", kicker: "Web Link", description: "Professional network profile.", actions: [{ label: "Visit", href: SOCIALS.linkedin }] } },
+      ];
+    }
+
+    return [];
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const getFiles = useCallback((): VirtualFile[] => {
+    if (currentPath[0] === "Recents") {
+      return [
+        { id: "r-about", name: "About_Shaurya.rtf", kind: "Document", size: "4 KB", dateModified: "Today", previewData: aboutItem },
+        { id: "r-resume", name: "Resume.pdf", kind: "PDF", size: "123 KB", dateModified: "Today", previewData: resumeItem },
+        { id: "r-edu", name: "University_Degree.pdf", kind: "PDF", size: "1.4 MB", dateModified: PERSONAL_INFO.education.timeline, previewData: educationItem },
+        ...(projectItems.length > 0 ? [{ id: projectItems[0].id, name: `${projectItems[0].title.replace(/\s+/g, "_")}.app`, kind: "Application" as const, size: "45 MB", dateModified: "2026", previewData: projectItems[0] }] : []),
+      ];
+    }
+
+    const files = getFilesForPath(currentPath);
+    if (!searchQuery.trim()) return files;
+    const q = searchQuery.toLowerCase();
+    return files.filter((f) => f.name.toLowerCase().includes(q) || f.previewData.title.toLowerCase().includes(q));
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentPath, searchQuery, getFilesForPath]);
+
+  const files = getFiles();
+  const folderName = currentPath[currentPath.length - 1];
+
+  /* ─── Navigation ────────────────────────────────────────── */
+
+  const navigateTo = useCallback((newPath: string[]) => {
+    setPathHistory((prev) => {
+      const trimmed = prev.slice(0, historyIndex + 1);
+      trimmed.push(newPath);
+      setHistoryIndex(trimmed.length - 1);
+      return trimmed;
+    });
+    setCurrentPath(newPath);
+    setSelectedFile(null);
+    setQuickLookOpen(false);
+  }, [historyIndex]);
+
+  const goBack = useCallback(() => {
+    if (historyIndex > 0) {
+      const i = historyIndex - 1;
+      setHistoryIndex(i);
+      setCurrentPath(pathHistory[i]);
+      setSelectedFile(null);
+    }
+  }, [historyIndex, pathHistory]);
+
+  const goForward = useCallback(() => {
+    if (historyIndex < pathHistory.length - 1) {
+      const i = historyIndex + 1;
+      setHistoryIndex(i);
+      setCurrentPath(pathHistory[i]);
+      setSelectedFile(null);
+    }
+  }, [historyIndex, pathHistory]);
+
+  const handleDoubleClick = useCallback((file: VirtualFile) => {
+    if (file.kind === "Folder") {
+      navigateTo([...currentPath, file.name]);
     } else if (file.kind === "PDF") {
       window.open("/resume.pdf", "_blank");
+    } else if (file.kind === "Application" || file.kind === "Web Link") {
+      const href = file.previewData.actions?.[0]?.href;
+      if (href) window.open(href, "_blank");
     } else if (file.kind === "Contact") {
       window.open(`mailto:${SOCIALS.email}`, "_self");
-    } else if (file.kind === "Web Link") {
-      const act = file.previewData.actions?.[0];
-      if (act?.href) window.open(act.href, "_blank");
-    } else if (file.kind === "Image") {
-      openApp("photos");
     }
-  };
+  }, [currentPath, navigateTo]);
+
+  const handleSidebarClick = useCallback((id: string, label: string) => {
+    if (id === "recents") navigateTo(["Recents"]);
+    else if (id === "macbook") navigateTo(["Shaurya Portfolio"]);
+    else navigateTo(["Shaurya Portfolio", label]);
+  }, [navigateTo]);
+
+  const isActive = useCallback((id: string, label: string) => {
+    if (id === "recents") return currentPath[0] === "Recents";
+    if (id === "macbook") return currentPath.length === 1 && currentPath[0] === "Shaurya Portfolio";
+    return currentPath.length > 1 && currentPath[1] === label;
+  }, [currentPath]);
+
+  /* ─── Keyboard shortcuts ────────────────────────────────── */
+
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      const tag = document.activeElement?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA") return;
+      if (e.code === "Space" && selectedFile) { e.preventDefault(); setQuickLookOpen((v) => !v); }
+      if (e.code === "Escape" && quickLookOpen) { setQuickLookOpen(false); }
+    };
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  }, [selectedFile, quickLookOpen]);
+
+  /* ─── Render ────────────────────────────────────────────── */
 
   return (
-    <div 
-      className="flex h-full overflow-hidden bg-white dark:bg-[#0f1115] text-xs text-neutral-800 dark:text-white" 
-      onClick={() => setPreview(null)}
-      onContextMenu={(e) => { e.stopPropagation(); e.preventDefault(); }}
-    >
-      {/* Sidebar - integrated directly as part of window */}
-      <aside className="relative flex w-[220px] min-w-[220px] shrink-0 flex-col justify-between border-r border-neutral-200/50 dark:border-white/5 bg-neutral-100/60 dark:bg-[#16181f]/65 backdrop-blur-md select-none pt-12 pb-3">
-        {/* Traffic Lights inside sidebar header (Sonoma Native) */}
-        <div className="absolute top-[14px] left-4 flex items-center gap-2 group/traffic z-20">
-          <button
-            onClick={(e) => { e.stopPropagation(); closeApp("finder"); }}
-            className="w-3 h-3 rounded-full bg-[#ff5f56] hover:bg-[#ff5f56] flex items-center justify-center text-rose-950 font-bold border border-[#e0443e] cursor-pointer"
-          >
-            <X className="w-1.5 h-1.5 opacity-0 group-hover/traffic:opacity-100 transition-opacity text-black/70" />
+    <div className="flex h-full overflow-hidden text-[13px] text-neutral-800 dark:text-neutral-200 bg-[#f6f6f6] dark:bg-[#232323]" onClick={() => { setSelectedFile(null); setSearchExpanded(false); }}>
+
+      {/* ── Sidebar ─────────────────────────────────────────── */}
+      <aside className="relative flex w-[200px] min-w-[200px] shrink-0 flex-col border-r border-black/[0.08] dark:border-white/[0.08] bg-[#f6f6f6]/80 dark:bg-[#2b2b2b]/80 backdrop-blur-2xl select-none">
+
+        {/* Traffic lights — positioned in sidebar top */}
+        <div className="h-[38px] flex items-center pl-[13px] gap-2 group/tl shrink-0">
+          <button onClick={(e) => { e.stopPropagation(); closeApp("finder"); }} className="w-3 h-3 rounded-full bg-[#ff5f57] border border-[#e0443e]/60 flex items-center justify-center cursor-default">
+            <X className="w-[6px] h-[6px] opacity-0 group-hover/tl:opacity-100 text-[#4d0000] transition-opacity" />
           </button>
-          <button
-            onClick={(e) => { e.stopPropagation(); minimizeApp("finder"); }}
-            className="w-3 h-3 rounded-full bg-[#ffbd2e] hover:bg-[#ffbd2e] flex items-center justify-center text-amber-950 font-bold border border-[#dea123] cursor-pointer"
-          >
-            <Minus className="w-1.5 h-1.5 opacity-0 group-hover/traffic:opacity-100 transition-opacity text-black/70" />
+          <button onClick={(e) => { e.stopPropagation(); minimizeApp("finder"); }} className="w-3 h-3 rounded-full bg-[#febc2e] border border-[#dea123]/60 flex items-center justify-center cursor-default">
+            <Minus className="w-[6px] h-[6px] opacity-0 group-hover/tl:opacity-100 text-[#5a3d00] transition-opacity" />
           </button>
-          <button
-            onClick={(e) => { e.stopPropagation(); maximizeApp("finder"); }}
-            className="w-3 h-3 rounded-full bg-[#27c93f] hover:bg-[#27c93f] flex items-center justify-center text-emerald-950 font-bold border border-[#1aab29] cursor-pointer"
-          >
-            <Maximize2 className="w-1.5 h-1.5 opacity-0 group-hover/traffic:opacity-100 transition-opacity text-black/70" />
+          <button onClick={(e) => { e.stopPropagation(); maximizeApp("finder"); }} className="w-3 h-3 rounded-full bg-[#28c840] border border-[#1aab29]/60 flex items-center justify-center cursor-default">
+            <Maximize2 className="w-[6px] h-[6px] opacity-0 group-hover/tl:opacity-100 text-[#0a4d00] transition-opacity" />
           </button>
         </div>
 
-        <div className="px-3">
-          <div className="px-2 pb-2 text-[10px] font-bold uppercase tracking-[0.14em] text-neutral-400/80 dark:text-white/30">Favorites</div>
-          <div className="space-y-[2px]">
-            {sidebarItems.map((item) => {
+        <div className="flex-1 overflow-y-auto px-2.5 pb-3 space-y-5">
+          {/* Favorites */}
+          <div>
+            <div className="px-2 pb-1.5 text-[11px] font-semibold text-neutral-400 dark:text-neutral-500 tracking-wide">Favorites</div>
+            {SIDEBAR_FAVORITES.map((item) => {
               const Icon = item.icon;
-              const selected = activeSection === item.id;
+              const active = isActive(item.id, item.label);
               return (
                 <button
                   key={item.id}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setActiveSection(item.id as FinderSection);
-                    setPreview(null);
-                  }}
-                  className={`flex w-full items-center gap-2.5 rounded-[6px] px-2.5 py-1.5 text-left text-[13px] transition duration-150 ${
-                    selected
-                      ? "bg-neutral-300/60 dark:bg-white/10 text-neutral-900 dark:text-white font-medium"
-                      : "text-neutral-600 dark:text-white/55 hover:bg-neutral-200/50 dark:hover:bg-white/5 hover:text-neutral-900 dark:hover:text-white"
+                  onClick={(e) => { e.stopPropagation(); handleSidebarClick(item.id, item.label); }}
+                  className={`flex w-full items-center gap-2 rounded-md px-2 py-[5px] text-[13px] transition-colors cursor-default ${
+                    active
+                      ? "bg-black/[0.06] dark:bg-white/[0.08] font-medium text-neutral-900 dark:text-white"
+                      : "text-neutral-600 dark:text-neutral-400 hover:bg-black/[0.04] dark:hover:bg-white/[0.04]"
                   }`}
                 >
-                  <Icon className={`h-4.5 w-4.5 shrink-0 ${selected ? "text-[#007aff]" : "text-neutral-500/70 dark:text-white/35"}`} />
-                  <span>{item.label}</span>
+                  <Icon className={`w-[15px] h-[15px] shrink-0 ${active ? "text-[#007AFF]" : "text-[#8E8E93]"}`} strokeWidth={1.8} />
+                  <span className="truncate">{item.label}</span>
                 </button>
               );
             })}
           </div>
-        </div>
 
-        <div className="text-[10px] text-neutral-500/60 dark:text-white/20 text-center select-none">
-          Mac HD • 84 GB free
+          {/* Locations */}
+          <div>
+            <div className="px-2 pb-1.5 text-[11px] font-semibold text-neutral-400 dark:text-neutral-500 tracking-wide">Locations</div>
+            <button
+              onClick={(e) => { e.stopPropagation(); handleSidebarClick("macbook", ""); }}
+              className={`flex w-full items-center gap-2 rounded-md px-2 py-[5px] text-[13px] transition-colors cursor-default ${
+                isActive("macbook", "")
+                  ? "bg-black/[0.06] dark:bg-white/[0.08] font-medium text-neutral-900 dark:text-white"
+                  : "text-neutral-600 dark:text-neutral-400 hover:bg-black/[0.04] dark:hover:bg-white/[0.04]"
+              }`}
+            >
+              <HardDrive className={`w-[15px] h-[15px] shrink-0 ${isActive("macbook", "") ? "text-[#007AFF]" : "text-[#8E8E93]"}`} strokeWidth={1.8} />
+              <span className="truncate">Shaurya&apos;s MacBook</span>
+            </button>
+          </div>
         </div>
       </aside>
 
-      {/* Main Content Area */}
-      <section className="flex min-w-0 flex-1 flex-col overflow-hidden bg-white dark:bg-[#0f1115]">
-        {/* Unified Toolbar (Continuity with Sidebar) */}
-        <div className="handle flex h-11 shrink-0 items-center justify-between gap-5 border-b border-neutral-200/40 dark:border-white/5 bg-neutral-50/80 dark:bg-[#16181f]/65 backdrop-blur-md px-4 cursor-default select-none">
-          <div className="flex items-center gap-4">
-            <div className="flex items-center gap-0.5">
-              <button 
-                onClick={(e) => { e.stopPropagation(); navigateBack(); }} 
-                disabled={historyIndex <= 0} 
-                className="rounded p-1 text-neutral-800 dark:text-white/80 hover:bg-neutral-200/50 dark:hover:bg-white/5 disabled:opacity-25"
-              >
-                <ChevronLeft className="h-4 w-4" />
-              </button>
-              <button 
-                onClick={(e) => { e.stopPropagation(); navigateForward(); }} 
-                disabled={historyIndex >= history.length - 1} 
-                className="rounded p-1 text-neutral-800 dark:text-white/80 hover:bg-neutral-200/50 dark:hover:bg-white/5 disabled:opacity-25"
-              >
-                <ChevronRight className="h-4 w-4" />
-              </button>
-            </div>
-            <div className="text-[13px] font-semibold text-neutral-700 dark:text-white/70">
-              {activeLabel}
-            </div>
+      {/* ── Main Area ───────────────────────────────────────── */}
+      <section className="flex min-w-0 flex-1 flex-col overflow-hidden bg-white dark:bg-[#1e1e1e]">
+
+        {/* Toolbar — unified with titlebar, 38px */}
+        <div className="handle flex h-[38px] shrink-0 items-center justify-between border-b border-black/[0.08] dark:border-white/[0.06] bg-[#f6f6f6] dark:bg-[#2b2b2b] px-2.5 cursor-default select-none gap-2">
+
+          {/* Left: nav arrows */}
+          <div className="flex items-center gap-0">
+            <button onClick={(e) => { e.stopPropagation(); goBack(); }} disabled={historyIndex <= 0} className="p-1.5 rounded-md text-neutral-700 dark:text-neutral-300 hover:bg-black/[0.04] dark:hover:bg-white/[0.06] disabled:opacity-20 transition-colors">
+              <ChevronLeft className="w-[18px] h-[18px]" strokeWidth={2.2} />
+            </button>
+            <button onClick={(e) => { e.stopPropagation(); goForward(); }} disabled={historyIndex >= pathHistory.length - 1} className="p-1.5 rounded-md text-neutral-700 dark:text-neutral-300 hover:bg-black/[0.04] dark:hover:bg-white/[0.06] disabled:opacity-20 transition-colors">
+              <ChevronRight className="w-[18px] h-[18px]" strokeWidth={2.2} />
+            </button>
           </div>
 
-          <div className="flex items-center gap-3">
-            {/* macOS Segmented view toggle */}
-            <div className="flex rounded-md bg-neutral-200/50 dark:bg-white/[0.06] p-0.5 border border-neutral-300/10 dark:border-white/[0.02]">
-              <button 
-                onClick={(e) => { e.stopPropagation(); setViewMode("grid"); }} 
-                className={`rounded-[4px] p-1 transition-all ${currentViewMode === "grid" ? "bg-white dark:bg-white/12 shadow-[0_1px_3px_rgba(0,0,0,0.1)] text-neutral-800 dark:text-white" : "text-neutral-500 dark:text-white/40 hover:text-neutral-800 dark:hover:text-white"}`}
-              >
-                <Grid className="h-3.5 w-3.5" />
-              </button>
-              <button 
-                onClick={(e) => { e.stopPropagation(); setViewMode("list"); }} 
-                className={`rounded-[4px] p-1 transition-all ${currentViewMode === "list" ? "bg-white dark:bg-white/12 shadow-[0_1px_3px_rgba(0,0,0,0.1)] text-neutral-800 dark:text-white" : "text-neutral-500 dark:text-white/40 hover:text-neutral-800 dark:hover:text-white"}`}
-              >
-                <List className="h-3.5 w-3.5" />
-              </button>
+          {/* Center: folder name */}
+          <div className="flex-1 text-center text-[13px] font-semibold text-neutral-800 dark:text-neutral-200 truncate">
+            {folderName}
+          </div>
+
+          {/* Right: view mode + search */}
+          <div className="flex items-center gap-1.5">
+            {/* Segmented view control */}
+            <div className="flex rounded-md overflow-hidden border border-black/[0.06] dark:border-white/[0.08] bg-black/[0.03] dark:bg-white/[0.03]">
+              {([
+                { mode: "grid" as const, icon: Grid, tip: "Icons" },
+                { mode: "list" as const, icon: List, tip: "List" },
+                { mode: "column" as const, icon: Columns, tip: "Columns" },
+                { mode: "gallery" as const, icon: LayoutGrid, tip: "Gallery" },
+              ]).map(({ mode, icon: Icon, tip }, i) => (
+                <button
+                  key={mode}
+                  onClick={(e) => { e.stopPropagation(); setViewMode(mode); }}
+                  title={tip}
+                  className={`px-1.5 py-1 transition-colors ${i > 0 ? "border-l border-black/[0.06] dark:border-white/[0.08]" : ""} ${
+                    viewMode === mode
+                      ? "bg-white dark:bg-white/[0.12] shadow-sm text-neutral-800 dark:text-white"
+                      : "text-neutral-500 dark:text-neutral-400 hover:bg-black/[0.04] dark:hover:bg-white/[0.06]"
+                  }`}
+                >
+                  <Icon className="w-3.5 h-3.5" strokeWidth={1.8} />
+                </button>
+              ))}
             </div>
 
-            {/* macOS Native Search input */}
-            <div className="relative">
-              <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-neutral-400 dark:text-white/30" />
-              <input
-                value={searchQuery}
-                onClick={(e) => e.stopPropagation()}
-                onChange={(event) => setSearchQuery(event.target.value)}
-                placeholder="Search"
-                className="h-6 w-32 rounded-[6px] border border-neutral-300/40 dark:border-white/10 bg-neutral-200/40 dark:bg-white/[0.04] pl-8 pr-2.5 text-[11px] text-neutral-800 dark:text-white placeholder-neutral-450 dark:placeholder-white/30 outline-none transition-all duration-150 focus:w-40 focus:bg-white dark:focus:bg-[#0f1115] focus:border-blue-500 dark:focus:border-blue-500"
-              />
+            {/* Search */}
+            <div className="relative" onClick={(e) => e.stopPropagation()}>
+              {searchExpanded ? (
+                <div className="flex items-center gap-1 rounded-md border border-[#007AFF] bg-white dark:bg-[#1e1e1e] px-2 py-0.5 animate-in slide-in-from-right-2 duration-150">
+                  <Search className="w-3.5 h-3.5 text-neutral-400" />
+                  <input
+                    autoFocus
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    onBlur={() => { if (!searchQuery) setSearchExpanded(false); }}
+                    placeholder="Search"
+                    className="w-28 bg-transparent text-[12px] outline-none text-neutral-800 dark:text-white placeholder:text-neutral-400"
+                  />
+                  {searchQuery && (
+                    <button onClick={() => { setSearchQuery(""); setSearchExpanded(false); }} className="text-neutral-400 hover:text-neutral-600">
+                      <X className="w-3 h-3" />
+                    </button>
+                  )}
+                </div>
+              ) : (
+                <button onClick={() => setSearchExpanded(true)} className="p-1.5 rounded-md text-neutral-500 dark:text-neutral-400 hover:bg-black/[0.04] dark:hover:bg-white/[0.06] transition-colors">
+                  <Search className="w-4 h-4" strokeWidth={1.8} />
+                </button>
+              )}
             </div>
           </div>
         </div>
 
-        {/* Directory File Canvas */}
+        {/* ── Content + Inspector ─────────────────────────────── */}
         <div className="relative flex min-h-0 flex-1">
-          <div className="min-w-0 flex-1 overflow-y-auto p-4">
+          <div className="min-w-0 flex-1 overflow-y-auto bg-white dark:bg-[#1e1e1e]" onClick={(e) => { e.stopPropagation(); setSelectedFile(null); }}>
             <AnimatePresence mode="wait">
               <motion.div
-                key={`${activeSection}-${searchQuery ? "search" : "section"}-${currentViewMode}`}
+                key={`${currentPath.join("/")}-${viewMode}-${searchQuery}`}
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                transition={{ duration: 0.15 }}
+                transition={{ duration: 0.1 }}
                 className="h-full"
               >
-                {currentViewMode === "grid" ? (
-                  <div className="grid grid-cols-[repeat(auto-fill,minmax(88px,1fr))] gap-2">
+                {/* Grid View */}
+                {viewMode === "grid" && (
+                  <div className="grid grid-cols-[repeat(auto-fill,minmax(90px,1fr))] gap-1 p-5">
                     {files.map((file) => {
-                      const isSelected = preview?.id === file.id;
+                      const sel = selectedFile?.id === file.id;
                       return (
                         <div
                           key={file.id}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setPreview(file.previewData);
-                          }}
+                          onClick={(e) => { e.stopPropagation(); setSelectedFile(file); }}
                           onDoubleClick={() => handleDoubleClick(file)}
-                          className="flex flex-col items-center gap-1.5 p-2 rounded-[6px] cursor-default select-none text-center group w-20 h-22"
+                          className="flex flex-col items-center gap-1 p-2 rounded-lg cursor-default select-none group"
                         >
-                          <div className={`relative flex items-center justify-center p-1 rounded-lg ${isSelected ? "bg-black/5 dark:bg-white/10" : "group-hover:bg-black/[0.04] dark:group-hover:bg-white/5"} transition-colors`}>
-                            <FileIcon kind={file.kind} name={file.name} iconUrl={file.iconUrl} className="w-12 h-12" />
+                          <div className={`p-1.5 rounded-lg transition-colors ${sel ? "bg-black/[0.06] dark:bg-white/[0.1]" : "group-hover:bg-black/[0.03] dark:group-hover:bg-white/[0.04]"}`}>
+                            <FileIcon kind={file.kind} name={file.name} iconUrl={file.iconUrl} size="lg" />
                           </div>
-                          <span className={`text-[11px] leading-tight font-medium max-w-[80px] line-clamp-2 px-1 py-[1px] rounded-[4px] select-none ${
-                            isSelected 
-                              ? "bg-[#007aff] text-white" 
-                              : "text-neutral-800 dark:text-white/90"
+                          <span className={`text-[11px] leading-tight text-center max-w-[84px] line-clamp-2 rounded px-1 py-[1px] ${
+                            sel ? "bg-[#007AFF] text-white" : "text-neutral-800 dark:text-neutral-200"
                           }`}>
                             {file.name}
                           </span>
                         </div>
                       );
                     })}
-                    {files.length === 0 && (
-                      <div className="p-4 text-sm text-neutral-500 dark:text-white/40">No items match your search.</div>
-                    )}
                   </div>
-                ) : (
-                  <table className="w-full text-left text-[11px] select-none cursor-default">
-                    <thead>
-                      <tr className="border-b border-neutral-200/50 dark:border-white/5 text-neutral-400 dark:text-white/30 text-[10px] font-medium uppercase tracking-wide">
-                        <th className="py-1.5 px-3">Name</th>
-                        <th className="py-1.5 px-3">Kind</th>
-                        <th className="py-1.5 px-3">Size</th>
-                      </tr>
-                    </thead>
-                    <tbody>
+                )}
+
+                {/* List View */}
+                {viewMode === "list" && (
+                  <div className="text-[12px]">
+                    {/* Column headers */}
+                    <div className="flex items-center px-5 py-1 border-b border-neutral-200/60 dark:border-white/[0.06] text-[11px] font-medium text-neutral-500 dark:text-neutral-500 select-none cursor-default bg-[#f6f6f6] dark:bg-[#2b2b2b]">
+                      <div className="flex-1 min-w-0">Name</div>
+                      <div className="w-20 text-right">Date Modified</div>
+                      <div className="w-16 text-right">Size</div>
+                      <div className="w-24 text-right pr-2">Kind</div>
+                    </div>
+                    {files.map((file, i) => {
+                      const sel = selectedFile?.id === file.id;
+                      return (
+                        <div
+                          key={file.id}
+                          onClick={(e) => { e.stopPropagation(); setSelectedFile(file); }}
+                          onDoubleClick={() => handleDoubleClick(file)}
+                          className={`flex items-center px-5 py-[3px] cursor-default select-none transition-colors ${
+                            sel
+                              ? "bg-[#007AFF] text-white"
+                              : i % 2 === 0
+                                ? "bg-white dark:bg-[#1e1e1e] hover:bg-neutral-100 dark:hover:bg-white/[0.04]"
+                                : "bg-neutral-50/50 dark:bg-white/[0.015] hover:bg-neutral-100 dark:hover:bg-white/[0.04]"
+                          }`}
+                        >
+                          <div className="flex-1 min-w-0 flex items-center gap-2">
+                            <FileIcon kind={file.kind} name={file.name} iconUrl={file.iconUrl} size="sm" />
+                            <span className="truncate">{file.name}</span>
+                          </div>
+                          <div className={`w-20 text-right text-[11px] ${sel ? "text-white/80" : "text-neutral-400"}`}>{file.dateModified}</div>
+                          <div className={`w-16 text-right text-[11px] ${sel ? "text-white/80" : "text-neutral-400"}`}>{file.size}</div>
+                          <div className={`w-24 text-right pr-2 text-[11px] ${sel ? "text-white/80" : "text-neutral-400"}`}>{file.kind}</div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {/* Gallery View */}
+                {viewMode === "gallery" && (
+                  <div className="flex flex-col h-full">
+                    <div className="flex-1 flex items-center justify-center p-6 min-h-0">
+                      {selectedFile ? (
+                        <div className="flex flex-col items-center gap-3">
+                          <FileIcon kind={selectedFile.kind} name={selectedFile.name} iconUrl={selectedFile.iconUrl} size="xl" />
+                          <div className="text-center">
+                            <div className="text-base font-semibold">{selectedFile.name}</div>
+                            <div className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5">{selectedFile.kind} · {selectedFile.size}</div>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="text-neutral-400 dark:text-neutral-500 text-sm">Select an item to preview</div>
+                      )}
+                    </div>
+                    <div className="border-t border-neutral-200/60 dark:border-white/[0.06] bg-[#f6f6f6] dark:bg-[#2b2b2b] px-4 py-2 flex gap-1.5 overflow-x-auto shrink-0">
                       {files.map((file) => {
-                        const isSelected = preview?.id === file.id;
+                        const sel = selectedFile?.id === file.id;
                         return (
-                          <tr
+                          <div
                             key={file.id}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setPreview(file.previewData);
-                            }}
-                            onDoubleClick={() => handleDoubleClick(file)}
-                            className={`transition-colors ${
-                              isSelected
-                                ? "bg-[#007aff] text-white"
-                                : "text-neutral-800 dark:text-white/80 hover:bg-neutral-100 dark:hover:bg-white/5"
+                            onClick={(e) => { e.stopPropagation(); setSelectedFile(file); }}
+                            className={`flex flex-col items-center p-1.5 rounded-md cursor-default select-none w-14 shrink-0 transition-colors ${
+                              sel ? "bg-[#007AFF]/15 ring-1 ring-[#007AFF]" : "hover:bg-black/[0.04] dark:hover:bg-white/[0.06]"
                             }`}
                           >
-                            <td className="py-1.5 px-3 flex items-center gap-2 font-medium">
-                              <FileIcon kind={file.kind} name={file.name} iconUrl={file.iconUrl} className="w-4 h-4" />
-                              <span>{file.name}</span>
-                            </td>
-                            <td className={`py-1.5 px-3 ${isSelected ? "text-white/85" : "text-neutral-500 dark:text-white/40"}`}>{file.kind}</td>
-                            <td className={`py-1.5 px-3 ${isSelected ? "text-white/85" : "text-neutral-500 dark:text-white/40"}`}>{file.size || "--"}</td>
-                          </tr>
+                            <FileIcon kind={file.kind} name={file.name} iconUrl={file.iconUrl} size="md" />
+                            <span className="text-[8px] text-center truncate w-full mt-0.5">{file.name}</span>
+                          </div>
                         );
                       })}
-                      {files.length === 0 && (
-                        <tr>
-                          <td colSpan={3} className="p-4 text-center text-sm text-neutral-500 dark:text-white/40">No items match your search.</td>
-                        </tr>
+                    </div>
+                  </div>
+                )}
+
+                {/* Column View */}
+                {viewMode === "column" && (
+                  <div className="flex h-full divide-x divide-neutral-200/60 dark:divide-white/[0.06]">
+                    <div className="w-1/2 overflow-y-auto">
+                      {files.map((file) => {
+                        const sel = selectedFile?.id === file.id;
+                        return (
+                          <div
+                            key={file.id}
+                            onClick={(e) => { e.stopPropagation(); setSelectedFile(file); }}
+                            onDoubleClick={() => handleDoubleClick(file)}
+                            className={`flex items-center justify-between px-3 py-[5px] cursor-default select-none text-[12px] transition-colors ${
+                              sel ? "bg-[#007AFF] text-white" : "hover:bg-neutral-100 dark:hover:bg-white/[0.04]"
+                            }`}
+                          >
+                            <div className="flex items-center gap-2 min-w-0">
+                              <FileIcon kind={file.kind} name={file.name} iconUrl={file.iconUrl} size="sm" />
+                              <span className="truncate">{file.name}</span>
+                            </div>
+                            {file.kind === "Folder" && <ChevronRight className={`w-3.5 h-3.5 shrink-0 ${sel ? "text-white/70" : "text-neutral-300 dark:text-neutral-600"}`} />}
+                          </div>
+                        );
+                      })}
+                    </div>
+                    <div className="w-1/2 overflow-y-auto p-4">
+                      {selectedFile ? (
+                        <div className="flex flex-col items-center gap-3">
+                          <FileIcon kind={selectedFile.kind} name={selectedFile.name} iconUrl={selectedFile.iconUrl} size="xl" />
+                          <div className="text-center">
+                            <div className="font-semibold">{selectedFile.name}</div>
+                            <div className="text-[11px] text-neutral-500 mt-1">{selectedFile.kind}</div>
+                          </div>
+                          <div className="w-full border-t border-neutral-200/60 dark:border-white/[0.06] pt-3 text-[11px] space-y-1.5">
+                            <div className="flex justify-between"><span className="text-neutral-400">Size</span><span>{selectedFile.size}</span></div>
+                            <div className="flex justify-between"><span className="text-neutral-400">Modified</span><span>{selectedFile.dateModified}</span></div>
+                            <div className="flex justify-between"><span className="text-neutral-400">Kind</span><span>{selectedFile.kind}</span></div>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="text-neutral-400 dark:text-neutral-500 text-center pt-12 text-sm">No selection</div>
                       )}
-                    </tbody>
-                  </table>
+                    </div>
+                  </div>
+                )}
+
+                {files.length === 0 && (
+                  <div className="flex flex-col items-center justify-center h-full text-neutral-400 dark:text-neutral-500 gap-2">
+                    <Folder className="w-12 h-12 opacity-30" />
+                    <p className="text-sm">{searchQuery ? "No matching items" : "This folder is empty"}</p>
+                  </div>
                 )}
               </motion.div>
             </AnimatePresence>
           </div>
 
-          {/* Dynamic Preview Inspector Panel (macOS Native design) */}
-          <PreviewPanel item={preview} onClose={() => setPreview(null)} />
+
+        </div>
+
+        {/* ── Status Bar (bottom) ─────────────────────────────── */}
+        <div className="flex items-center justify-between h-[22px] shrink-0 border-t border-black/[0.06] dark:border-white/[0.06] bg-[#f6f6f6] dark:bg-[#2b2b2b] px-4 text-[11px] text-neutral-500 dark:text-neutral-500 select-none cursor-default">
+          <span>{files.length} item{files.length !== 1 ? "s" : ""}</span>
+          <span>94.12 GB available</span>
         </div>
       </section>
+
+      {/* ── Quick Look Overlay ──────────────────────────────── */}
+      <AnimatePresence>
+        {quickLookOpen && selectedFile && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.15 }}
+            className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/50 backdrop-blur-sm"
+            onClick={() => setQuickLookOpen(false)}
+          >
+            <motion.div
+              initial={{ scale: 0.92, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.92, opacity: 0 }}
+              transition={{ duration: 0.2, ease: [0.25, 1, 0.5, 1] }}
+              className="relative w-[75vw] max-w-[800px] h-[70vh] bg-white dark:bg-[#232323] rounded-xl shadow-[0_30px_80px_rgba(0,0,0,0.45)] border border-black/[0.08] dark:border-white/[0.08] overflow-hidden flex flex-col"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* QL Title bar */}
+              <div className="h-10 flex items-center justify-between px-4 bg-[#f6f6f6] dark:bg-[#2b2b2b] border-b border-black/[0.06] dark:border-white/[0.06] select-none shrink-0">
+                <button onClick={() => setQuickLookOpen(false)} className="p-1 rounded-full hover:bg-black/[0.06] dark:hover:bg-white/[0.08] text-neutral-500 transition-colors">
+                  <X className="w-4 h-4" />
+                </button>
+                <span className="text-[13px] font-medium text-neutral-700 dark:text-neutral-300 truncate max-w-[60%]">{selectedFile.name}</span>
+                <div className="w-8" />
+              </div>
+
+              {/* QL Content */}
+              <div className="flex-1 overflow-auto flex items-center justify-center p-8 bg-white dark:bg-[#1e1e1e]">
+                {(selectedFile.kind === "PDF" || selectedFile.previewData.kicker === "Resume" || selectedFile.previewData.kicker === "Education" || selectedFile.previewData.kicker === "Certificate") ? (
+                  <div className="w-full h-full max-w-[650px] bg-white rounded-lg p-10 text-neutral-800 shadow-sm overflow-y-auto">
+                    <h1 className="text-2xl font-bold border-b border-neutral-200 pb-3 text-center">{selectedFile.previewData.title}</h1>
+                    <p className="text-sm text-neutral-500 text-center mt-2">{selectedFile.previewData.subtitle}</p>
+                    <div className="mt-6 space-y-4 text-[14px] leading-relaxed">
+                      <p>{selectedFile.previewData.description}</p>
+                      {selectedFile.previewData.bullets && (
+                        <ul className="list-disc pl-5 space-y-1.5 text-neutral-600">
+                          {selectedFile.previewData.bullets.map((b, i) => <li key={i}>{b}</li>)}
+                        </ul>
+                      )}
+                    </div>
+                  </div>
+                ) : selectedFile.previewData.image ? (
+                  <div className="max-h-full max-w-full flex items-center justify-center">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={selectedFile.previewData.image}
+                      alt={selectedFile.name}
+                      className="max-h-[55vh] max-w-[65vw] object-contain rounded-lg shadow-lg"
+                      onError={(e) => { (e.target as HTMLImageElement).src = fallbackImage; }}
+                    />
+                  </div>
+                ) : (
+                  <div className="text-center text-neutral-400 dark:text-neutral-500">
+                    <FileIcon kind={selectedFile.kind} name={selectedFile.name} size="xl" />
+                    <p className="text-sm mt-4">No preview available</p>
+                  </div>
+                )}
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 };
-
-const PreviewPanel = ({ item, onClose }: { item: PreviewItem | null; onClose: () => void }) => (
-  <AnimatePresence>
-    {item && (
-      <motion.aside
-        initial={{ width: 0, opacity: 0 }}
-        animate={{ width: 300, opacity: 1 }}
-        exit={{ width: 0, opacity: 0 }}
-        transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-        className="h-full shrink-0 border-l border-neutral-200/50 dark:border-white/5 bg-neutral-50/50 dark:bg-neutral-900/40 backdrop-blur-md flex flex-col overflow-hidden shadow-[-10px_0_30px_rgba(0,0,0,0.05)] dark:shadow-none"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="p-4 pb-2 flex items-center justify-between border-b border-neutral-200/40 dark:border-white/5 bg-neutral-100/40 dark:bg-white/[0.02]">
-          <div className="text-[10px] font-bold uppercase tracking-wider text-neutral-500 dark:text-white/30">Information</div>
-          <button 
-            onClick={onClose} 
-            className="rounded-full p-1 text-neutral-500 dark:text-white/40 hover:bg-neutral-200 dark:hover:bg-white/10 hover:text-neutral-900 dark:hover:text-white transition"
-          >
-            <X className="h-3.5 w-3.5" />
-          </button>
-        </div>
-
-        <div className="flex-1 overflow-y-auto p-5 space-y-6">
-          {/* File large thumbnail */}
-          <div className="flex justify-center p-4 rounded-xl bg-neutral-200/30 dark:bg-white/[0.02] border border-neutral-200/50 dark:border-white/[0.04] aspect-video relative overflow-hidden">
-            {item.image ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img 
-                src={item.image} 
-                alt={item.title} 
-                className="max-h-full max-w-full object-contain drop-shadow-md rounded"
-                style={item.imageStyle}
-                onError={(e) => {
-                  (e.target as HTMLImageElement).src = fallbackImage;
-                }}
-              />
-            ) : (
-              <ImageIcon className="w-10 h-10 text-neutral-400" />
-            )}
-          </div>
-
-          {/* File details */}
-          <div className="space-y-4">
-            <div>
-              <div className="text-[10px] font-bold uppercase tracking-wider text-[#007aff] dark:text-sky-400">{item.kicker}</div>
-              <h2 className="text-xl font-bold leading-tight text-neutral-850 dark:text-white mt-1 break-words">{item.title}</h2>
-              <p className="text-xs font-semibold text-neutral-500 dark:text-white/50 mt-1">{item.subtitle}</p>
-            </div>
-
-            <div className="border-t border-neutral-200/60 dark:border-white/5 pt-4 space-y-2.5">
-              <div className="flex justify-between text-[11px]">
-                <span className="text-neutral-500 dark:text-white/40">Kind:</span>
-                <span className="font-medium text-neutral-800 dark:text-white/80">{item.kicker}</span>
-              </div>
-              {item.meta && (
-                <div className="flex justify-between text-[11px]">
-                  <span className="text-neutral-500 dark:text-white/40">Info:</span>
-                  <span className="font-medium text-neutral-800 dark:text-white/80 truncate max-w-[180px]">{item.meta}</span>
-                </div>
-              )}
-            </div>
-
-            <div className="border-t border-neutral-200/60 dark:border-white/5 pt-4">
-              <p className="text-[13px] leading-relaxed text-neutral-600 dark:text-neutral-350">{item.description}</p>
-            </div>
-
-            {item.bullets && (
-              <div className="border-t border-neutral-200/60 dark:border-white/5 pt-4 space-y-2">
-                <div className="text-[10px] font-bold uppercase tracking-wider text-neutral-500 dark:text-white/30">Highlights</div>
-                {item.bullets.map((bullet, idx) => (
-                  <div key={idx} className="flex items-start gap-2.5 text-[12px] leading-relaxed text-neutral-600 dark:text-neutral-350">
-                    <div className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#007aff]" />
-                    <span>{bullet}</span>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Action Panel */}
-        {item.actions && item.actions.length > 0 && (
-          <div className="p-4 border-t border-neutral-200/50 dark:border-white/5 bg-neutral-100/40 dark:bg-white/[0.02] flex flex-col gap-2">
-            {item.actions.map((action, idx) => {
-              const isPrimary = idx === 0;
-              return action.href ? (
-                <a
-                  key={action.label}
-                  href={action.href}
-                  download={action.download}
-                  target={action.href.startsWith("mailto:") || action.download ? undefined : "_blank"}
-                  rel="noreferrer"
-                  className={`flex items-center justify-center gap-1.5 rounded-lg py-2 text-[12px] font-medium shadow-sm transition ${
-                    isPrimary 
-                      ? "bg-[#007aff] hover:bg-blue-600 text-white" 
-                      : "bg-neutral-200 hover:bg-neutral-300 dark:bg-white/10 dark:hover:bg-white/15 text-neutral-800 dark:text-white"
-                  }`}
-                >
-                  <span>{action.label}</span>
-                  <ExternalLink className="h-3.5 w-3.5" />
-                </a>
-              ) : (
-                <button
-                  key={action.label}
-                  onClick={action.onClick}
-                  className="flex items-center justify-center gap-1.5 rounded-lg py-2 text-[12px] font-medium bg-neutral-200 hover:bg-neutral-300 dark:bg-white/10 dark:hover:bg-white/15 text-neutral-800 dark:text-white transition shadow-sm"
-                >
-                  <span>{action.label}</span>
-                  <LinkIcon className="h-3.5 w-3.5" />
-                </button>
-              );
-            })}
-          </div>
-        )}
-      </motion.aside>
-    )}
-  </AnimatePresence>
-);
 
 export default FinderApp;
