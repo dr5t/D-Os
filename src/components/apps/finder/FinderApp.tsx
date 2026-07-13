@@ -4,30 +4,22 @@ import React, { useState, useEffect, useCallback } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useWorkspaceStore } from "@/stores/workspace-store";
 import {
-  Award,
   ChevronLeft,
   ChevronRight,
   Code,
-  ExternalLink,
-  FileText,
   Folder,
-  GraduationCap,
   Grid,
   Image as ImageIcon,
-  Briefcase,
   Link as LinkIcon,
   List,
-  Mail,
   Search,
   User,
   X,
   Minus,
   Maximize2,
   HardDrive,
-  Clock,
   Columns,
   LayoutGrid,
-  Sparkles,
 } from "lucide-react";
 import {
   AMBASSADOR_ROLES,
@@ -68,15 +60,16 @@ interface VirtualFile {
 /* ─── Sidebar Config ────────────────────────────────────────── */
 
 const SIDEBAR_FAVORITES = [
-  { id: "recents", label: "Recents", icon: Clock },
-  { id: "about", label: "About Me", icon: User },
-  { id: "projects", label: "Projects", icon: Code },
-  { id: "experience", label: "Experience", icon: Briefcase },
-  { id: "skills", label: "Skills", icon: Sparkles },
-  { id: "certificates", label: "Certificates", icon: Award },
-  { id: "resume", label: "Resume", icon: FileText },
-  { id: "contact", label: "Contact", icon: Mail },
-  { id: "journey", label: "Journey", icon: GraduationCap },
+  { id: "recents", label: "Recents", emoji: "🕒" },
+  { id: "about", label: "About Me", emoji: "👋" },
+  { id: "projects", label: "Projects", emoji: "🚀" },
+  { id: "experience", label: "Experience", emoji: "💼" },
+  { id: "skills", label: "Skills", emoji: "🧠" },
+  { id: "certificates", label: "Certificates", emoji: "📜" },
+  { id: "achievements", label: "Achievements", emoji: "🏆" },
+  { id: "resume", label: "Resume", emoji: "📝" },
+  { id: "contact", label: "Contact", emoji: "✉️" },
+  { id: "journey", label: "Gallery", emoji: "📸" },
 ] as const;
 
 /* ─── Helpers ───────────────────────────────────────────────── */
@@ -154,7 +147,7 @@ const FileIcon: React.FC<{
   // Native macOS blue folder
   if (kind === "Folder") {
     return (
-      <div className={`${dims} flex items-center justify-center shrink-0`}>
+      <div className={`${dims} flex items-center justify-center shrink-0 drop-shadow-[0_4px_6px_rgba(0,0,0,0.15)] transition-transform`}>
         <svg viewBox="0 0 64 56" className={iconDims}>
           {/* Tab */}
           <path d="M4 8 L4 4 Q4 0 8 0 L22 0 Q26 0 28 4 L30 8" fill="#5AC8FA" />
@@ -162,6 +155,8 @@ const FileIcon: React.FC<{
           <rect x="0" y="8" width="64" height="44" rx="6" fill="url(#folderGrad)" />
           {/* Front face */}
           <rect x="0" y="20" width="64" height="32" rx="5" fill="url(#folderFront)" />
+          {/* Lip highlight */}
+          <path d="M0 20 Q0 20 64 20" stroke="rgba(255,255,255,0.4)" strokeWidth="1" />
           <defs>
             <linearGradient id="folderGrad" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor="#6DD5FA" />
@@ -555,17 +550,17 @@ export const FinderApp: React.FC = () => {
     <div className="flex h-full overflow-hidden text-[13px] text-neutral-800 dark:text-neutral-200 bg-[#f6f6f6] dark:bg-[#232323]" onClick={() => { setSelectedFile(null); setSearchExpanded(false); }}>
 
       {/* ── Sidebar ─────────────────────────────────────────── */}
-      <aside className="relative flex w-[200px] min-w-[200px] shrink-0 flex-col border-r border-black/[0.08] dark:border-white/[0.08] bg-[#f6f6f6]/80 dark:bg-[#2b2b2b]/80 backdrop-blur-2xl select-none">
+      <aside className="relative flex w-[260px] min-w-[260px] shrink-0 flex-col border-r border-black/[0.08] dark:border-white/[0.08] finder-sidebar select-none transition-all duration-300">
 
         {/* Traffic lights — positioned in sidebar top */}
-        <div className="h-[38px] flex items-center pl-[13px] gap-2 group/tl shrink-0">
-          <button onClick={(e) => { e.stopPropagation(); closeApp("finder"); }} className="w-3 h-3 rounded-full bg-[#ff5f57] border border-[#e0443e]/60 flex items-center justify-center cursor-default">
+        <div className="h-[52px] flex items-center pl-[18px] gap-[7.5px] group/tl shrink-0">
+          <button onClick={(e) => { e.stopPropagation(); closeApp("finder"); }} className="w-3 h-3 rounded-full bg-[#ff5f57] border border-[#e0443e]/60 flex items-center justify-center cursor-default shadow-sm transition-transform active:scale-90">
             <X className="w-[6px] h-[6px] opacity-0 group-hover/tl:opacity-100 text-[#4d0000] transition-opacity" />
           </button>
-          <button onClick={(e) => { e.stopPropagation(); minimizeApp("finder"); }} className="w-3 h-3 rounded-full bg-[#febc2e] border border-[#dea123]/60 flex items-center justify-center cursor-default">
+          <button onClick={(e) => { e.stopPropagation(); minimizeApp("finder"); }} className="w-3 h-3 rounded-full bg-[#febc2e] border border-[#dea123]/60 flex items-center justify-center cursor-default shadow-sm transition-transform active:scale-90">
             <Minus className="w-[6px] h-[6px] opacity-0 group-hover/tl:opacity-100 text-[#5a3d00] transition-opacity" />
           </button>
-          <button onClick={(e) => { e.stopPropagation(); maximizeApp("finder"); }} className="w-3 h-3 rounded-full bg-[#28c840] border border-[#1aab29]/60 flex items-center justify-center cursor-default">
+          <button onClick={(e) => { e.stopPropagation(); maximizeApp("finder"); }} className="w-3 h-3 rounded-full bg-[#28c840] border border-[#1aab29]/60 flex items-center justify-center cursor-default shadow-sm transition-transform active:scale-90">
             <Maximize2 className="w-[6px] h-[6px] opacity-0 group-hover/tl:opacity-100 text-[#0a4d00] transition-opacity" />
           </button>
         </div>
@@ -575,20 +570,19 @@ export const FinderApp: React.FC = () => {
           <div>
             <div className="px-2 pb-1.5 text-[11px] font-semibold text-neutral-400 dark:text-neutral-500 tracking-wide">Favorites</div>
             {SIDEBAR_FAVORITES.map((item) => {
-              const Icon = item.icon;
               const active = isActive(item.id, item.label);
               return (
                 <button
                   key={item.id}
                   onClick={(e) => { e.stopPropagation(); handleSidebarClick(item.id, item.label); }}
-                  className={`flex w-full items-center gap-2 rounded-md px-2 py-[5px] text-[13px] transition-colors cursor-default ${
+                  className={`flex w-full items-center gap-2.5 rounded-md px-2.5 py-1.5 text-[13.5px] transition-colors cursor-default ${
                     active
-                      ? "bg-black/[0.06] dark:bg-white/[0.08] font-medium text-neutral-900 dark:text-white"
-                      : "text-neutral-600 dark:text-neutral-400 hover:bg-black/[0.04] dark:hover:bg-white/[0.04]"
+                      ? "bg-[#007AFF]/[0.12] dark:bg-[#007AFF]/20 font-medium text-[#007AFF] dark:text-[#0a84ff]"
+                      : "text-neutral-700 dark:text-neutral-300 hover:bg-black/[0.05] dark:hover:bg-white/[0.06]"
                   }`}
                 >
-                  <Icon className={`w-[15px] h-[15px] shrink-0 ${active ? "text-[#007AFF]" : "text-[#8E8E93]"}`} strokeWidth={1.8} />
-                  <span className="truncate">{item.label}</span>
+                  <span className="text-[15px] leading-none shrink-0">{item.emoji}</span>
+                  <span className="truncate tracking-tight">{item.label}</span>
                 </button>
               );
             })}
@@ -599,10 +593,10 @@ export const FinderApp: React.FC = () => {
             <div className="px-2 pb-1.5 text-[11px] font-semibold text-neutral-400 dark:text-neutral-500 tracking-wide">Locations</div>
             <button
               onClick={(e) => { e.stopPropagation(); handleSidebarClick("macbook", ""); }}
-              className={`flex w-full items-center gap-2 rounded-md px-2 py-[5px] text-[13px] transition-colors cursor-default ${
+              className={`flex w-full items-center gap-2.5 rounded-md px-2.5 py-1.5 text-[13.5px] transition-colors cursor-default ${
                 isActive("macbook", "")
-                  ? "bg-black/[0.06] dark:bg-white/[0.08] font-medium text-neutral-900 dark:text-white"
-                  : "text-neutral-600 dark:text-neutral-400 hover:bg-black/[0.04] dark:hover:bg-white/[0.04]"
+                  ? "bg-[#007AFF]/[0.12] dark:bg-[#007AFF]/20 font-medium text-[#007AFF] dark:text-[#0a84ff]"
+                  : "text-neutral-700 dark:text-neutral-300 hover:bg-black/[0.05] dark:hover:bg-white/[0.06]"
               }`}
             >
               <HardDrive className={`w-[15px] h-[15px] shrink-0 ${isActive("macbook", "") ? "text-[#007AFF]" : "text-[#8E8E93]"}`} strokeWidth={1.8} />
@@ -615,8 +609,8 @@ export const FinderApp: React.FC = () => {
       {/* ── Main Area ───────────────────────────────────────── */}
       <section className="flex min-w-0 flex-1 flex-col overflow-hidden bg-white dark:bg-[#1e1e1e]">
 
-        {/* Toolbar — unified with titlebar, 38px */}
-        <div className="handle flex h-[38px] shrink-0 items-center justify-between border-b border-black/[0.08] dark:border-white/[0.06] bg-[#f6f6f6] dark:bg-[#2b2b2b] px-2.5 cursor-default select-none gap-2">
+        {/* Toolbar — unified with titlebar, 52px */}
+        <div className="handle flex h-[52px] shrink-0 items-center justify-between border-b border-black/[0.08] dark:border-white/[0.06] finder-toolbar px-4 cursor-default select-none gap-2">
 
           {/* Left: nav arrows */}
           <div className="flex items-center gap-0">
@@ -629,8 +623,10 @@ export const FinderApp: React.FC = () => {
           </div>
 
           {/* Center: folder name */}
-          <div className="flex-1 text-center text-[13px] font-semibold text-neutral-800 dark:text-neutral-200 truncate">
-            {folderName}
+          <div className="flex-1 flex justify-center items-center">
+            <span className="text-[14px] font-semibold text-neutral-800 dark:text-neutral-200 truncate tracking-tight drop-shadow-sm">
+              {folderName}
+            </span>
           </div>
 
           {/* Right: view mode + search */}
@@ -700,7 +696,7 @@ export const FinderApp: React.FC = () => {
               >
                 {/* Grid View */}
                 {viewMode === "grid" && (
-                  <div className="grid grid-cols-[repeat(auto-fill,minmax(90px,1fr))] gap-1 p-5">
+                  <div className="grid grid-cols-[repeat(auto-fill,minmax(104px,1fr))] gap-4 p-6">
                     {files.map((file) => {
                       const sel = selectedFile?.id === file.id;
                       return (
@@ -708,14 +704,14 @@ export const FinderApp: React.FC = () => {
                           key={file.id}
                           onClick={(e) => { e.stopPropagation(); setSelectedFile(file); }}
                           onDoubleClick={() => handleDoubleClick(file)}
-                          className="flex flex-col items-center gap-1 p-2 rounded-lg cursor-default select-none group"
+                          className="flex flex-col items-center gap-1.5 p-2 rounded-xl cursor-default select-none group transition-all duration-200 hover:scale-[1.04]"
                         >
-                          <div className={`p-1.5 rounded-lg transition-colors ${sel ? "bg-black/[0.06] dark:bg-white/[0.1]" : "group-hover:bg-black/[0.03] dark:group-hover:bg-white/[0.04]"}`}>
+                          <div className={`p-2 rounded-xl transition-all duration-200 ${sel ? "bg-black/5 dark:bg-white/10 scale-[0.98] shadow-inner" : "group-hover:bg-black/5 dark:group-hover:bg-white/[0.06] group-hover:shadow-[0_8px_16px_rgba(0,0,0,0.06)] dark:group-hover:shadow-[0_8px_16px_rgba(0,0,0,0.2)]"}`}>
                             <FileIcon kind={file.kind} name={file.name} iconUrl={file.iconUrl} size="lg" />
                           </div>
-                          <span className={`text-[11px] leading-tight text-center max-w-[84px] line-clamp-2 rounded px-1 py-[1px] ${
-                            sel ? "bg-[#007AFF] text-white" : "text-neutral-800 dark:text-neutral-200"
-                          }`}>
+                          <span className={`text-[12px] font-medium leading-tight text-center w-full line-clamp-2 rounded-[4px] px-1.5 py-[2px] transition-colors ${
+                            sel ? "bg-[#007AFF] text-white shadow-sm" : "text-neutral-800 dark:text-neutral-200"
+                          }`} style={{ textShadow: sel ? '0 1px 1px rgba(0,0,0,0.2)' : 'none' }}>
                             {file.name}
                           </span>
                         </div>
@@ -857,7 +853,7 @@ export const FinderApp: React.FC = () => {
         </div>
 
         {/* ── Status Bar (bottom) ─────────────────────────────── */}
-        <div className="flex items-center justify-between h-[22px] shrink-0 border-t border-black/[0.06] dark:border-white/[0.06] bg-[#f6f6f6] dark:bg-[#2b2b2b] px-4 text-[11px] text-neutral-500 dark:text-neutral-500 select-none cursor-default">
+        <div className="flex items-center justify-between h-[24px] shrink-0 border-t border-black/[0.06] dark:border-white/[0.06] finder-toolbar px-4 text-[11px] font-medium text-neutral-500 dark:text-neutral-400 select-none cursor-default">
           <span>{files.length} item{files.length !== 1 ? "s" : ""}</span>
           <span>94.12 GB available</span>
         </div>
@@ -883,7 +879,7 @@ export const FinderApp: React.FC = () => {
               onClick={(e) => e.stopPropagation()}
             >
               {/* QL Title bar */}
-              <div className="h-10 flex items-center justify-between px-4 bg-[#f6f6f6] dark:bg-[#2b2b2b] border-b border-black/[0.06] dark:border-white/[0.06] select-none shrink-0">
+              <div className="h-10 flex items-center justify-between px-4 finder-toolbar border-b border-black/[0.06] dark:border-white/[0.06] select-none shrink-0 z-10">
                 <button onClick={() => setQuickLookOpen(false)} className="p-1 rounded-full hover:bg-black/[0.06] dark:hover:bg-white/[0.08] text-neutral-500 transition-colors">
                   <X className="w-4 h-4" />
                 </button>

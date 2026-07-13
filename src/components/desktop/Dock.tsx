@@ -44,7 +44,7 @@ export const Dock: React.FC = () => {
   };
 
   const getDockClasses = () => {
-    const base = "flex items-end gap-2 px-[15px] pt-2 pb-3 rounded-[22px] dock-glass pointer-events-auto max-w-[calc(100vw-24px)] transition-all duration-300";
+    const base = "flex items-end gap-2 px-[15px] pt-2 pb-3 dock-glass pointer-events-auto max-w-[calc(100vw-24px)] transition-all duration-300";
     if (dockSize === "small") return base + " h-[60px]";
     if (dockSize === "large") return base + " h-[84px]";
     return base + " h-[72px]"; // medium
