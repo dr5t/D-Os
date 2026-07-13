@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { motion, useSpring, useTransform, MotionValue } from "framer-motion";
 import { AppID } from "@/types";
 import { useWorkspaceStore } from "@/stores/workspace-store";
@@ -37,8 +37,29 @@ const iconMap: Record<AppID, string> = {
 };
 
 export const DockItem: React.FC<DockItemProps> = ({ id, name, mouseX, dockSize, dockMagnification, dockShowRunning }) => {
-  const { openApps, focusedWindowId, openApp, dockBounceApp, setDockIconRect } = useWorkspaceStore();
+  const { openApps, focusedWindowId, openApp, closeApp, dockBounceApp, setDockIconRect } = useWorkspaceStore();
   const ref = useRef<HTMLDivElement>(null);
+  const [showMenu, setShowMenu] = useState(false);
+
+  // Handle right click
+  const handleContextMenu = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setShowMenu(true);
+  };
+
+  useEffect(() => {
+    const closeMenu = () => setShowMenu(false);
+    if (showMenu) {
+      window.addEventListener("click", closeMenu);
+      // Let it close if contextmenu happens elsewhere
+      window.addEventListener("contextmenu", closeMenu);
+    }
+    return () => {
+      window.removeEventListener("click", closeMenu);
+      window.removeEventListener("contextmenu", closeMenu);
+    };
+  }, [showMenu]);
 
   // Magnification animation using framer-motion and mouse coordinates
   const distance = useTransform(mouseX, (val) => {
@@ -96,7 +117,55 @@ export const DockItem: React.FC<DockItemProps> = ({ id, name, mouseX, dockSize, 
   const dims = getDimensions();
 
   return (
-    <div ref={ref} className="relative flex shrink-0 flex-col items-center justify-end group select-none transition-all duration-300" style={{ width: dims.containerW, height: dims.containerH }}>
+    <div 
+      ref={ref} 
+      className="relative flex shrink-0 flex-col items-center justify-end group select-none transition-all duration-300" 
+      style={{ width: dims.containerW, height: dims.containerH }}
+      onContextMenu={handleContextMenu}
+    >
+      {/* Context Menu */}
+      {showMenu && (
+        <div 
+          className="absolute bottom-full mb-3 left-1/2 -translate-x-1/2 w-40 bg-white/75 dark:bg-[#1e1e28]/85 backdrop-blur-2xl border border-neutral-200/50 dark:border-neutral-700/50 rounded-lg shadow-[0_10px_30px_rgba(0,0,0,0.3)] py-1 z-[100] text-neutral-800 dark:text-neutral-200 text-sm font-medium animate-in fade-in slide-in-from-bottom-2 duration-150"
+          onClick={(e) => e.stopPropagation()}
+        >
+          <div className="px-3 py-1.5 mb-1 border-b border-neutral-200/50 dark:border-neutral-700/50">
+            <span className="font-semibold text-[13px]">{name}</span>
+          </div>
+          <button
+            onClick={() => {
+              openApp(id);
+              setShowMenu(false);
+            }}
+            className="w-full text-left px-3 py-1 hover:bg-blue-500 hover:text-white transition-colors"
+          >
+            Open
+          </button>
+          {isRunning && id !== "trash" && (
+            <button
+              onClick={() => {
+                closeApp(id);
+                setShowMenu(false);
+              }}
+              className="w-full text-left px-3 py-1 hover:bg-blue-500 hover:text-white transition-colors"
+            >
+              Quit
+            </button>
+          )}
+          {id === "trash" && isTrashFull && (
+            <button
+              onClick={() => {
+                closeApp(id);
+                setShowMenu(false);
+              }}
+              className="w-full text-left px-3 py-1 hover:bg-blue-500 hover:text-white transition-colors"
+            >
+              Empty Trash
+            </button>
+          )}
+        </div>
+      )}
+
       {/* Tooltip */}
       <div className="absolute bottom-[64px] opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 transform translate-y-2 group-hover:translate-y-0 z-50">
         <div className="bg-neutral-950/72 text-white border border-white/18 backdrop-blur-xl text-[11px] font-semibold px-2.5 py-1 rounded-md shadow-lg whitespace-nowrap">
