@@ -4,6 +4,7 @@ import React, { useRef } from "react";
 import { motion, useMotionValue } from "framer-motion";
 import { DockItem } from "./DockItem";
 import { AppID } from "@/types";
+import { useWorkspaceStore } from "@/stores/workspace-store";
 
 interface DockAppInfo {
   id: AppID;
