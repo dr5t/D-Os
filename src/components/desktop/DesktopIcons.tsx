@@ -235,7 +235,7 @@ const DesktopIcon = ({
     >
       <div className={`relative h-14 w-14 transition-all duration-100 ${selected ? "brightness-[0.7]" : ""}`}>
         <Image 
-          src={icon.appId === "journey" ? "/avatar.png" : `/icons/${icon.iconName}.png`} 
+          src={icon.appId === "journey" ? "/login-icon.jpeg" : `/icons/${icon.iconName}.png`} 
           alt={icon.label} 
           fill 
           sizes="56px" 

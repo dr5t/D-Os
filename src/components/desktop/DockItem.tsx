@@ -134,7 +134,7 @@ export const DockItem: React.FC<DockItemProps> = ({ id, name, mouseX, dockSize, 
         ) : (
           <div className="w-full h-full relative">
             <Image
-              src={id === "journey" ? "/avatar.png" : `/icons/${imageName}.png`}
+              src={id === "journey" ? "/login-icon.jpeg" : `/icons/${imageName}.png`}
               alt={name}
               fill
               sizes="70px"

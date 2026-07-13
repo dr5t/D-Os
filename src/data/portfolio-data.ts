@@ -10,7 +10,7 @@ export const PERSONAL_INFO = {
   name: "Shaurya Tiwari",
   title: "Dr-D",
   subtitle: "Google Gemini Campus Ambassador | Full Stack Developer",
-  avatar: "/avatar.png", // Or we can use custom icons or initial "S" / "D"
+  avatar: "/login-icon.jpeg", // Or we can use custom icons or initial "S" / "D"
   email: "tiwarishaurya395@gmail.com",
   phone: "+91 XXXXXXXXXX",
   address: "Dehradun, Uttarakhand, India",
