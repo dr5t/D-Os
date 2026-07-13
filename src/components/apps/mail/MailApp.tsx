@@ -98,7 +98,7 @@ export const MailApp: React.FC = () => {
         alert("Error sending email: " + result.message);
         setSending(false);
       }
-    } catch (error) {
+    } catch {
       alert("Error sending email.");
       setSending(false);
     }
