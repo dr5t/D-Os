@@ -32,7 +32,8 @@ const iconMap: Record<AppID, string> = {
   spotify: "spotify",
   discord: "discord",
   twitter: "twitter",
-  trash: "trash"
+  trash: "trash",
+  journey: "imessage"
 };
 
 export const DockItem: React.FC<DockItemProps> = ({ id, name, mouseX, dockSize, dockMagnification, dockShowRunning }) => {

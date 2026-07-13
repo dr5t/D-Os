@@ -149,10 +149,19 @@ export const APPS_REGISTRY: Record<AppID, AppMetadata> = {
   trash: {
     id: "trash",
     name: "Trash",
-    defaultWidth: 500,
-    defaultHeight: 350,
-    minWidth: 400,
-    minHeight: 250,
+    defaultWidth: 800,
+    defaultHeight: 500,
+    minWidth: 500,
+    minHeight: 350,
+    resizable: true
+  },
+  journey: {
+    id: "journey",
+    name: "My Journey",
+    defaultWidth: 950,
+    defaultHeight: 650,
+    minWidth: 700,
+    minHeight: 500,
     resizable: true
   }
 };

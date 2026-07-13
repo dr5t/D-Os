@@ -2,9 +2,246 @@
 
 import React, { useState } from "react";
 import { PROJECTS } from "@/data/portfolio-data";
-import { ExternalLink, Monitor, Code } from "lucide-react";
+import { ExternalLink, Monitor, Code, ArrowLeft, Layers, Target, Flag, Rocket, Server, Database, Globe } from "lucide-react";
 import { GithubIcon } from "@/components/icons/BrandIcons";
 import { motion, AnimatePresence } from "framer-motion";
+
+// Project Case Study View Component
+const ProjectCaseStudy: React.FC<{ proj: typeof PROJECTS[0], onBack: () => void }> = ({ proj, onBack }) => {
+  const [activeTab, setActiveTab] = useState<"overview" | "architecture">("overview");
+
+  return (
+    <motion.div 
+      initial={{ opacity: 0, x: 20 }}
+      animate={{ opacity: 1, x: 0 }}
+      exit={{ opacity: 0, x: -20 }}
+      className="absolute inset-0 bg-white dark:bg-[#1a1a24] z-20 flex flex-col"
+    >
+      {/* Top Header */}
+      <div className="h-14 border-b border-neutral-200 dark:border-neutral-800 flex items-center px-4 justify-between bg-neutral-50 dark:bg-neutral-900/50 shrink-0">
+        <div className="flex items-center gap-3">
+          <button 
+            onClick={onBack}
+            className="p-1.5 hover:bg-neutral-200 dark:hover:bg-neutral-800 rounded-md transition-colors"
+          >
+            <ArrowLeft className="w-4 h-4" />
+          </button>
+          <div>
+            <h2 className="font-bold text-sm leading-tight">{proj.title}</h2>
+            <p className="text-[10px] text-neutral-500 font-medium">Case Study</p>
+          </div>
+        </div>
+        
+        {/* Tabs */}
+        <div className="flex bg-neutral-200/50 dark:bg-neutral-800/50 p-1 rounded-lg">
+          <button 
+            onClick={() => setActiveTab("overview")}
+            className={`px-3 py-1 rounded-md text-[11px] font-semibold transition-all ${activeTab === "overview" ? "bg-white dark:bg-neutral-700 shadow-sm" : "opacity-70 hover:opacity-100"}`}
+          >
+            Overview
+          </button>
+          {proj.architecture && (
+            <button 
+              onClick={() => setActiveTab("architecture")}
+              className={`px-3 py-1 rounded-md text-[11px] font-semibold transition-all ${activeTab === "architecture" ? "bg-white dark:bg-neutral-700 shadow-sm" : "opacity-70 hover:opacity-100"}`}
+            >
+              Architecture
+            </button>
+          )}
+        </div>
+        
+        <div className="flex items-center gap-2">
+           <a href={proj.github} target="_blank" rel="noreferrer" className="p-1.5 hover:bg-neutral-200 dark:hover:bg-neutral-800 rounded-md transition-colors">
+            <GithubIcon className="w-4 h-4" />
+          </a>
+          <a href={proj.link} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-md transition-colors text-[11px] font-bold">
+            <span>View Live</span>
+            <ExternalLink className="w-3 h-3" />
+          </a>
+        </div>
+      </div>
+
+      {/* Scrollable Content */}
+      <div className="flex-1 overflow-y-auto p-8">
+        <div className="max-w-3xl mx-auto space-y-12 pb-12">
+          
+          {activeTab === "overview" && (
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-12">
+              
+              {/* Header */}
+              <div className="space-y-4">
+                <div className="w-16 h-16 bg-gradient-to-br from-indigo-500/20 to-pink-500/20 rounded-2xl flex items-center justify-center border border-indigo-500/20">
+                  <Code className="w-8 h-8 text-indigo-500" />
+                </div>
+                <h1 className="text-3xl font-extrabold tracking-tight">{proj.title}</h1>
+                <p className="text-lg text-neutral-500 dark:text-neutral-400 font-medium leading-relaxed">
+                  {proj.description}
+                </p>
+                <div className="flex flex-wrap gap-2 pt-2">
+                  {proj.techStack?.map(tech => (
+                    <span key={tech} className="px-2.5 py-1 bg-neutral-100 dark:bg-neutral-800 rounded-md text-[11px] font-bold text-neutral-600 dark:text-neutral-300">
+                      {tech}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              {/* Case Study Sections */}
+              {proj.businessGoal && (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                  <div className="space-y-3">
+                    <div className="flex items-center gap-2 text-indigo-500">
+                      <Target className="w-4 h-4" />
+                      <h3 className="font-bold text-sm uppercase tracking-wider">Business Goal</h3>
+                    </div>
+                    <p className="text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">
+                      {proj.businessGoal}
+                    </p>
+                  </div>
+                  <div className="space-y-3">
+                    <div className="flex items-center gap-2 text-pink-500">
+                      <Flag className="w-4 h-4" />
+                      <h3 className="font-bold text-sm uppercase tracking-wider">User Problem</h3>
+                    </div>
+                    <p className="text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">
+                      {proj.userProblem}
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              {proj.strategy && (
+                <div className="space-y-3 p-6 bg-neutral-50 dark:bg-neutral-900 rounded-xl border border-neutral-200 dark:border-neutral-800">
+                  <h3 className="font-bold text-sm uppercase tracking-wider text-neutral-800 dark:text-neutral-200">Strategy & Implementation</h3>
+                  <p className="text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">
+                    <strong>Strategy:</strong> {proj.strategy}
+                  </p>
+                  <p className="text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">
+                    <strong>Implementation:</strong> {proj.implementation}
+                  </p>
+                </div>
+              )}
+
+              {proj.obstacles && (
+                <div className="space-y-3">
+                  <h3 className="font-bold text-sm uppercase tracking-wider text-red-500">Obstacles & Solutions</h3>
+                  <p className="text-sm leading-relaxed text-neutral-600 dark:text-neutral-300 pl-4 border-l-2 border-red-500/30">
+                    {proj.obstacles}
+                  </p>
+                </div>
+              )}
+
+              {proj.results && (
+                <div className="space-y-3 p-6 bg-emerald-50 dark:bg-emerald-900/10 rounded-xl border border-emerald-200 dark:border-emerald-900/30">
+                  <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400">
+                    <Rocket className="w-4 h-4" />
+                    <h3 className="font-bold text-sm uppercase tracking-wider">Results</h3>
+                  </div>
+                  <p className="text-sm leading-relaxed text-emerald-800 dark:text-emerald-200 font-medium">
+                    {proj.results}
+                  </p>
+                </div>
+              )}
+
+            </motion.div>
+          )}
+
+          {activeTab === "architecture" && proj.architecture && (
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-12">
+              <div className="space-y-2">
+                <h2 className="text-2xl font-bold">System Architecture</h2>
+                <p className="text-neutral-500">High-level component interactions and technology stack.</p>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                
+                {/* Frontend */}
+                {proj.architecture.frontend && (
+                  <div className="p-5 rounded-xl border border-blue-200 dark:border-blue-900/50 bg-blue-50 dark:bg-blue-950/20">
+                    <div className="flex items-center gap-2 mb-4 text-blue-600 dark:text-blue-400">
+                      <Monitor className="w-5 h-5" />
+                      <h3 className="font-bold">Frontend / Client</h3>
+                    </div>
+                    <ul className="space-y-2">
+                      {proj.architecture.frontend.map(item => (
+                        <li key={item} className="text-sm font-medium flex items-center gap-2">
+                          <div className="w-1.5 h-1.5 rounded-full bg-blue-500" />
+                          {item}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                {/* Backend */}
+                {proj.architecture.backend && (
+                  <div className="p-5 rounded-xl border border-emerald-200 dark:border-emerald-900/50 bg-emerald-50 dark:bg-emerald-950/20">
+                    <div className="flex items-center gap-2 mb-4 text-emerald-600 dark:text-emerald-400">
+                      <Server className="w-5 h-5" />
+                      <h3 className="font-bold">Backend / API</h3>
+                    </div>
+                    <ul className="space-y-2">
+                      {proj.architecture.backend.map(item => (
+                        <li key={item} className="text-sm font-medium flex items-center gap-2">
+                          <div className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                          {item}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                {/* Database */}
+                {proj.architecture.database && (
+                  <div className="p-5 rounded-xl border border-orange-200 dark:border-orange-900/50 bg-orange-50 dark:bg-orange-950/20">
+                    <div className="flex items-center gap-2 mb-4 text-orange-600 dark:text-orange-400">
+                      <Database className="w-5 h-5" />
+                      <h3 className="font-bold">Data Layer</h3>
+                    </div>
+                    <ul className="space-y-2">
+                      {proj.architecture.database.map(item => (
+                        <li key={item} className="text-sm font-medium flex items-center gap-2">
+                          <div className="w-1.5 h-1.5 rounded-full bg-orange-500" />
+                          {item}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                {/* External APIs / Deployment */}
+                {(proj.architecture.externalAPIs || proj.architecture.deployment) && (
+                  <div className="p-5 rounded-xl border border-purple-200 dark:border-purple-900/50 bg-purple-50 dark:bg-purple-950/20">
+                    <div className="flex items-center gap-2 mb-4 text-purple-600 dark:text-purple-400">
+                      <Globe className="w-5 h-5" />
+                      <h3 className="font-bold">Integrations & Infra</h3>
+                    </div>
+                    <ul className="space-y-2">
+                      {proj.architecture.externalAPIs?.map(item => (
+                        <li key={item} className="text-sm font-medium flex items-center gap-2">
+                          <div className="w-1.5 h-1.5 rounded-full bg-purple-500" />
+                          {item}
+                        </li>
+                      ))}
+                      {proj.architecture.deployment?.map(item => (
+                        <li key={item} className="text-sm font-medium flex items-center gap-2 text-purple-700 dark:text-purple-300">
+                          <Layers className="w-3.5 h-3.5" />
+                          {item}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+              </div>
+            </motion.div>
+          )}
+
+        </div>
+      </div>
+    </motion.div>
+  );
+};
 
 export const ProjectsApp: React.FC = () => {
   const [selectedProj, setSelectedProj] = useState<typeof PROJECTS[0] | null>(null);
@@ -101,77 +338,13 @@ export const ProjectsApp: React.FC = () => {
         </div>
       </div>
 
-      {/* Details drawer Overlay */}
+      {/* Full Screen Details View */}
       <AnimatePresence>
         {selectedProj && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setSelectedProj(null)}
-            className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 cursor-default pointer-events-auto"
-          >
-            <motion.div
-              initial={{ scale: 0.9, y: 20 }}
-              animate={{ scale: 1, y: 0 }}
-              exit={{ scale: 0.9, y: 20 }}
-              onClick={(e) => e.stopPropagation()}
-              className="bg-white dark:bg-[#1a1a24] border border-neutral-200 dark:border-neutral-800 w-full max-w-md rounded-2xl overflow-hidden shadow-2xl p-5 text-neutral-800 dark:text-neutral-200 flex flex-col gap-4 text-xs font-semibold"
-            >
-              <div className="flex justify-between items-start gap-4">
-                <div className="flex items-center gap-3">
-                  <div className="p-2 bg-indigo-500/10 rounded-lg text-indigo-500">
-                    <Code className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <h3 className="font-bold text-base leading-none">{selectedProj.title}</h3>
-                    <p className="text-[10px] font-semibold text-indigo-500 mt-1.5 uppercase tracking-wide">
-                      {selectedProj.techStack?.join(" • ") ?? "Tech Stack"}
-                    </p>
-                  </div>
-                </div>
-                <button
-                  onClick={() => setSelectedProj(null)}
-                  className="px-2.5 py-1.5 rounded-lg bg-neutral-200 dark:bg-neutral-800 hover:bg-neutral-300 dark:hover:bg-neutral-700 cursor-pointer"
-                >
-                  Close
-                </button>
-              </div>
-
-              <div className="border-t border-neutral-200/50 dark:border-neutral-800/40 pt-3 flex flex-col gap-3">
-                <div>
-                  <h4 className="text-[10px] uppercase font-bold text-neutral-400 mb-1">Detailed Description</h4>
-                  <p className="text-xs font-medium leading-relaxed opacity-90">
-                    {selectedProj.details ?? selectedProj.description}
-                  </p>
-                </div>
-
-                <div className="flex flex-col gap-1.5 mt-2">
-                  <h4 className="text-[10px] uppercase font-bold text-neutral-400 mb-1">Actions</h4>
-                  <div className="flex gap-2">
-                    <a
-                      href={selectedProj.github}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="flex-1 py-2 bg-neutral-200 dark:bg-neutral-800 hover:bg-neutral-300 dark:hover:bg-neutral-700 rounded-lg flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
-                    >
-                      <GithubIcon className="w-3.5 h-3.5" />
-                      <span>Code Repository</span>
-                    </a>
-                    <a
-                      href={selectedProj.link}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="flex-1 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
-                    >
-                      <span>Launch App</span>
-                      <ExternalLink className="w-3 h-3" />
-                    </a>
-                  </div>
-                </div>
-              </div>
-            </motion.div>
-          </motion.div>
+          <ProjectCaseStudy 
+            proj={selectedProj} 
+            onBack={() => setSelectedProj(null)} 
+          />
         )}
       </AnimatePresence>
     </div>

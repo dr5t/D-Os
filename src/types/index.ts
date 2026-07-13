@@ -14,7 +14,8 @@ export type AppID =
   | "twitter"
   | "settings"
   | "spotify"
-  | "trash";
+  | "trash"
+  | "journey";
 
 export interface WindowPosition {
   x: number;
@@ -69,6 +70,23 @@ export interface PortfolioProject {
   techStack?: string[];
   github?: string;
   isFeatured?: boolean;
+  
+  // Case Study Fields
+  businessGoal?: string;
+  userProblem?: string;
+  strategy?: string;
+  implementation?: string;
+  obstacles?: string;
+  results?: string;
+  
+  // Architecture Diagram Nodes
+  architecture?: {
+    frontend?: string[];
+    backend?: string[];
+    database?: string[];
+    externalAPIs?: string[];
+    deployment?: string[];
+  };
 }
 
 export interface SkillItem {

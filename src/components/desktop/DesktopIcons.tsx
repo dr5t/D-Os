@@ -18,6 +18,7 @@ interface DesktopIconInfo {
 const STORAGE_KEY = "portfolio-desktop-icon-positions";
 const icons: DesktopIconInfo[] = [
   { key: "finder", label: "Finder", appId: "finder", section: "recents", iconName: "finder" },
+  { key: "journey", label: "My Journey", appId: "journey", iconName: "safari" }, // or a custom icon later
   { key: "projects", label: "Projects", appId: "projects", iconName: "vscode" },
   { key: "terminal", label: "Terminal", appId: "terminal", iconName: "terminal" },
   { key: "resume", label: "My Resume", appId: "finder", section: "resume", iconName: "notes" },

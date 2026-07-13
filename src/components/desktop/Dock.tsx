@@ -18,6 +18,7 @@ export const Dock: React.FC = () => {
 
   const apps: DockAppInfo[] = [
     { id: "finder", name: "Finder" },
+    { id: "journey", name: "My Journey" },
     { id: "projects", name: "Projects" },
     { id: "photos", name: "Photos" },
     { id: "terminal", name: "Terminal" },

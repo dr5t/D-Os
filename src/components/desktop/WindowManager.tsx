@@ -14,6 +14,7 @@ import { CalendarApp } from "../apps/calendar/CalendarApp";
 import { ContactsApp } from "../apps/contacts/ContactsApp";
 import { SettingsApp } from "../apps/settings/SettingsApp";
 import { TrashApp } from "../apps/trash/TrashApp";
+import { JourneyApp } from "../apps/journey/JourneyApp";
 import { GitHubApp } from "../apps/socials/GitHubApp";
 import { LinkedInApp } from "../apps/socials/LinkedInApp";
 import { InstagramApp } from "../apps/socials/InstagramApp";
@@ -58,6 +59,8 @@ export const WindowManager: React.FC = () => {
         return <SpotifyApp />;
       case "trash":
         return <TrashApp />;
+      case "journey":
+        return <JourneyApp />;
       default:
         return <div className="p-4">App not found</div>;
     }
