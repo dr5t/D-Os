@@ -45,17 +45,22 @@ export const DockItem: React.FC<DockItemProps> = ({ id, name, mouseX, dockSize, 
   const handleContextMenu = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
+    window.dispatchEvent(new Event("close-dock-menus"));
     setShowMenu(true);
   };
 
   useEffect(() => {
     const closeMenu = () => setShowMenu(false);
+    
+    window.addEventListener("close-dock-menus", closeMenu);
+
     if (showMenu) {
       window.addEventListener("click", closeMenu);
       // Let it close if contextmenu happens elsewhere
       window.addEventListener("contextmenu", closeMenu);
     }
     return () => {
+      window.removeEventListener("close-dock-menus", closeMenu);
       window.removeEventListener("click", closeMenu);
       window.removeEventListener("contextmenu", closeMenu);
     };

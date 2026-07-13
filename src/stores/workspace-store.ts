@@ -258,8 +258,16 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
         screenHeight = window.innerHeight;
       }
       
-      const defaultX = Math.max(50, (screenWidth - appMeta.defaultWidth) / 2 + (windows.length * 20) % 100);
-      const defaultY = Math.max(50, (screenHeight - appMeta.defaultHeight) / 2 + (windows.length * 20) % 100);
+      // Calculate dynamic sizing for JourneyApp
+      let initWidth = appMeta.defaultWidth;
+      let initHeight = appMeta.defaultHeight;
+      if (id === "journey" && typeof window !== "undefined") {
+        initWidth = Math.round(window.innerWidth * 0.85);
+        initHeight = Math.round(window.innerHeight * 0.80);
+      }
+
+      const defaultX = Math.max(50, (screenWidth - initWidth) / 2 + (windows.length * 20) % 100);
+      const defaultY = Math.max(50, (screenHeight - initHeight) / 2 + (windows.length * 20) % 100);
       
       const newWindow: AppWindow = {
         id,
@@ -268,7 +276,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
         isMinimized: false,
         isMaximized: false,
         position: { x: defaultX, y: defaultY },
-        size: { width: appMeta.defaultWidth, height: appMeta.defaultHeight },
+        size: { width: initWidth, height: initHeight },
         zIndex: maxZIndex + 1,
         animationSource
       };
