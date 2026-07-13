@@ -4,7 +4,6 @@ import React, { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useWorkspaceStore } from "@/stores/workspace-store";
 import Image from "next/image";
-import { cleanupStartupSound, playStartupSound } from "@/lib/startup-audio";
 
 export const BootScreen: React.FC = () => {
   const setPhase = useWorkspaceStore((state) => state.setPhase);
@@ -13,7 +12,6 @@ export const BootScreen: React.FC = () => {
 
   useEffect(() => {
     let timer: NodeJS.Timeout;
-    void playStartupSound();
     
     const initDelay = setTimeout(() => {
       const duration = 4000;
@@ -37,7 +35,6 @@ export const BootScreen: React.FC = () => {
     return () => {
       clearTimeout(initDelay);
       if (timer) clearInterval(timer);
-      cleanupStartupSound();
     };
   }, [setPhase]);
 

@@ -1,14 +1,9 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { useWorkspaceStore } from "@/stores/workspace-store";
-import { BootScreen } from "@/components/boot/BootScreen";
-import { LockScreen } from "@/components/lock/LockScreen";
-import { Desktop } from "@/components/desktop/Desktop";
-import { ShutdownScreen } from "@/components/boot/ShutdownScreen";
+import { BootManager } from "@/components/boot/BootManager";
 
 export default function Home() {
-  const phase = useWorkspaceStore((state) => state.phase);
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -23,15 +18,7 @@ export default function Home() {
 
   return (
     <main className="w-full h-screen overflow-hidden bg-black select-none">
-      {phase === "boot" && <BootScreen />}
-      {phase === "lock" && <LockScreen />}
-      {phase === "desktop" && <Desktop />}
-      {phase === "shutdown" && (
-        <>
-          <Desktop />
-          <ShutdownScreen />
-        </>
-      )}
+      <BootManager />
     </main>
   );
 }
