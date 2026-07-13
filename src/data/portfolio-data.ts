@@ -204,7 +204,7 @@ export const EXPERIENCE: ExperienceItem[] = [
     company: "IIT Roorkee",
     date: "Recent",
     description: "Participated in a design-focused hackathon by Comet, organizing and architecting modern UI/UX workflows.",
-    icon: "/brands/techfest-modified.png"
+    icon: "https://upload.wikimedia.org/wikipedia/en/6/6f/Indian_Institute_of_Technology_Roorkee_logo.png"
   },
   {
     title: "Student of B.Sc Information Technology",
