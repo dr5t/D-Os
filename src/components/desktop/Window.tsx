@@ -172,11 +172,15 @@ export const Window: React.FC<WindowProps> = ({ id, title, children, mcTransform
         width: isMaximized ? "100vw" : width,
         height: isMaximized ? "calc(100vh - 28px - 70px)" : height,
       }}
-      className={`flex flex-col bg-white/70 dark:bg-[rgba(30,30,35,0.55)] backdrop-blur-[40px] ${
-        isFocused 
-          ? "shadow-[inset_0_0_0_1px_rgba(255,255,255,0.12),0_0_0_1px_rgba(255,255,255,0.08),0_25px_80px_rgba(0,0,0,0.45)]" 
-          : "shadow-[inset_0_0_0_1px_rgba(255,255,255,0.12),0_0_0_1px_rgba(255,255,255,0.08),0_18px_45px_rgba(0,0,0,0.24)]"
-      } rounded-xl overflow-hidden select-none transition-all duration-200 hover:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.12),0_0_0_1px_rgba(255,255,255,0.08),0_28px_66px_rgba(0,0,0,0.38)]`}
+      className={`flex flex-col ${
+        id === "finder"
+          ? "bg-[rgba(16,24,40,0.45)] backdrop-blur-[40px] shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_30px_80px_rgba(0,0,0,0.45)] border border-white/12 rounded-[18px] saturate-[1.8]"
+          : `bg-white/70 dark:bg-[rgba(30,30,35,0.55)] backdrop-blur-[40px] ${
+              isFocused 
+                ? "shadow-[inset_0_0_0_1px_rgba(255,255,255,0.12),0_0_0_1px_rgba(255,255,255,0.08),0_25px_80px_rgba(0,0,0,0.45)]" 
+                : "shadow-[inset_0_0_0_1px_rgba(255,255,255,0.12),0_0_0_1px_rgba(255,255,255,0.08),0_18px_45px_rgba(0,0,0,0.24)]"
+            } rounded-xl hover:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.12),0_0_0_1px_rgba(255,255,255,0.08),0_28px_66px_rgba(0,0,0,0.38)]`
+      } overflow-hidden select-none transition-all duration-200`}
       onClick={() => {
         if (missionControlOpen) setMissionControlOpen(false);
         focusApp(id);

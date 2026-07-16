@@ -159,6 +159,24 @@ const persistDesktopSettings = (settings: Partial<DesktopSettings>) => {
   } catch {}
 };
 
+const windowStatesStorageKey = "portfolio-window-states";
+
+const readWindowStates = () => {
+  if (typeof window === "undefined") return {};
+  try {
+    const raw = window.localStorage.getItem(windowStatesStorageKey);
+    if (raw) return JSON.parse(raw);
+  } catch {}
+  return {};
+};
+
+const persistWindowStates = (states: Record<string, { position?: { x: number; y: number }; size?: { width: number; height: number } }>) => {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(windowStatesStorageKey, JSON.stringify(states));
+  } catch {}
+};
+
 const initialDesktopSettings = readDesktopSettings();
 
 export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
@@ -265,9 +283,28 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
         initWidth = Math.round(window.innerWidth * 0.85);
         initHeight = Math.round(window.innerHeight * 0.80);
       }
+      
+      const states = readWindowStates();
+      if (states[id] && states[id].size) {
+        initWidth = states[id].size.width;
+        initHeight = states[id].size.height;
+      }
+      
+      // Keep it strictly inside the viewport boundaries
+      initWidth = Math.min(initWidth, screenWidth - 40);
+      initHeight = Math.min(initHeight, screenHeight - 60);
 
-      const defaultX = Math.max(50, (screenWidth - initWidth) / 2 + (windows.length * 20) % 100);
-      const defaultY = Math.max(50, (screenHeight - initHeight) / 2 + (windows.length * 20) % 100);
+      let defaultX = Math.max(0, (screenWidth - initWidth) / 2);
+      let defaultY = Math.max(30, (screenHeight - initHeight) / 2);
+      
+      if (states[id] && states[id].position) {
+        defaultX = states[id].position.x;
+        defaultY = states[id].position.y;
+      }
+      
+      // Ensure the window is fully visible on screen
+      defaultX = Math.max(0, Math.min(defaultX, screenWidth - initWidth));
+      defaultY = Math.max(30, Math.min(defaultY, screenHeight - initHeight));
       
       const newWindow: AppWindow = {
         id,
@@ -399,6 +436,11 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
     );
     
     set({ windows: updatedWindows });
+    
+    const states = readWindowStates();
+    if (!states[id]) states[id] = {};
+    states[id].position = position;
+    persistWindowStates(states);
   },
   
   updateWindowSize: (id, size) => {
@@ -409,6 +451,11 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
     );
     
     set({ windows: updatedWindows });
+    
+    const states = readWindowStates();
+    if (!states[id]) states[id] = {};
+    states[id].size = size;
+    persistWindowStates(states);
   },
   setDockIconRect: (id, rect) => set((state) => ({
     dockIconRects: { ...state.dockIconRects, [id]: rect }
