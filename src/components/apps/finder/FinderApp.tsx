@@ -952,6 +952,7 @@ export const FinderApp: React.FC = () => {
 
                     {selectedFile.previewData.image && (
                       <div className="mb-12 rounded-xl overflow-hidden shadow-lg border border-black/5 dark:border-white/5">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img src={selectedFile.previewData.image} alt="Hero" className="w-full h-auto object-cover" onError={(e) => { (e.target as HTMLImageElement).src = fallbackImage; }} />
                       </div>
                     )}
