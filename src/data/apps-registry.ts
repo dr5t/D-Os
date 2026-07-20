@@ -198,8 +198,8 @@ export const APPS_REGISTRY: Partial<Record<AppID, AppMetadata>> = {
     name: "Journey",
     defaultWidth: 900,
     defaultHeight: 650,
-    minWidth: 600,
-    minHeight: 450,
+    minWidth: 700,
+    minHeight: 500,
     resizable: true,
     hideTitleBar: true
   },
@@ -212,6 +212,15 @@ export const APPS_REGISTRY: Partial<Record<AppID, AppMetadata>> = {
     minHeight: 380,
     resizable: false,
     hideTitleBar: true
+  },
+  photos: {
+    id: "photos",
+    name: "Photos",
+    defaultWidth: 1080,
+    defaultHeight: 720,
+    minWidth: 800,
+    minHeight: 600,
+    resizable: true
   },
   "portfolio-os": {
     id: "portfolio-os",

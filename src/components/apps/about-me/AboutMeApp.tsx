@@ -35,7 +35,7 @@ export const AboutMeApp = () => {
         <div className="w-[60px]" />
       </div>
 
-      <div className="flex flex-1 overflow-hidden">
+      <div className="flex flex-1 min-w-0 overflow-hidden">
         {/* Sidebar */}
         <div className="w-[220px] bg-[#f5f5f5] dark:bg-[#252526] border-r border-black/5 dark:border-white/5 p-3 flex flex-col gap-1">
           <div className="flex flex-col items-center py-6 px-2 mb-2">
@@ -74,7 +74,7 @@ export const AboutMeApp = () => {
         </div>
 
         {/* Main Content */}
-        <div className="flex-1 overflow-y-auto p-8 custom-scrollbar bg-white dark:bg-[#1e1e1e]">
+        <div className="flex-1 min-w-0 overflow-y-auto p-8 custom-scrollbar bg-white dark:bg-[#1e1e1e]">
           <div className="max-w-2xl mx-auto">
             {activeTab === "profile" && (
               <div className="space-y-8 animate-in fade-in slide-in-from-bottom-2 duration-300">

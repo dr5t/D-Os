@@ -142,7 +142,7 @@ const initialDesktopSettings = readDesktopSettings();
 
 const windowStatesStorageKey = "portfolio-window-states";
 
-type WindowStateData = { size?: { width: number; height: number }; position?: { x: number; y: number } };
+type WindowStateData = { size?: { width: number; height: number }; position?: { x: number; y: number }; isMaximized?: boolean; };
 
 const readWindowStates = (): Record<string, WindowStateData> => {
   if (typeof window === "undefined") return {};
@@ -280,22 +280,35 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
 
       let defaultX = Math.max(0, (screenWidth - initWidth) / 2);
       let defaultY = Math.max(30, (screenHeight - initHeight) / 2);
+      let initMaximized = false;
       
       if (states[id] && states[id].position) {
         defaultX = states[id].position.x;
         defaultY = states[id].position.y;
+      } else if (openApps.length > 0) {
+        const topmostWindow = windows.reduce((prev, current) => {
+          return (prev.zIndex > current.zIndex) ? prev : current;
+        });
+        if (topmostWindow && topmostWindow.isOpen) {
+          defaultX = topmostWindow.position.x + 32;
+          defaultY = topmostWindow.position.y + 24;
+        }
+      }
+      
+      if (states[id] && states[id].isMaximized !== undefined) {
+        initMaximized = states[id].isMaximized;
       }
       
       // Ensure the window is fully visible on screen
       defaultX = Math.max(0, Math.min(defaultX, screenWidth - initWidth));
-      defaultY = Math.max(30, Math.min(defaultY, screenHeight - initHeight));
+      defaultY = Math.max(30, Math.min(defaultY, screenHeight - 72 - initHeight));
       
       const newWindow: AppWindow = {
         id,
         title: appMeta.name,
         isOpen: true,
         isMinimized: false,
-        isMaximized: false,
+        isMaximized: initMaximized,
         position: { x: defaultX, y: defaultY },
         size: { width: initWidth, height: initHeight },
         zIndex: maxZIndex + 1,
@@ -378,14 +391,24 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
   maximizeApp: (id) => {
     const { windows } = get();
     
-    const updatedWindows = windows.map((w) =>
-      w.id === id ? { ...w, isMaximized: !w.isMaximized } : w
-    );
+    let isMaximizedNow = false;
+    const updatedWindows = windows.map((w) => {
+      if (w.id === id) {
+        isMaximizedNow = !w.isMaximized;
+        return { ...w, isMaximized: isMaximizedNow };
+      }
+      return w;
+    });
     
     set({
       windows: updatedWindows,
       focusedWindowId: id
     });
+    
+    const states = readWindowStates();
+    if (!states[id]) states[id] = {};
+    states[id].isMaximized = isMaximizedNow;
+    persistWindowStates(states);
     
     get().focusApp(id);
   },

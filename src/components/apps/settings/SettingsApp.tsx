@@ -26,9 +26,9 @@ export const SettingsApp: React.FC = () => {
   ];
 
   return (
-    <div className="w-full h-full flex text-neutral-800 dark:text-neutral-200 text-xs select-none bg-neutral-100 dark:bg-[#0f0f13]">
+    <div className="w-full h-full grid grid-cols-[176px_minmax(0,1fr)] text-neutral-800 dark:text-neutral-200 text-xs select-none bg-neutral-100 dark:bg-[#0f0f13]">
       {/* Settings Navigation Sidebar */}
-      <div className="w-44 bg-neutral-200/30 dark:bg-neutral-950/20 border-r border-neutral-300/30 dark:border-neutral-800/35 p-3 flex flex-col gap-4 shrink-0">
+      <div className="bg-neutral-200/30 dark:bg-neutral-950/20 border-r border-neutral-300/30 dark:border-neutral-800/35 p-3 flex flex-col gap-4">
         <div>
           <div className="text-[10px] font-bold text-neutral-400 uppercase tracking-wider px-2 mb-1">
             System Settings
@@ -100,7 +100,7 @@ export const SettingsApp: React.FC = () => {
       </div>
 
       {/* Settings Panel Content Detail */}
-      <div className="flex-1 bg-white dark:bg-[#0a0a0d] p-6 overflow-y-auto select-text">
+      <div className="bg-white dark:bg-[#0a0a0d] p-6 overflow-y-auto select-text min-w-0">
         {activeTab === "did" && (
           /* Profile / D-ID card info */
           <div className="flex flex-col gap-6 max-w-md">

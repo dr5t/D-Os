@@ -69,7 +69,7 @@ export const DeveloperWorkspaceApp = () => {
         <div className="w-[60px]" /> {/* Spacer for centering */}
       </div>
 
-      <div className="flex flex-1 overflow-hidden">
+      <div className="flex flex-1 min-w-0 overflow-hidden">
         {/* Activity Bar */}
         <div className="w-12 bg-[#333333] flex flex-col items-center py-2 gap-4 shrink-0 border-r border-[#252526]">
           <div className="p-2 cursor-pointer text-white border-l-2 border-[#007acc]" onClick={() => setIsSidebarOpen(!isSidebarOpen)}><Folder size={24} /></div>
@@ -94,7 +94,7 @@ export const DeveloperWorkspaceApp = () => {
         )}
 
         {/* Main Editor Area */}
-        <div className="flex-1 flex flex-col bg-[#1e1e1e] overflow-hidden">
+        <div className="flex-1 min-w-0 flex flex-col bg-[#1e1e1e] overflow-hidden">
           {/* Tabs */}
           <div className="flex h-9 bg-[#2d2d2d] shrink-0 overflow-x-auto custom-scrollbar">
             <div className="flex items-center gap-2 px-3 py-1 bg-[#1e1e1e] text-white border-t-2 border-[#007acc] min-w-[120px] max-w-[200px] cursor-pointer">
