@@ -81,7 +81,7 @@ type PreviewItem = {
 interface VirtualFile {
   id: string;
   name: string;
-  kind: "Folder" | "Document" | "Application" | "Image" | "Contact" | "PDF" | "Web Link";
+  kind: "Folder" | "Document" | "Application" | "Image" | "Contact" | "PDF" | "Web Link" | "Certificate" | "Markdown" | "Timeline" | "Achievement" | "Resume";
   size?: string;
   dateModified?: string;
   dateCreated?: string;
@@ -146,6 +146,48 @@ const FileIcon: React.FC<{
   const iconDims = { sm: "w-3 h-3", md: "w-6 h-6", lg: "w-12 h-12", xl: "w-20 h-20" }[size];
   const innerIcon = { sm: "w-1.5 h-1.5", md: "w-3 h-3", lg: "w-6 h-6", xl: "w-8 h-8" }[size];
 
+  if (kind === "Certificate" && iconUrl) {
+    return (
+      <div className={`${dims} flex items-center justify-center shrink-0`}>
+        <div className={`${iconDims} bg-white rounded-sm border border-neutral-200/50 dark:border-neutral-700 p-0.5 shadow-sm`}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={iconUrl} alt={name} className="w-full h-full object-cover rounded-sm" />
+        </div>
+      </div>
+    );
+  }
+
+  // Application icon — squircles with image if provided, else generic code
+  if (kind === "Application") {
+    const r = size === "sm" ? 3 : size === "md" ? 6 : size === "lg" ? 14 : 18;
+    if (iconUrl) {
+      return (
+        <div className={`${dims} flex items-center justify-center shrink-0`}>
+          <div
+            className={`${iconDims} flex items-center justify-center shadow-md bg-white overflow-hidden`}
+            style={{ borderRadius: r }}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={iconUrl} alt={name} className="w-full h-full object-cover" />
+          </div>
+        </div>
+      );
+    }
+    return (
+      <div className={`${dims} flex items-center justify-center shrink-0`}>
+        <div
+          className={`${iconDims} flex items-center justify-center shadow-md`}
+          style={{
+            borderRadius: r,
+            background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
+          }}
+        >
+          <Code className={`${innerIcon} text-white`} />
+        </div>
+      </div>
+    );
+  }
+
   if (iconUrl) {
     return (
       <div className={`${dims} flex items-center justify-center shrink-0`}>
@@ -183,44 +225,68 @@ const FileIcon: React.FC<{
     );
   }
 
-  // Application icon — rounded rect with gradient
-  if (kind === "Application") {
-    const r = size === "sm" ? 3 : size === "md" ? 6 : size === "lg" ? 14 : 18;
+  if (kind === "Resume" || kind === "PDF") {
     return (
       <div className={`${dims} flex items-center justify-center shrink-0`}>
-        <div
-          className={`${iconDims} flex items-center justify-center shadow-md`}
-          style={{
-            borderRadius: r,
-            background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
-          }}
-        >
-          <Code className={`${innerIcon} text-white`} />
-        </div>
-      </div>
-    );
-  }
-
-  // PDF — white page with dog-ear + red badge (now more like a resume preview)
-  if (kind === "PDF") {
-    return (
-      <div className={`${dims} flex items-center justify-center shrink-0`}>
-        <div className={`${iconDims} relative drop-shadow-sm`}>
+        <div className={`${iconDims} relative drop-shadow-sm bg-white dark:bg-neutral-100`}>
           <svg viewBox="0 0 44 56" className="w-full h-full drop-shadow-sm">
             <path d="M0 4 Q0 0 4 0 L30 0 L44 14 L44 52 Q44 56 40 56 L4 56 Q0 56 0 52 Z" fill="#FFFFFF" stroke="#CCCCCC" strokeWidth="1" />
             <path d="M30 0 L30 10 Q30 14 34 14 L44 14" fill="#F0F0F0" stroke="#CCCCCC" strokeWidth="0.5" />
             
             {/* Resume content preview lines */}
-            <rect x="6" y="8" width="12" height="12" fill="#E0E0E0" rx="6" />
-            <rect x="20" y="10" width="16" height="2" fill="#D0D0D0" />
-            <rect x="20" y="14" width="10" height="2" fill="#D0D0D0" />
+            <rect x="6" y="8" width="10" height="10" fill="#E0E0E0" rx="2" />
+            <rect x="20" y="9" width="16" height="2" fill="#D0D0D0" />
+            <rect x="20" y="13" width="10" height="2" fill="#D0D0D0" />
+            <rect x="20" y="17" width="14" height="1" fill="#E0E0E0" />
             
-            <rect x="6" y="26" width="32" height="2" fill="#D0D0D0" />
-            <rect x="6" y="30" width="24" height="2" fill="#E0E0E0" />
+            <rect x="6" y="24" width="32" height="1.5" fill="#D0D0D0" />
+            <rect x="6" y="27" width="28" height="1.5" fill="#E0E0E0" />
+            <rect x="6" y="30" width="24" height="1.5" fill="#E0E0E0" />
             
-            <rect x="6" y="36" width="32" height="2" fill="#D0D0D0" />
-            <rect x="6" y="40" width="28" height="2" fill="#E0E0E0" />
-            <rect x="6" y="44" width="20" height="2" fill="#E0E0E0" />
+            <rect x="6" y="36" width="32" height="1.5" fill="#D0D0D0" />
+            <rect x="6" y="39" width="28" height="1.5" fill="#E0E0E0" />
+            <rect x="6" y="42" width="24" height="1.5" fill="#E0E0E0" />
+            <rect x="6" y="45" width="20" height="1.5" fill="#E0E0E0" />
+          </svg>
+        </div>
+      </div>
+    );
+  }
+
+  if (kind === "Achievement") {
+    return (
+      <div className={`${dims} flex items-center justify-center shrink-0`}>
+        <div className={`${iconDims} flex items-center justify-center rounded-full bg-gradient-to-br from-yellow-300 to-amber-500 shadow-sm border border-yellow-400/50`}>
+          <Award className={`${innerIcon} text-white drop-shadow-sm`} />
+        </div>
+      </div>
+    );
+  }
+
+  if (kind === "Markdown") {
+    return (
+      <div className={`${dims} flex items-center justify-center shrink-0`}>
+        <div className={`${iconDims} relative drop-shadow-sm`}>
+          <svg viewBox="0 0 44 56" className="w-full h-full">
+            <path d="M0 4 Q0 0 4 0 L30 0 L44 14 L44 52 Q44 56 40 56 L4 56 Q0 56 0 52 Z" fill="#F5F5F5" stroke="#D4D4D4" strokeWidth="1" />
+            <path d="M30 0 L30 10 Q30 14 34 14 L44 14" fill="#E0E0E0" stroke="#D4D4D4" strokeWidth="0.5" />
+            {/* Markdown 'M' and arrow down */}
+            <path d="M12 34 L12 22 L16 26 L20 22 L20 34 M24 22 L24 28 L21 28 L26 34 L31 28 L28 28 L28 22 Z" fill="#666" strokeWidth="0" />
+          </svg>
+        </div>
+      </div>
+    );
+  }
+
+  if (kind === "Timeline") {
+    return (
+      <div className={`${dims} flex items-center justify-center shrink-0`}>
+        <div className={`${iconDims} relative drop-shadow-sm`}>
+          <svg viewBox="0 0 44 56" className="w-full h-full">
+            <path d="M0 4 Q0 0 4 0 L30 0 L44 14 L44 52 Q44 56 40 56 L4 56 Q0 56 0 52 Z" fill="#F5F5F5" stroke="#D4D4D4" strokeWidth="1" />
+            <path d="M30 0 L30 10 Q30 14 34 14 L44 14" fill="#E0E0E0" stroke="#D4D4D4" strokeWidth="0.5" />
+            <circle cx="22" cy="30" r="8" fill="none" stroke="#666" strokeWidth="2" />
+            <path d="M22 25 L22 30 L25 33" fill="none" stroke="#666" strokeWidth="2" strokeLinecap="round" />
           </svg>
         </div>
       </div>
@@ -403,13 +469,13 @@ export const FinderApp: React.FC = () => {
     if (p === "Shaurya Portfolio") {
       return [
         { id: "d-start", name: "⭐ Start Here", kind: "Folder", size: "—", dateModified: "Today", previewData: aboutItem },
-        { id: "d-about", name: "About Me", kind: "Folder", size: "—", dateModified: "Today", previewData: aboutItem },
-        { id: "d-journey", name: "My Journey", kind: "Folder", size: "—", dateModified: "Today", previewData: aboutItem },
+        { id: "d-about", name: "AboutMe.md", kind: "Markdown", size: "12 KB", dateModified: "Today", previewData: aboutItem },
+        { id: "d-journey", name: "Journey.timeline", kind: "Timeline", size: "4 KB", dateModified: "Today", previewData: aboutItem },
         { id: "d-experience", name: "Experience", kind: "Folder", size: "—", dateModified: "Today", previewData: experienceItems[0] },
         { id: "d-dev-workspace", name: "Developer Workspace", kind: "Folder", size: "—", dateModified: "Today", previewData: projectItems[0] },
         { id: "d-achievements", name: "Achievements", kind: "Folder", size: "—", dateModified: "Today", previewData: achievementItems[0] },
         { id: "d-certificates", name: "Certificates", kind: "Folder", size: "—", dateModified: "Today", previewData: educationItem },
-        { id: "f-resume", name: "Resume.pdf", kind: "PDF", size: "123 KB", dateModified: "Today", previewData: resumeItem },
+        { id: "f-resume", name: "Resume.pdf", kind: "Resume", size: "123 KB", dateModified: "Today", previewData: resumeItem },
         { id: "f-contact", name: "Contact.vcf", kind: "Contact", size: "1 KB", dateModified: "Today", previewData: { id: "contact", title: SOCIALS.email, subtitle: "Contact Card", image: "/icons/mail.png", kicker: "Contact", description: "Professional contact for opportunities and collaboration.", actions: [{ label: "Send Email", href: `mailto:${SOCIALS.email}` }] } },
         { id: "d-how-i-built", name: "How I Built This", kind: "Folder", size: "—", dateModified: "Today", previewData: aboutItem },
       ];
@@ -417,12 +483,12 @@ export const FinderApp: React.FC = () => {
 
     if (p === "Shaurya Portfolio/⭐ Start Here") {
       return [
-        { id: "sh-welcome", name: "01_Welcome.rtf", kind: "Document", size: "2 KB", dateModified: "Today", previewData: { id: "sh-1", title: "Welcome to my Portfolio OS", subtitle: "⭐ Start Here", image: "/login-icon.jpeg", kicker: "Introduction", description: "Navigate this portfolio just like a real Mac. Double click files to view my case studies and career journey." } },
-        { id: "sh-who", name: "02_Who_I_Am.rtf", kind: "Document", size: "4 KB", dateModified: "Today", previewData: { ...aboutItem, title: "Who I Am" } },
-        { id: "sh-focus", name: "03_Current_Focus.rtf", kind: "Document", size: "2 KB", dateModified: "Today", previewData: { id: "a-focus", title: "Current Focus", subtitle: "Goals", image: "/login-icon.jpeg", kicker: "Profile", description: PERSONAL_INFO.about.goals } },
+        { id: "sh-welcome", name: "01_Welcome.md", kind: "Markdown", size: "2 KB", dateModified: "Today", previewData: { id: "sh-1", title: "Welcome to my Portfolio OS", subtitle: "⭐ Start Here", image: "/login-icon.jpeg", kicker: "Introduction", description: "Navigate this portfolio just like a real Mac. Double click files to view my case studies and career journey." } },
+        { id: "sh-who", name: "02_Who_I_Am.md", kind: "Markdown", size: "4 KB", dateModified: "Today", previewData: { ...aboutItem, title: "Who I Am" } },
+        { id: "sh-focus", name: "03_Current_Focus.md", kind: "Markdown", size: "2 KB", dateModified: "Today", previewData: { id: "a-focus", title: "Current Focus", subtitle: "Goals", image: "/login-icon.jpeg", kicker: "Profile", description: PERSONAL_INFO.about.goals } },
         { id: "sh-featured", name: "04_Developer_Workspace", kind: "Folder", size: "—", dateModified: "Today", previewData: projectItems[0] },
         { id: "sh-achievements", name: "05_Top_Achievements", kind: "Folder", size: "—", dateModified: "Today", previewData: achievementItems[0] },
-        { id: "sh-resume", name: "06_Resume.pdf", kind: "PDF", size: "123 KB", dateModified: "Today", previewData: resumeItem },
+        { id: "sh-resume", name: "06_Resume.pdf", kind: "Resume", size: "123 KB", dateModified: "Today", previewData: resumeItem },
         { id: "sh-contact", name: "07_Contact.vcf", kind: "Contact", size: "1 KB", dateModified: "Today", previewData: { id: "c-email", title: SOCIALS.email, subtitle: "Contact", image: "/icons/mail.png", kicker: "Contact", description: "Let's connect.", actions: [{ label: "Send Email", href: `mailto:${SOCIALS.email}` }] } }
       ];
     }
@@ -438,11 +504,11 @@ export const FinderApp: React.FC = () => {
 
     if (p === "Shaurya Portfolio/About Me") {
       return [
-        { id: "a-who", name: "Who_I_Am.rtf", kind: "Document", size: "4 KB", dateModified: "Today", previewData: { ...aboutItem, title: "Who I Am" } },
-        { id: "a-build", name: "What_I_Build.rtf", kind: "Document", size: "4 KB", dateModified: "Today", previewData: { id: "a-build", title: "What I Build", subtitle: "Focus", image: "/login-icon.jpeg", kicker: "Profile", description: "Premium web applications, full-stack systems, and native-feeling digital experiences." } },
-        { id: "a-skills", name: "Technical_Skills.rtf", kind: "Document", size: "6 KB", dateModified: "Today", previewData: { id: "a-skills", title: "Technical Skills", subtitle: "Engineering", image: "/login-icon.jpeg", kicker: "Profile", description: SKILLS.map(s => s.category).join(", ") } },
-        { id: "a-lead", name: "Leadership_Experience.rtf", kind: "Document", size: "5 KB", dateModified: "Today", previewData: { id: "a-lead", title: "Leadership Experience", subtitle: "Community", image: "/login-icon.jpeg", kicker: "Profile", description: "Google Gemini Campus Ambassador, AWS Builder Group Lead, and more." } },
-        { id: "a-mission", name: "Personal_Mission.rtf", kind: "Document", size: "2 KB", dateModified: "Today", previewData: { id: "a-mission", title: "Personal Mission", subtitle: "Goals", image: "/login-icon.jpeg", kicker: "Profile", description: PERSONAL_INFO.about.goals } }
+        { id: "a-who", name: "Who_I_Am.md", kind: "Markdown", size: "4 KB", dateModified: "Today", previewData: { ...aboutItem, title: "Who I Am" } },
+        { id: "a-build", name: "What_I_Build.md", kind: "Markdown", size: "4 KB", dateModified: "Today", previewData: { id: "a-build", title: "What I Build", subtitle: "Focus", image: "/login-icon.jpeg", kicker: "Profile", description: "Premium web applications, full-stack systems, and native-feeling digital experiences." } },
+        { id: "a-skills", name: "Technical_Skills.md", kind: "Markdown", size: "6 KB", dateModified: "Today", previewData: { id: "a-skills", title: "Technical Skills", subtitle: "Engineering", image: "/login-icon.jpeg", kicker: "Profile", description: SKILLS.map(s => s.category).join(", ") } },
+        { id: "a-lead", name: "Leadership_Experience.md", kind: "Markdown", size: "5 KB", dateModified: "Today", previewData: { id: "a-lead", title: "Leadership Experience", subtitle: "Community", image: "/login-icon.jpeg", kicker: "Profile", description: "Google Gemini Campus Ambassador, AWS Builder Group Lead, and more." } },
+        { id: "a-mission", name: "Personal_Mission.md", kind: "Markdown", size: "2 KB", dateModified: "Today", previewData: { id: "a-mission", title: "Personal Mission", subtitle: "Goals", image: "/login-icon.jpeg", kicker: "Profile", description: PERSONAL_INFO.about.goals } }
       ];
     }
 
@@ -456,7 +522,7 @@ export const FinderApp: React.FC = () => {
 
     if (p === "Shaurya Portfolio/Experience") {
       return [...INTERNSHIPS, ...EXPERIENCE].map((exp, i) => ({
-        id: experienceItems[i].id, name: `${exp.company.replace(/[^a-zA-Z0-9 ]/g, "")}_${exp.title.replace(/[^a-zA-Z0-9 ]/g, "")}.rtf`.replace(/\s+/g, "_"), kind: "Document" as const, size: "3 KB", dateModified: exp.date || "2025", previewData: experienceItems[i],
+        id: experienceItems[i].id, name: `${exp.company.replace(/[^a-zA-Z0-9 ]/g, "")}_${exp.title.replace(/[^a-zA-Z0-9 ]/g, "")}.timeline`.replace(/\s+/g, "_"), kind: "Timeline" as const, size: "3 KB", dateModified: exp.date || "2025", previewData: experienceItems[i],
       }));
     }
 
@@ -471,22 +537,22 @@ export const FinderApp: React.FC = () => {
 
     if (p === "Shaurya Portfolio/Developer Workspace/⭐ Featured") {
       return [
-        { id: "portfolio-os", name: "PortfolioOS.app", kind: "Application", size: "120 MB", dateModified: "2026", previewData: projectItems[0] },
-        { id: "vibe-social", name: "Vibe Social.app", kind: "Application", size: "85 MB", dateModified: "2025", previewData: projectItems[1] },
-        { id: "vaultx", name: "VaultX.app", kind: "Application", size: "64 MB", dateModified: "2025", previewData: projectItems[2] },
-        { id: "hospital-command", name: "Hospital Command.app", kind: "Application", size: "45 MB", dateModified: "2025", previewData: projectItems[3] },
+        { id: "portfolio-os", name: "PortfolioOS.app", kind: "Application", size: "120 MB", dateModified: "2026", iconUrl: projectItems[0].image, previewData: projectItems[0] },
+        { id: "vibe-social", name: "Vibe Social.app", kind: "Application", size: "85 MB", dateModified: "2025", iconUrl: projectItems[1].image, previewData: projectItems[1] },
+        { id: "vaultx", name: "VaultX.app", kind: "Application", size: "64 MB", dateModified: "2025", iconUrl: projectItems[2].image, previewData: projectItems[2] },
+        { id: "hospital-command", name: "Hospital Command.app", kind: "Application", size: "45 MB", dateModified: "2025", iconUrl: projectItems[3].image, previewData: projectItems[3] },
       ];
     }
     
     if (p === "Shaurya Portfolio/Developer Workspace/📱 Mobile") {
       return [
-        { id: "food-aid", name: "Food Aid.app", kind: "Application", size: "112 MB", dateModified: "2025", previewData: projectItems[4] },
+        { id: "food-aid", name: "Food Aid.app", kind: "Application", size: "112 MB", dateModified: "2025", iconUrl: projectItems[4].image, previewData: projectItems[4] },
       ];
     }
 
     if (p === "Shaurya Portfolio/Developer Workspace/🧪 Research") {
       return [
-        { id: "digital-time-capsule", name: "Digital Time Capsule.app", kind: "Application", size: "42 MB", dateModified: "2025", previewData: projectItems[5] },
+        { id: "digital-time-capsule", name: "Digital Time Capsule.app", kind: "Application", size: "42 MB", dateModified: "2025", iconUrl: projectItems[5].image, previewData: projectItems[5] },
       ];
     }
     
@@ -498,15 +564,15 @@ export const FinderApp: React.FC = () => {
 
     if (p === "Shaurya Portfolio/Achievements") {
       return AMBASSADOR_ROLES.map((role, i) => ({
-        id: `ach-${i}`, name: `${role.title.replace(/[^a-zA-Z0-9 ]/g, "")}.rtf`.replace(/\s+/g, "_"), kind: "Document" as const, size: "3 KB", dateModified: role.date || "2025", previewData: achievementItems[i],
+        id: `ach-${i}`, name: `${role.title.replace(/[^a-zA-Z0-9 ]/g, "")}.achievement`.replace(/\s+/g, "_"), kind: "Achievement" as const, size: "3 KB", dateModified: role.date || "2025", previewData: achievementItems[i],
       }));
     }
 
     if (p === "Shaurya Portfolio/Certificates") {
       return [
-        { id: "edu-deg", name: "University_Degree.pdf", kind: "PDF" as const, size: "1.4 MB", dateModified: PERSONAL_INFO.education.timeline, previewData: educationItem },
+        { id: "edu-deg", name: "University_Degree.pdf", kind: "Certificate" as const, size: "1.4 MB", iconUrl: "/certifications/uu-logo.png", dateModified: PERSONAL_INFO.education.timeline, previewData: educationItem },
         ...PERSONAL_INFO.education.certifications.map((cert, i) => ({
-          id: `cert-${i}`, name: `${cert.replace(/[^a-zA-Z0-9 ]/g, "")}.pdf`.replace(/\s+/g, "_"), kind: "PDF" as const, size: "320 KB", dateModified: "2025", previewData: { id: `cert-${i}`, title: cert, subtitle: "Certification", image: getCertImage(cert), kicker: "Certificate", description: `Professional certification: ${cert}.`, meta: "Verified" },
+          id: `cert-${i}`, name: `${cert.replace(/[^a-zA-Z0-9 ]/g, "")}.cert`.replace(/\s+/g, "_"), kind: "Certificate" as const, size: "320 KB", dateModified: "2025", iconUrl: getCertImage(cert), previewData: { id: `cert-${i}`, title: cert, subtitle: "Certification", image: getCertImage(cert), kicker: "Certificate", description: `Professional certification: ${cert}.`, meta: "Verified" },
         })),
       ];
     }
@@ -530,10 +596,10 @@ export const FinderApp: React.FC = () => {
   const getFiles = useCallback((): VirtualFile[] => {
     if (currentPath[0] === "Recents") {
       return [
-        { id: "r-about", name: "About_Shaurya.rtf", kind: "Document", size: "4 KB", dateModified: "Today", previewData: aboutItem },
-        { id: "r-resume", name: "Resume.pdf", kind: "PDF", size: "123 KB", dateModified: "Today", previewData: resumeItem },
-        { id: "r-edu", name: "University_Degree.pdf", kind: "PDF", size: "1.4 MB", dateModified: PERSONAL_INFO.education.timeline, previewData: educationItem },
-        ...(projectItems.length > 0 ? [{ id: projectItems[0].id, name: `${projectItems[0].title.replace(/\s+/g, "_")}.app`, kind: "Application" as const, size: "45 MB", dateModified: "2026", previewData: projectItems[0] }] : []),
+        { id: "r-about", name: "AboutMe.md", kind: "Markdown", size: "4 KB", dateModified: "Today", previewData: aboutItem },
+        { id: "r-resume", name: "Resume.pdf", kind: "Resume", size: "123 KB", dateModified: "Today", previewData: resumeItem },
+        { id: "r-edu", name: "University_Degree.pdf", kind: "Certificate", size: "1.4 MB", iconUrl: "/certifications/uu-logo.png", dateModified: PERSONAL_INFO.education.timeline, previewData: educationItem },
+        ...(projectItems.length > 0 ? [{ id: projectItems[0].id, name: `${projectItems[0].title.replace(/\s+/g, "_")}.app`, kind: "Application" as const, size: "45 MB", dateModified: "2026", iconUrl: projectItems[0].image, previewData: projectItems[0] }] : []),
       ];
     }
     
@@ -595,16 +661,23 @@ export const FinderApp: React.FC = () => {
   const handleDoubleClick = useCallback((file: VirtualFile) => {
     if (file.kind === "Folder") {
       navigateTo([...currentPath, file.name]);
-    } else if (file.kind === "PDF") {
+    } else if (file.kind === "Resume" || file.kind === "PDF") {
       window.open("/resume.pdf", "_blank");
     } else if (file.kind === "Application") {
-      // Open developer workspace
       useWorkspaceStore.getState().openApp("developer-workspace");
+    } else if (file.kind === "Markdown") {
+      useWorkspaceStore.getState().openApp("about-me");
+    } else if (file.kind === "Timeline") {
+      useWorkspaceStore.getState().openApp("journey");
+    } else if (file.kind === "Certificate") {
+      useWorkspaceStore.getState().openApp("certificates");
+    } else if (file.kind === "Achievement") {
+      useWorkspaceStore.getState().openApp("achievements");
     } else if (file.kind === "Web Link") {
       const href = file.previewData.actions?.[0]?.href;
       if (href) window.open(href, "_blank");
     } else if (file.kind === "Contact") {
-      window.open(`mailto:${SOCIALS.email}`, "_self");
+      useWorkspaceStore.getState().openApp("contacts");
     }
   }, [currentPath, navigateTo]);
 

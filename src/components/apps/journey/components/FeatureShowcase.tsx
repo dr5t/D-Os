@@ -26,7 +26,10 @@ export const FeatureShowcase: React.FC<FeatureShowcaseProps> = ({ title, descrip
       <div className="w-full md:w-1/2">
         <div className="rounded-2xl overflow-hidden border border-neutral-200 dark:border-neutral-800 shadow-2xl bg-neutral-100 dark:bg-neutral-900 aspect-video relative flex items-center justify-center">
           {imageSrc ? (
-            <img src={imageSrc} alt={title} className="w-full h-full object-cover" />
+            <>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={imageSrc} alt={title} className="w-full h-full object-cover" />
+            </>
           ) : (
             <div className="text-neutral-400 font-medium">Screenshot Placeholder</div>
           )}

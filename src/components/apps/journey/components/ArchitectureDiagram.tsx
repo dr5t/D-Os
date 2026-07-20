@@ -1,5 +1,5 @@
 import React from "react";
-import { Layers, Database, Layout, Server, Zap, MousePointerClick } from "lucide-react";
+import { Layers, Database, Layout, Zap } from "lucide-react";
 import { motion } from "framer-motion";
 
 export const ArchitectureDiagram: React.FC = () => {

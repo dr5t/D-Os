@@ -16,7 +16,7 @@ interface DockItemProps {
   dockShowRunning: boolean;
 }
 
-const iconMap: Record<AppID, string> = {
+const iconMap: Partial<Record<AppID, string>> = {
   finder: "finder",
   projects: "vscode",
   photos: "photos",

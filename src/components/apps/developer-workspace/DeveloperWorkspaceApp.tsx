@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useWorkspaceStore } from "@/stores/workspace-store";
-import { X, Minus, Maximize2, ChevronRight, ChevronDown, Folder, Code, Terminal, Play, GitBranch, Search, LayoutDashboard } from "lucide-react";
+import { X, Minus, Maximize2, ChevronRight, ChevronDown, Folder, Code, Play, GitBranch, Search, LayoutDashboard } from "lucide-react";
 import { PROJECTS } from "@/data/portfolio-data";
 import ReactMarkdown from 'react-markdown';
 
@@ -72,7 +72,7 @@ export const DeveloperWorkspaceApp = () => {
       <div className="flex flex-1 overflow-hidden">
         {/* Activity Bar */}
         <div className="w-12 bg-[#333333] flex flex-col items-center py-2 gap-4 shrink-0 border-r border-[#252526]">
-          <div className="p-2 cursor-pointer text-white border-l-2 border-[#007acc]"><Folder size={24} /></div>
+          <div className="p-2 cursor-pointer text-white border-l-2 border-[#007acc]" onClick={() => setIsSidebarOpen(!isSidebarOpen)}><Folder size={24} /></div>
           <div className="p-2 cursor-pointer text-[#858585] hover:text-white"><Search size={24} /></div>
           <div className="p-2 cursor-pointer text-[#858585] hover:text-white"><GitBranch size={24} /></div>
           <div className="p-2 cursor-pointer text-[#858585] hover:text-white"><Play size={24} /></div>

@@ -226,6 +226,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
   openApp: (id) => {
     const { windows, openApps, dockIconRects } = get();
     const appMeta = APPS_REGISTRY[id];
+    if (!appMeta) return;
     const animationSource = dockIconRects[id];
     
     // Trigger bounce animation in dock

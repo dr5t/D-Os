@@ -46,7 +46,7 @@ export const StartHereApp = () => {
           <div className="max-w-2xl mx-auto space-y-6">
             <h1 className="text-3xl font-bold text-neutral-900 dark:text-white mb-2">Welcome to Portfolio OS</h1>
             <p className="text-lg text-neutral-600 dark:text-neutral-400">
-              This isn't just a website. It's a fully functional operating system built in the browser to showcase my skills as a developer and designer.
+              This isn&apos;t just a website. It&apos;s a fully functional operating system built in the browser to showcase my skills as a developer and designer.
             </p>
 
             <hr className="border-neutral-200 dark:border-neutral-800 my-8" />
@@ -59,6 +59,7 @@ export const StartHereApp = () => {
               >
                 <div className="flex items-center gap-2 mb-2">
                   <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src="/icons/finder.png" alt="Finder" className="w-6 h-6 object-contain" />
                   </div>
                   <h3 className="font-semibold text-neutral-800 dark:text-neutral-200">Finder</h3>
@@ -74,6 +75,7 @@ export const StartHereApp = () => {
               >
                 <div className="flex items-center gap-2 mb-2">
                   <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src="/icons/folder.png" alt="Workspace" className="w-6 h-6 object-contain" />
                   </div>
                   <h3 className="font-semibold text-neutral-800 dark:text-neutral-200">Developer Workspace</h3>

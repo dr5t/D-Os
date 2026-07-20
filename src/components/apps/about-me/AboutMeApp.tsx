@@ -132,6 +132,7 @@ export const AboutMeApp = () => {
                             key={i} 
                             className="flex items-center gap-2 px-3 py-1.5 bg-white dark:bg-[#1e1e1e] border border-neutral-200 dark:border-[#3c3c3c] rounded-full shadow-sm hover:border-blue-500 dark:hover:border-blue-500 transition-colors"
                           >
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img src={`/skills/${skill.image}`} alt={skill.skill_name} className="w-4 h-4 object-contain" />
                             <span className="text-[13px] font-medium text-neutral-700 dark:text-neutral-300">{skill.skill_name}</span>
                           </div>

@@ -1,11 +1,9 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React from "react";
 import { motion } from "framer-motion";
-import { useWorkspaceStore } from "@/stores/workspace-store";
 
 export const ShutdownScreen: React.FC = () => {
-  const setPhase = useWorkspaceStore((state) => state.setPhase);
 
 
 

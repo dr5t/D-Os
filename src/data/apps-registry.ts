@@ -11,7 +11,7 @@ export interface AppMetadata {
   hideTitleBar?: boolean;
 }
 
-export const APPS_REGISTRY: Record<AppID, AppMetadata> = {
+export const APPS_REGISTRY: Partial<Record<AppID, AppMetadata>> = {
   finder: {
     id: "finder",
     name: "Finder",

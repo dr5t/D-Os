@@ -28,6 +28,7 @@ export type AppID =
   | "vaultx"
   | "hospital-command"
   | "food-aid"
+  | "experience"
   | "digital-time-capsule";
 
 export interface WindowPosition {
@@ -72,7 +73,12 @@ export type FinderSection =
   | "contact"
   | "how-i-built-this"
   | "photos"
-  | "projects";
+  | "projects"
+  | "education"
+  | "about"
+  | "skills"
+  | "apps"
+  | "experience";
 
 export interface PortfolioProject {
   title: string;
@@ -82,8 +88,16 @@ export interface PortfolioProject {
   techStack?: string[];
   github?: string;
   isFeatured?: boolean;
+  featured?: boolean;
+  details?: string;
   
   // Case Study Fields
+  businessGoal?: string;
+  userProblem?: string;
+  strategy?: string;
+  implementation?: string;
+  obstacles?: string;
+
   overview?: string;
   problem?: string;
   research?: string;

@@ -38,6 +38,7 @@ export const Window: React.FC<WindowProps> = ({ id, title, children, mcTransform
   const isFocused = focusedWindowId === id;
   const isMaximized = win.isMaximized;
   const appMeta = APPS_REGISTRY[id];
+  if (!appMeta) return null;
   const viewportSize = typeof window === "undefined"
     ? { width: 1200, height: 800 }
     : { width: window.innerWidth, height: window.innerHeight };

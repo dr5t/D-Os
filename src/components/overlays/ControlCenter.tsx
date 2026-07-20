@@ -7,16 +7,9 @@ import {
   Moon, 
   Share, 
   Sun, 
-  Monitor, 
-  MonitorOff, 
   Volume2, 
-  LayoutDashboard, 
-  Settings2, 
-  Maximize, 
   EyeOff, 
-  Settings, 
-  Zap, 
-  Briefcase
+  Settings 
 } from "lucide-react";
 
 export const ControlCenter: React.FC = () => {
@@ -38,8 +31,6 @@ export const ControlCenter: React.FC = () => {
     dockAutoHide, setDockAutoHide,
     dockShowRunning, setDockShowRunning,
     startupSoundEnabled, setStartupSoundEnabled,
-    notificationSoundEnabled, setNotificationSoundEnabled,
-    portfolioSettings, setPortfolioSettings,
     performanceMode, setPerformanceMode,
     openApp
   } = useWorkspaceStore();
@@ -204,7 +195,7 @@ export const ControlCenter: React.FC = () => {
                 {['light', 'dark', 'auto', 'midnight', 'black'].map((t) => (
                   <button
                     key={t}
-                    onClick={() => setTheme(t as any)}
+                    onClick={() => setTheme(t as "light" | "dark" | "auto" | "midnight" | "black")}
                     className={`py-1.5 rounded-lg border capitalize transition-all ${theme === t ? 'bg-blue-500 text-white border-blue-500 shadow-md' : 'bg-white/40 dark:bg-black/40 border-black/5 dark:border-white/5 hover:bg-white/60 dark:hover:bg-white/10'}`}
                   >
                     {t}
@@ -239,7 +230,7 @@ export const ControlCenter: React.FC = () => {
                 <span>Dock Size</span>
                 <div className="flex bg-black/10 dark:bg-white/10 rounded-lg p-0.5">
                   {['small', 'medium', 'large'].map(s => (
-                    <button key={s} onClick={() => setDockSize(s as any)} className={`px-2 py-0.5 rounded-md capitalize text-xs transition-colors ${dockSize === s ? 'bg-white dark:bg-white/20 shadow-sm' : 'hover:bg-black/5 dark:hover:bg-white/5'}`}>
+                    <button key={s} onClick={() => setDockSize(s as "small" | "medium" | "large")} className={`px-2 py-0.5 rounded-md capitalize text-xs transition-colors ${dockSize === s ? 'bg-white dark:bg-white/20 shadow-sm' : 'hover:bg-black/5 dark:hover:bg-white/5'}`}>
                       {s}
                     </button>
                   ))}
@@ -267,7 +258,7 @@ export const ControlCenter: React.FC = () => {
                 <span>System Mode</span>
                 <select 
                   value={performanceMode} 
-                  onChange={(e) => setPerformanceMode(e.target.value as any)}
+                  onChange={(e) => setPerformanceMode(e.target.value as "performance" | "balanced" | "quality")}
                   className="bg-black/5 dark:bg-white/10 border border-black/10 dark:border-white/10 rounded-lg px-2 py-1 outline-none focus:ring-2 focus:ring-blue-500"
                 >
                   <option value="performance">Performance</option>
