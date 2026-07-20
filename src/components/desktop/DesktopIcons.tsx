@@ -18,11 +18,10 @@ interface DesktopIconInfo {
 const STORAGE_KEY = "portfolio-desktop-icon-positions";
 const icons: DesktopIconInfo[] = [
   { key: "finder", label: "Finder", appId: "finder", section: "recents", iconName: "finder" },
-  { key: "journey", label: "My Journey", appId: "journey", iconName: "safari" }, // or a custom icon later
-  { key: "projects", label: "Projects", appId: "projects", iconName: "vscode" },
-  { key: "terminal", label: "Terminal", appId: "terminal", iconName: "terminal" },
-  { key: "resume", label: "My Resume", appId: "finder", section: "resume", iconName: "notes" },
-  { key: "contact", label: "Contact", appId: "contacts", iconName: "contacts" },
+  { key: "developer-workspace", label: "Developer Workspace", appId: "developer-workspace", iconName: "folder" },
+  { key: "journey", label: "My Journey", appId: "journey", iconName: "safari" },
+  { key: "resume", label: "Resume.pdf", appId: "resume", iconName: "notes" },
+  { key: "contact", label: "Contact.vcf", appId: "contacts", iconName: "contacts" },
 ];
 
 type IconPositions = Record<string, { x: number; y: number }>;

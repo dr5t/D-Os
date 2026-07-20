@@ -22,22 +22,58 @@ export const APPS_REGISTRY: Record<AppID, AppMetadata> = {
     resizable: true,
     hideTitleBar: true
   },
-  projects: {
-    id: "projects",
-    name: "Projects",
+  "developer-workspace": {
+    id: "developer-workspace",
+    name: "Developer Workspace",
     defaultWidth: 900,
-    defaultHeight: 580,
+    defaultHeight: 620,
     minWidth: 700,
     minHeight: 450,
     resizable: true
   },
-  photos: {
-    id: "photos",
-    name: "Photos",
+  "resume": {
+    id: "resume",
+    name: "Resume.pdf",
     defaultWidth: 800,
+    defaultHeight: 1000,
+    minWidth: 600,
+    minHeight: 600,
+    resizable: true
+  },
+  "about-me": {
+    id: "about-me",
+    name: "AboutMe.md",
+    defaultWidth: 800,
+    defaultHeight: 600,
+    minWidth: 600,
+    minHeight: 450,
+    resizable: true
+  },
+  "achievements": {
+    id: "achievements",
+    name: "Achievements",
+    defaultWidth: 900,
+    defaultHeight: 650,
+    minWidth: 700,
+    minHeight: 500,
+    resizable: true
+  },
+  "certificates": {
+    id: "certificates",
+    name: "Certificates.album",
+    defaultWidth: 900,
+    defaultHeight: 650,
+    minWidth: 700,
+    minHeight: 500,
+    resizable: true
+  },
+  "start-here": {
+    id: "start-here",
+    name: "Start Here",
+    defaultWidth: 700,
     defaultHeight: 500,
     minWidth: 500,
-    minHeight: 350,
+    minHeight: 400,
     resizable: true
   },
   terminal: {
@@ -176,5 +212,59 @@ export const APPS_REGISTRY: Record<AppID, AppMetadata> = {
     minHeight: 380,
     resizable: false,
     hideTitleBar: true
+  },
+  "portfolio-os": {
+    id: "portfolio-os",
+    name: "PortfolioOS.app",
+    defaultWidth: 950,
+    defaultHeight: 680,
+    minWidth: 750,
+    minHeight: 500,
+    resizable: true
+  },
+  "vibe-social": {
+    id: "vibe-social",
+    name: "Vibe Social.app",
+    defaultWidth: 950,
+    defaultHeight: 680,
+    minWidth: 750,
+    minHeight: 500,
+    resizable: true
+  },
+  "vaultx": {
+    id: "vaultx",
+    name: "VaultX.app",
+    defaultWidth: 950,
+    defaultHeight: 680,
+    minWidth: 750,
+    minHeight: 500,
+    resizable: true
+  },
+  "hospital-command": {
+    id: "hospital-command",
+    name: "Hospital Command.app",
+    defaultWidth: 950,
+    defaultHeight: 680,
+    minWidth: 750,
+    minHeight: 500,
+    resizable: true
+  },
+  "food-aid": {
+    id: "food-aid",
+    name: "Food Aid.app",
+    defaultWidth: 950,
+    defaultHeight: 680,
+    minWidth: 750,
+    minHeight: 500,
+    resizable: true
+  },
+  "digital-time-capsule": {
+    id: "digital-time-capsule",
+    name: "Digital Time Capsule.app",
+    defaultWidth: 950,
+    defaultHeight: 680,
+    minWidth: 750,
+    minHeight: 500,
+    resizable: true
   }
 };

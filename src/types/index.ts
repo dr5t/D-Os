@@ -1,7 +1,5 @@
 export type AppID =
   | "finder"
-  | "projects"
-  | "photos"
   | "terminal"
   | "safari"
   | "mail"
@@ -16,7 +14,19 @@ export type AppID =
   | "spotify"
   | "trash"
   | "about"
-  | "journey";
+  | "journey"
+  | "developer-workspace"
+  | "resume"
+  | "about-me"
+  | "achievements"
+  | "certificates"
+  | "start-here"
+  | "portfolio-os"
+  | "vibe-social"
+  | "vaultx"
+  | "hospital-command"
+  | "food-aid"
+  | "digital-time-capsule";
 
 export interface WindowPosition {
   x: number;
@@ -47,21 +57,18 @@ export interface AppWindow {
 
 export type FinderSection =
   | "recents"
-  | "apps"
-  | "about"
-  | "education"
+  | "desktop"
+  | "downloads"
+  | "start-here"
+  | "about-me"
+  | "journey"
   | "experience"
-  | "skills"
-  | "projects"
-  | "photos"
-  | "resume"
+  | "developer-workspace"
   | "achievements"
+  | "certificates"
+  | "resume"
   | "contact"
-  | "github"
-  | "linkedin"
-  | "instagram"
-  | "discord"
-  | "twitter";
+  | "how-i-built-this";
 
 export interface PortfolioProject {
   title: string;
