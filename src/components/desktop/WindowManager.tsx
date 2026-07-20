@@ -22,7 +22,8 @@ import { DiscordApp } from "../apps/socials/DiscordApp";
 import { XTwitterApp } from "../apps/socials/XTwitterApp";
 import { SpotifyApp } from "../apps/spotify/SpotifyApp";
 import { AboutThisMacApp } from "../apps/about/AboutThisMacApp";
-
+import { DeveloperWorkspaceApp } from "../apps/developer-workspace/DeveloperWorkspaceApp";
+import { StartHereApp } from "../apps/start-here/StartHereApp";
 export const WindowManager: React.FC = () => {
   const windows = useWorkspaceStore((state) => state.windows);
 
@@ -30,6 +31,10 @@ export const WindowManager: React.FC = () => {
     switch (id) {
       case "finder":
         return <FinderApp />;
+      case "developer-workspace":
+        return <DeveloperWorkspaceApp />;
+      case "start-here":
+        return <StartHereApp />;
       case "projects":
         return <ProjectsApp />;
       case "photos":
