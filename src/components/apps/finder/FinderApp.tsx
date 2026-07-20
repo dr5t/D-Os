@@ -132,33 +132,7 @@ const imageForCompany = (company: string) => {
   return "https://img.icons8.com/color/512/code.png";
 };
 
-const imageForSkill = (skillName: string) => {
-  const key = skillName.toLowerCase();
-  if (key.includes("html")) return "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/html5/html5-original.svg";
-  if (key.includes("css") && !key.includes("tailwind")) return "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/css3/css3-original.svg";
-  if (key.includes("javascript")) return "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/javascript/javascript-original.svg";
-  if (key.includes("typescript")) return "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/typescript/typescript-original.svg";
-  if (key.includes("react")) return "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/react/react-original.svg";
-  if (key.includes("next")) return "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nextjs/nextjs-original.svg";
-  if (key.includes("tailwind")) return "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/tailwindcss/tailwindcss-original.svg";
-  if (key.includes("node")) return "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nodejs/nodejs-original.svg";
-  if (key.includes("express")) return "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/express/express-original.svg";
-  if (key.includes("mongodb")) return "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/mongodb/mongodb-original.svg";
-  if (key.includes("postgres")) return "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/postgresql/postgresql-original.svg";
-  if (key.includes("firebase")) return "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/firebase/firebase-original.svg";
-  if (key.includes("mysql")) return "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/mysql/mysql-original.svg";
-  if (key.includes("prisma")) return "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/prisma/prisma-original.svg";
-  if (key.includes("graphql")) return "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/graphql/graphql-plain.svg";
-  if (key.includes("docker")) return "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/docker/docker-original.svg";
-  if (key.includes("figma")) return "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/figma/figma-original.svg";
-  if (key.includes("github") || key.includes("git")) return "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/github/github-original.svg";
-  if (key === "go") return "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/go/go-original.svg";
-  if (key.includes("public speaking")) return "https://img.icons8.com/color/512/microphone.png";
-  if (key.includes("event organizing")) return "https://img.icons8.com/color/512/calendar--v1.png";
-  if (key.includes("community building")) return "https://img.icons8.com/color/512/people.png";
-  if (key.includes("developer advocacy")) return "https://img.icons8.com/color/512/commercial.png";
-  return "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/devicon/devicon-original.svg";
-};
+
 
 /* ─── Native macOS File Icon Component ──────────────────────── */
 
@@ -170,7 +144,6 @@ const FileIcon: React.FC<{
 }> = ({ kind, name, iconUrl, size = "md" }) => {
   const dims = { sm: "w-4 h-4", md: "w-8 h-8", lg: "w-16 h-16", xl: "w-24 h-24" }[size];
   const iconDims = { sm: "w-3 h-3", md: "w-6 h-6", lg: "w-12 h-12", xl: "w-20 h-20" }[size];
-  const innerText = { sm: "text-[5px]", md: "text-[6px]", lg: "text-[9px]", xl: "text-[11px]" }[size];
   const innerIcon = { sm: "w-1.5 h-1.5", md: "w-3 h-3", lg: "w-6 h-6", xl: "w-8 h-8" }[size];
 
   if (iconUrl) {

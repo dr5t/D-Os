@@ -1,7 +1,7 @@
 import React from "react";
 import Image from "next/image";
 import { useWorkspaceStore } from "@/stores/workspace-store";
-import { PERSONAL_INFO } from "@/data/portfolio-data";
+import { PERSONAL_INFO, SOCIALS } from "@/data/portfolio-data";
 
 export const AboutThisMacApp: React.FC = () => {
   const { openApp } = useWorkspaceStore();
@@ -56,7 +56,7 @@ export const AboutThisMacApp: React.FC = () => {
           </button>
           <button 
             className="px-4 py-1 bg-gray-200/50 dark:bg-gray-700/50 hover:bg-gray-300/50 dark:hover:bg-gray-600/50 rounded-md text-xs font-medium transition-colors"
-            onClick={() => window.open(PERSONAL_INFO.socials.github, "_blank")}
+            onClick={() => window.open(SOCIALS.github, "_blank")}
           >
             Source Code
           </button>
