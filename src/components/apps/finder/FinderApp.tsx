@@ -1075,6 +1075,7 @@ export const FinderApp: React.FC = () => {
                   </div>
                 ) : selectedFile.previewData.image ? (
                   <div className="w-full min-h-full flex items-center justify-center p-8">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={selectedFile.previewData.image}
                       alt={selectedFile.name}
