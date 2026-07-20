@@ -5,6 +5,8 @@ import { APPS_REGISTRY } from "@/data/apps-registry";
 interface WorkspaceState {
   controlCenterOpen: boolean;
   setControlCenterOpen: (open: boolean) => void;
+  controlCenterOpen: boolean;
+  setControlCenterOpen: (open: boolean) => void;
   phase: "boot" | "lock" | "desktop" | "shutdown";
   setPhase: (phase: "boot" | "lock" | "desktop" | "shutdown") => void;
   
@@ -25,6 +27,16 @@ interface WorkspaceState {
   desktopBrightness: number;
   wallpaperSharpness: number;
   desktopWidgetsEnabled: boolean;
+  showDesktopIcons: boolean;
+  autoArrangeIcons: boolean;
+  dockSize: "small" | "medium" | "large";
+  dockMagnification: boolean;
+  dockAutoHide: boolean;
+  dockShowRunning: boolean;
+  startupSoundEnabled: boolean;
+  notificationSoundEnabled: boolean;
+  portfolioSettings: { certificates: boolean; achievements: boolean; metrics: boolean; screenshots: boolean; };
+  performanceMode: "performance" | "balanced" | "quality";
   showDesktopIcons: boolean;
   autoArrangeIcons: boolean;
   dockSize: "small" | "medium" | "large";
@@ -67,9 +79,21 @@ interface WorkspaceState {
   setBluetoothOn: (on: boolean) => void;
   setFocusModeOn: (on: boolean) => void;
   setAirdropOn: (on: boolean) => void;
+  setFocusModeOn: (on: boolean) => void;
+  setAirdropOn: (on: boolean) => void;
   setDesktopBrightness: (brightness: number) => void;
   setWallpaperSharpness: (sharpness: number) => void;
   setDesktopWidgetsEnabled: (enabled: boolean) => void;
+  setShowDesktopIcons: (show: boolean) => void;
+  setAutoArrangeIcons: (auto: boolean) => void;
+  setDockSize: (size: "small" | "medium" | "large") => void;
+  setDockMagnification: (mag: boolean) => void;
+  setDockAutoHide: (hide: boolean) => void;
+  setDockShowRunning: (show: boolean) => void;
+  setStartupSoundEnabled: (enabled: boolean) => void;
+  setNotificationSoundEnabled: (enabled: boolean) => void;
+  setPortfolioSettings: (settings: Partial<{ certificates: boolean; achievements: boolean; metrics: boolean; screenshots: boolean; }>) => void;
+  setPerformanceMode: (mode: "performance" | "balanced" | "quality") => void;
   setShowDesktopIcons: (show: boolean) => void;
   setAutoArrangeIcons: (auto: boolean) => void;
   setDockSize: (size: "small" | "medium" | "large") => void;
@@ -97,29 +121,8 @@ interface WorkspaceState {
 
 const desktopSettingsStorageKey = "portfolio-desktop-control-settings";
 
-export interface DesktopSettings {
-  theme: "light" | "dark" | "auto" | "midnight" | "black";
-  bluetoothOn: boolean;
-  focusModeOn: boolean;
-  airdropOn: boolean;
-  desktopBrightness: number;
-  wallpaperSharpness: number;
-  desktopWidgetsEnabled: boolean;
-  showDesktopIcons: boolean;
-  autoArrangeIcons: boolean;
-  dockSize: "small" | "medium" | "large";
-  dockMagnification: boolean;
-  dockAutoHide: boolean;
-  dockShowRunning: boolean;
-  soundVolume: number;
-  startupSoundEnabled: boolean;
-  notificationSoundEnabled: boolean;
-  portfolioSettings: { certificates: boolean; achievements: boolean; metrics: boolean; screenshots: boolean };
-  performanceMode: "performance" | "balanced" | "quality";
-}
-
-const defaultSettings: DesktopSettings = {
-  theme: "dark",
+const defaultSettings = {
+  theme: "dark" as "light" | "dark" | "auto" | "midnight" | "black",
   bluetoothOn: true,
   focusModeOn: false,
   airdropOn: true,
@@ -128,18 +131,18 @@ const defaultSettings: DesktopSettings = {
   desktopWidgetsEnabled: false,
   showDesktopIcons: true,
   autoArrangeIcons: true,
-  dockSize: "medium",
-  dockMagnification: true,
+  dockSize: "medium" as "small" | "medium" | "large",
+  dockMagnification: false,
   dockAutoHide: false,
   dockShowRunning: true,
   soundVolume: 80,
   startupSoundEnabled: true,
   notificationSoundEnabled: true,
   portfolioSettings: { certificates: true, achievements: true, metrics: true, screenshots: true },
-  performanceMode: "balanced"
+  performanceMode: "balanced" as "performance" | "balanced" | "quality"
 };
 
-const readDesktopSettings = (): DesktopSettings => {
+const readDesktopSettings = () => {
   if (typeof window === "undefined") return defaultSettings;
   try {
     const saved = window.localStorage.getItem(desktopSettingsStorageKey);
@@ -151,29 +154,11 @@ const readDesktopSettings = (): DesktopSettings => {
   }
 };
 
-const persistDesktopSettings = (settings: Partial<DesktopSettings>) => {
+const persistDesktopSettings = (settings: Partial<typeof defaultSettings>) => {
   if (typeof window === "undefined") return;
   try {
     const current = readDesktopSettings();
     window.localStorage.setItem(desktopSettingsStorageKey, JSON.stringify({ ...current, ...settings }));
-  } catch {}
-};
-
-const windowStatesStorageKey = "portfolio-window-states";
-
-const readWindowStates = () => {
-  if (typeof window === "undefined") return {};
-  try {
-    const raw = window.localStorage.getItem(windowStatesStorageKey);
-    if (raw) return JSON.parse(raw);
-  } catch {}
-  return {};
-};
-
-const persistWindowStates = (states: Record<string, { position?: { x: number; y: number }; size?: { width: number; height: number } }>) => {
-  if (typeof window === "undefined") return;
-  try {
-    window.localStorage.setItem(windowStatesStorageKey, JSON.stringify(states));
   } catch {}
 };
 
