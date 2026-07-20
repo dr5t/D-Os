@@ -102,12 +102,12 @@ const SIDEBAR_PORTFOLIO = [
   { id: "about", label: "About Me", icon: User },
   { id: "journey", label: "My Journey", icon: GraduationCap },
   { id: "experience", label: "Experience", icon: Briefcase },
-  { id: "projects", label: "Projects", icon: Code },
+  { id: "developer-workspace", label: "Developer Workspace", icon: Code },
   { id: "achievements", label: "Achievements", icon: Award },
   { id: "certificates", label: "Certificates", icon: FileText },
   { id: "resume", label: "Resume", icon: FileText },
   { id: "contact", label: "Contact", icon: Mail },
-  { id: "macbook", label: "How I Built This", icon: HardDrive },
+  { id: "how-i-built-this", label: "How I Built This", icon: HardDrive },
 ] as const;
 
 /* ─── Helpers ───────────────────────────────────────────────── */
@@ -406,11 +406,12 @@ export const FinderApp: React.FC = () => {
         { id: "d-about", name: "About Me", kind: "Folder", size: "—", dateModified: "Today", previewData: aboutItem },
         { id: "d-journey", name: "My Journey", kind: "Folder", size: "—", dateModified: "Today", previewData: aboutItem },
         { id: "d-experience", name: "Experience", kind: "Folder", size: "—", dateModified: "Today", previewData: experienceItems[0] },
-        { id: "d-projects", name: "Projects", kind: "Folder", size: "—", dateModified: "Today", previewData: projectItems[0] },
+        { id: "d-dev-workspace", name: "Developer Workspace", kind: "Folder", size: "—", dateModified: "Today", previewData: projectItems[0] },
         { id: "d-achievements", name: "Achievements", kind: "Folder", size: "—", dateModified: "Today", previewData: achievementItems[0] },
         { id: "d-certificates", name: "Certificates", kind: "Folder", size: "—", dateModified: "Today", previewData: educationItem },
         { id: "f-resume", name: "Resume.pdf", kind: "PDF", size: "123 KB", dateModified: "Today", previewData: resumeItem },
         { id: "f-contact", name: "Contact.vcf", kind: "Contact", size: "1 KB", dateModified: "Today", previewData: { id: "contact", title: SOCIALS.email, subtitle: "Contact Card", image: "/icons/mail.png", kicker: "Contact", description: "Professional contact for opportunities and collaboration.", actions: [{ label: "Send Email", href: `mailto:${SOCIALS.email}` }] } },
+        { id: "d-how-i-built", name: "How I Built This", kind: "Folder", size: "—", dateModified: "Today", previewData: aboutItem },
       ];
     }
 
@@ -419,7 +420,7 @@ export const FinderApp: React.FC = () => {
         { id: "sh-welcome", name: "01_Welcome.rtf", kind: "Document", size: "2 KB", dateModified: "Today", previewData: { id: "sh-1", title: "Welcome to my Portfolio OS", subtitle: "⭐ Start Here", image: "/login-icon.jpeg", kicker: "Introduction", description: "Navigate this portfolio just like a real Mac. Double click files to view my case studies and career journey." } },
         { id: "sh-who", name: "02_Who_I_Am.rtf", kind: "Document", size: "4 KB", dateModified: "Today", previewData: { ...aboutItem, title: "Who I Am" } },
         { id: "sh-focus", name: "03_Current_Focus.rtf", kind: "Document", size: "2 KB", dateModified: "Today", previewData: { id: "a-focus", title: "Current Focus", subtitle: "Goals", image: "/login-icon.jpeg", kicker: "Profile", description: PERSONAL_INFO.about.goals } },
-        { id: "sh-projects", name: "04_Top_Projects", kind: "Folder", size: "—", dateModified: "Today", previewData: projectItems[0] },
+        { id: "sh-featured", name: "04_Developer_Workspace", kind: "Folder", size: "—", dateModified: "Today", previewData: projectItems[0] },
         { id: "sh-achievements", name: "05_Top_Achievements", kind: "Folder", size: "—", dateModified: "Today", previewData: achievementItems[0] },
         { id: "sh-resume", name: "06_Resume.pdf", kind: "PDF", size: "123 KB", dateModified: "Today", previewData: resumeItem },
         { id: "sh-contact", name: "07_Contact.vcf", kind: "Contact", size: "1 KB", dateModified: "Today", previewData: { id: "c-email", title: SOCIALS.email, subtitle: "Contact", image: "/icons/mail.png", kicker: "Contact", description: "Let's connect.", actions: [{ label: "Send Email", href: `mailto:${SOCIALS.email}` }] } }
@@ -427,7 +428,12 @@ export const FinderApp: React.FC = () => {
     }
     
     // Redirect Start Here's nested folders to actual folders
-    if (p === "Shaurya Portfolio/Start Here/04_Top_Projects") return projectItems.map(proj => ({ id: proj.id, name: `${proj.title.replace(/\s+/g, "_")}.app`, kind: "Application" as const, size: "45 MB", dateModified: "2026", iconUrl: proj.image.startsWith("http") ? proj.image : undefined, previewData: proj })).slice(0, 3);
+    if (p === "Shaurya Portfolio/Start Here/04_Developer_Workspace") return [
+      { id: "dw-featured", name: "⭐ Featured", kind: "Folder", size: "—", dateModified: "Today", previewData: projectItems[0] },
+      { id: "dw-mobile", name: "📱 Mobile", kind: "Folder", size: "—", dateModified: "Today", previewData: projectItems[0] },
+      { id: "dw-research", name: "🧪 Research", kind: "Folder", size: "—", dateModified: "Today", previewData: projectItems[0] },
+      { id: "dw-archive", name: "📦 Archive", kind: "Folder", size: "—", dateModified: "Today", previewData: projectItems[0] },
+    ];
     if (p === "Shaurya Portfolio/Start Here/05_Top_Achievements") return achievementItems.map((role, i) => ({ id: `ach-${i}`, name: `${role.title.replace(/[^a-zA-Z0-9 ]/g, "")}.rtf`.replace(/\s+/g, "_"), kind: "Document" as const, size: "3 KB", dateModified: role.meta || "2025", previewData: role })).slice(0, 3);
 
     if (p === "Shaurya Portfolio/About Me") {
@@ -454,10 +460,40 @@ export const FinderApp: React.FC = () => {
       }));
     }
 
-    if (p === "Shaurya Portfolio/Projects") {
-      return projectItems.map((proj) => ({
-        id: proj.id, name: `${proj.title.replace(/\s+/g, "_")}.app`, kind: "Application" as const, size: "45 MB", dateModified: "2026", iconUrl: proj.image.startsWith("http") ? proj.image : undefined, previewData: proj,
-      }));
+    if (p === "Shaurya Portfolio/Developer Workspace") {
+      return [
+        { id: "dw-featured", name: "⭐ Featured", kind: "Folder", size: "—", dateModified: "Today", previewData: projectItems[0] },
+        { id: "dw-mobile", name: "📱 Mobile", kind: "Folder", size: "—", dateModified: "Today", previewData: projectItems[0] },
+        { id: "dw-research", name: "🧪 Research", kind: "Folder", size: "—", dateModified: "Today", previewData: projectItems[0] },
+        { id: "dw-archive", name: "📦 Archive", kind: "Folder", size: "—", dateModified: "Today", previewData: projectItems[0] },
+      ];
+    }
+
+    if (p === "Shaurya Portfolio/Developer Workspace/⭐ Featured") {
+      return [
+        { id: "portfolio-os", name: "PortfolioOS.app", kind: "Application", size: "120 MB", dateModified: "2026", previewData: projectItems[0] },
+        { id: "vibe-social", name: "Vibe Social.app", kind: "Application", size: "85 MB", dateModified: "2025", previewData: projectItems[1] },
+        { id: "vaultx", name: "VaultX.app", kind: "Application", size: "64 MB", dateModified: "2025", previewData: projectItems[2] },
+        { id: "hospital-command", name: "Hospital Command.app", kind: "Application", size: "45 MB", dateModified: "2025", previewData: projectItems[3] },
+      ];
+    }
+    
+    if (p === "Shaurya Portfolio/Developer Workspace/📱 Mobile") {
+      return [
+        { id: "food-aid", name: "Food Aid.app", kind: "Application", size: "112 MB", dateModified: "2025", previewData: projectItems[4] },
+      ];
+    }
+
+    if (p === "Shaurya Portfolio/Developer Workspace/🧪 Research") {
+      return [
+        { id: "digital-time-capsule", name: "Digital Time Capsule.app", kind: "Application", size: "42 MB", dateModified: "2025", previewData: projectItems[5] },
+      ];
+    }
+    
+    if (p === "Shaurya Portfolio/Developer Workspace/📦 Archive") {
+      return [
+        { id: "older-projects", name: "Older Projects.rtf", kind: "Document", size: "4 KB", dateModified: "2024", previewData: aboutItem },
+      ];
     }
 
     if (p === "Shaurya Portfolio/Achievements") {
@@ -561,7 +597,10 @@ export const FinderApp: React.FC = () => {
       navigateTo([...currentPath, file.name]);
     } else if (file.kind === "PDF") {
       window.open("/resume.pdf", "_blank");
-    } else if (file.kind === "Application" || file.kind === "Web Link") {
+    } else if (file.kind === "Application") {
+      // Open developer workspace
+      useWorkspaceStore.getState().openApp("developer-workspace");
+    } else if (file.kind === "Web Link") {
       const href = file.previewData.actions?.[0]?.href;
       if (href) window.open(href, "_blank");
     } else if (file.kind === "Contact") {
