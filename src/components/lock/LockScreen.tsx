@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useWorkspaceStore } from "@/stores/workspace-store";
 import Image from "next/image";
-import { Battery, Moon, Power, RotateCcw, Volume2, Wifi } from "lucide-react";
+import { Battery, Moon, Power, RotateCcw, Volume2, Wifi, ArrowRight } from "lucide-react";
 
 export const LockScreen: React.FC = () => {
   const setPhase = useWorkspaceStore((state) => state.setPhase);
@@ -18,6 +18,7 @@ export const LockScreen: React.FC = () => {
   
   // macOS Login States
   const [isLoggingIn, setIsLoggingIn] = useState(false);
+  const [password, setPassword] = useState("");
   
   // Power / Sleep States
   const [isSleeping, setIsSleeping] = useState(false);
@@ -270,21 +271,38 @@ export const LockScreen: React.FC = () => {
               Shaurya Tiwari
             </button>
             
-            <div className="mt-3 flex h-8 items-center justify-center">
+            <div className="mt-4 flex h-8 items-center justify-center w-[160px]">
               {isLoggingIn ? (
-                <div className="flex flex-col items-center gap-2">
-                  <svg className="animate-spin h-5 w-5 text-white/80" fill="none" viewBox="0 0 24 24">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
-                  </svg>
+                <div className="w-full h-[5px] bg-white/20 rounded-full overflow-hidden border border-white/10 mt-1">
+                  <motion.div
+                    className="h-full bg-white rounded-full"
+                    initial={{ width: "0%" }}
+                    animate={{ width: "100%" }}
+                    transition={{ duration: 1.2, ease: "easeInOut" }}
+                  />
                 </div>
               ) : (
-                <button
-                  onClick={handleLoginAction}
-                  className="cursor-pointer rounded-full px-4 py-1.5 text-center text-[13px] font-medium text-white/74 drop-shadow-[0_2px_8px_rgba(0,0,0,0.5)] transition duration-200 hover:text-white"
-                >
-                  Click to Unlock
-                </button>
+                <div className="relative w-full group">
+                  <input
+                    type="password"
+                    placeholder="Enter Password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") handleLoginAction();
+                    }}
+                    className="w-full rounded-full bg-white/10 hover:bg-white/20 border-white/10 focus:bg-white/20 border focus:border-white/30 px-3 py-1.5 text-center text-[12px] font-medium text-white placeholder-white/50 backdrop-blur-md outline-none transition-all duration-300 shadow-[0_4px_12px_rgba(0,0,0,0.1)]"
+                    autoFocus
+                  />
+                  {password.length > 0 && (
+                    <button
+                      onClick={handleLoginAction}
+                      className="absolute right-1 top-1/2 -translate-y-1/2 flex h-5 w-5 items-center justify-center rounded-full bg-white/30 text-white hover:bg-white/50 transition-colors"
+                    >
+                      <ArrowRight className="h-3 w-3" />
+                    </button>
+                  )}
+                </div>
               )}
             </div>
           </motion.div>

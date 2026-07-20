@@ -212,7 +212,10 @@ export const Desktop: React.FC = () => {
   }, [theme, performanceMode]);
 
   return (
-    <div
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.8, ease: "easeOut" }}
       onContextMenu={handleContextMenu}
       onClick={handleCloseContextMenu}
       className="relative w-screen h-screen overflow-hidden select-none bg-black text-neutral-800 dark:text-neutral-200"
@@ -285,6 +288,6 @@ export const Desktop: React.FC = () => {
           onClose={handleCloseContextMenu}
         />
       )}
-    </div>
+    </motion.div>
   );
 };

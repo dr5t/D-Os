@@ -11,31 +11,19 @@ export const BootScreen: React.FC = () => {
   const [isDone, setIsDone] = useState(false);
 
   useEffect(() => {
-    let timer: NodeJS.Timeout;
-    
     const initDelay = setTimeout(() => {
-      const duration = 4000;
-      const startTime = Date.now();
-
-      timer = setInterval(() => {
-        const elapsed = Date.now() - startTime;
-        const pct = Math.min((elapsed / duration) * 100, 100);
-        setProgress(pct);
-
-        if (elapsed >= duration) {
-          clearInterval(timer);
-          setIsDone(true);
-          setTimeout(() => {
-            setPhase("lock");
-          }, 550);
-        }
-      }, 25);
+      // Just tell Framer motion to animate to 100% over 4s
+      setProgress(100);
+      
+      setTimeout(() => {
+        setIsDone(true);
+        setTimeout(() => {
+          setPhase("lock");
+        }, 550);
+      }, 4000);
     }, 800);
 
-    return () => {
-      clearTimeout(initDelay);
-      if (timer) clearInterval(timer);
-    };
+    return () => clearTimeout(initDelay);
   }, [setPhase]);
 
   return (
@@ -64,11 +52,12 @@ export const BootScreen: React.FC = () => {
               />
             </motion.div>
 
-            <div className="mt-[76px] w-[214px] h-[7px] bg-white/18 rounded-full overflow-hidden shadow-[0_0_24px_rgba(255,255,255,0.16)]">
+            <div className="mt-[76px] w-[214px] h-[7px] bg-white/20 rounded-full overflow-hidden border border-white/10">
               <motion.div
-                className="h-full bg-white rounded-full shadow-[0_0_18px_rgba(255,255,255,0.72)]"
-                style={{ width: `${progress}%` }}
-                transition={{ ease: [0.22, 1, 0.36, 1] }}
+                className="h-full bg-white rounded-full shadow-[0_0_10px_rgba(255,255,255,0.5)]"
+                initial={{ width: "0%" }}
+                animate={{ width: `${progress}%` }}
+                transition={{ duration: 4, ease: [0.33, 1, 0.68, 1] }}
               />
             </div>
           </div>
