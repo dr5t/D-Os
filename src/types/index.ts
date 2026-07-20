@@ -17,6 +17,8 @@ export type AppID =
   | "journey"
   | "developer-workspace"
   | "resume"
+  | "photos"
+  | "projects"
   | "about-me"
   | "achievements"
   | "certificates"
@@ -68,7 +70,9 @@ export type FinderSection =
   | "certificates"
   | "resume"
   | "contact"
-  | "how-i-built-this";
+  | "how-i-built-this"
+  | "photos"
+  | "projects";
 
 export interface PortfolioProject {
   title: string;

@@ -24,6 +24,9 @@ import { SpotifyApp } from "../apps/spotify/SpotifyApp";
 import { AboutThisMacApp } from "../apps/about/AboutThisMacApp";
 import { DeveloperWorkspaceApp } from "../apps/developer-workspace/DeveloperWorkspaceApp";
 import { StartHereApp } from "../apps/start-here/StartHereApp";
+import { AboutMeApp } from "../apps/about-me/AboutMeApp";
+import { AchievementsApp } from "../apps/achievements/AchievementsApp";
+import { CertificatesApp } from "../apps/certificates/CertificatesApp";
 export const WindowManager: React.FC = () => {
   const windows = useWorkspaceStore((state) => state.windows);
 
@@ -35,6 +38,12 @@ export const WindowManager: React.FC = () => {
         return <DeveloperWorkspaceApp />;
       case "start-here":
         return <StartHereApp />;
+      case "about-me":
+        return <AboutMeApp />;
+      case "achievements":
+        return <AchievementsApp />;
+      case "certificates":
+        return <CertificatesApp />;
       case "projects":
         return <ProjectsApp />;
       case "photos":
