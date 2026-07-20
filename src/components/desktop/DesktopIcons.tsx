@@ -19,7 +19,7 @@ const STORAGE_KEY = "portfolio-desktop-icon-positions";
 const icons: DesktopIconInfo[] = [
   { key: "finder", label: "Finder", appId: "finder", section: "recents", iconName: "finder" },
   { key: "developer-workspace", label: "Developer Workspace", appId: "developer-workspace", iconName: "developer-workspace" },
-  { key: "journey", label: "My Journey", appId: "journey", iconName: "safari" },
+  { key: "journey", label: "Journey.timeline", appId: "journey", iconName: "safari" },
   { key: "resume", label: "Resume.pdf", appId: "resume", iconName: "notes" },
   { key: "contact", label: "Contact.vcf", appId: "contacts", iconName: "contacts" },
 ];
@@ -45,7 +45,7 @@ export const DesktopIcons: React.FC = () => {
   const { showDesktopIcons, autoArrangeIcons } = useWorkspaceStore();
   const setActiveSection = useFinderStore((state) => state.setActiveSection);
   const boundsRef = React.useRef<HTMLDivElement>(null);
-  const [selectedIcon, setSelectedIcon] = React.useState<string | null>(null);
+  const [selectedIconIds, setSelectedIconIds] = React.useState<string[]>([]);
   const [positions, setPositions] = React.useState<IconPositions>(defaultPositions);
   const [selectionRect, setSelectionRect] = React.useState<{
     startX: number;
@@ -94,7 +94,9 @@ export const DesktopIcons: React.FC = () => {
     const bounds = boundsRef.current?.getBoundingClientRect();
     if (!bounds) return;
 
-    setSelectedIcon(null);
+    if (!event.metaKey && !event.ctrlKey) {
+      setSelectedIconIds([]);
+    }
     const start = {
       x: event.clientX - bounds.left,
       y: event.clientY - bounds.top,
@@ -115,14 +117,32 @@ export const DesktopIcons: React.FC = () => {
       y: Math.max(0, Math.min(event.clientY - bounds.top, bounds.height)),
     };
 
-    setSelectionRect({
+    const newRect = {
       startX: start.x,
       startY: start.y,
       x: Math.min(start.x, current.x),
       y: Math.min(start.y, current.y),
       width: Math.abs(current.x - start.x),
       height: Math.abs(current.y - start.y),
+    };
+    
+    setSelectionRect(newRect);
+
+    // Multi-select intersection
+    const newSelected: string[] = [];
+    icons.forEach(icon => {
+      const pos = positions[icon.key] || defaultPositions()[icon.key];
+      // Icon dimension approximations
+      const iconRect = { x: pos.x, y: pos.y, width: 84, height: 80 };
+      
+      const intersectX = Math.max(0, Math.min(newRect.x + newRect.width, iconRect.x + iconRect.width) - Math.max(newRect.x, iconRect.x));
+      const intersectY = Math.max(0, Math.min(newRect.y + newRect.height, iconRect.y + iconRect.height) - Math.max(newRect.y, iconRect.y));
+      
+      if (intersectX > 0 && intersectY > 0) {
+        newSelected.push(icon.key);
+      }
     });
+    setSelectedIconIds(newSelected);
   };
 
   const handleDesktopPointerUp = (event: React.PointerEvent<HTMLDivElement>) => {
@@ -163,11 +183,20 @@ export const DesktopIcons: React.FC = () => {
             key={icon.key}
             icon={icon}
             position={pos}
-            selected={selectedIcon === icon.key}
-            onSelect={() => setSelectedIcon(icon.key)}
+            selected={selectedIconIds.includes(icon.key)}
+            onSelect={(e) => {
+              if (e?.metaKey || e?.ctrlKey) {
+                setSelectedIconIds(prev => prev.includes(icon.key) ? prev.filter(id => id !== icon.key) : [...prev, icon.key]);
+              } else {
+                setSelectedIconIds([icon.key]);
+              }
+            }}
             onOpen={() => openIcon(icon)}
             onDrag={(x, y) => setPositions((prev) => ({ ...prev, [icon.key]: { x, y } }))}
-            onStop={(x, y) => savePosition(icon.key, { x, y })}
+            onStop={(x, y) => savePosition(icon.key, { 
+              x: Math.round((x - 24) / 84) * 84 + 24, 
+              y: Math.round((y - 48) / 92) * 92 + 48 
+            })}
             boundsRef={boundsRef}
           />
         );
@@ -189,7 +218,7 @@ const DesktopIcon = ({
   icon: DesktopIconInfo;
   position: { x: number; y: number };
   selected: boolean;
-  onSelect: () => void;
+  onSelect: (e?: React.MouseEvent) => void;
   onOpen: () => void;
   onDrag: (x: number, y: number) => void;
   onStop: (x: number, y: number) => void;
@@ -218,7 +247,7 @@ const DesktopIcon = ({
         if (draggedRef.current) {
           draggedRef.current = false;
         }
-        onSelect();
+        onSelect(e);
       }}
       onDoubleClick={(e) => {
         e.stopPropagation();

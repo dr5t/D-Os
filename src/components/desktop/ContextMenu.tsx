@@ -1,8 +1,5 @@
-"use client";
-
 import React from "react";
 import { useWorkspaceStore } from "@/stores/workspace-store";
-import { Settings, Image as ImageIcon, PanelTop, Plus } from "lucide-react";
 
 interface ContextMenuProps {
   x: number;
@@ -20,40 +17,74 @@ export const ContextMenu: React.FC<ContextMenuProps> = ({ x, y, onClose }) => {
 
   return (
     <div
-      style={{ top: y, left: x }}
-      className="absolute bg-white/70 dark:bg-[#1a1a24]/80 backdrop-blur-xl border border-neutral-200 dark:border-neutral-800 rounded-lg shadow-2xl py-1 z-50 w-52 text-neutral-800 dark:text-neutral-200 text-xs font-semibold select-none animate-in fade-in zoom-in-95 duration-100"
+      style={{ top: Math.min(y, window.innerHeight - 250), left: Math.min(x, window.innerWidth - 220) }}
+      className="absolute bg-[#e5e5e5]/80 dark:bg-[#1e1e1e]/80 backdrop-blur-2xl border border-black/10 dark:border-white/10 rounded-[6px] shadow-2xl py-1 z-50 w-[220px] text-black dark:text-white text-[13px] font-medium select-none animate-in fade-in zoom-in-95 duration-100"
     >
-      <button
-        onClick={() => handleAction(() => openApp("finder"))}
-        className="w-full text-left px-3 py-1.5 hover:bg-indigo-600 hover:text-white transition-colors flex items-center gap-2 cursor-pointer"
-      >
-        <Plus className="w-3.5 h-3.5" />
-        <span>New Folder</span>
-      </button>
+      <div className="px-1.5 py-0.5">
+        <button
+          onClick={() => handleAction(() => {})}
+          className="w-full text-left px-2.5 py-1 hover:bg-[#0058d0] hover:text-white rounded-[4px] transition-none cursor-default"
+        >
+          New Folder
+        </button>
+      </div>
 
-      <button
-        onClick={() => handleAction(() => openApp("settings"))}
-        className="w-full text-left px-3 py-1.5 hover:bg-indigo-600 hover:text-white transition-colors flex items-center gap-2 cursor-pointer"
-      >
-        <ImageIcon className="w-3.5 h-3.5" />
-        <span>Change Wallpaper</span>
-      </button>
+      <div className="h-[1px] bg-black/10 dark:bg-white/10 my-0.5 mx-3" />
 
-      <button
-        onClick={() => handleAction(() => setDesktopWidgetsEnabled(!desktopWidgetsEnabled))}
-        className="w-full text-left px-3 py-1.5 hover:bg-indigo-600 hover:text-white transition-colors flex items-center gap-2 cursor-pointer"
-      >
-        <PanelTop className="w-3.5 h-3.5" />
-        <span>{desktopWidgetsEnabled ? "Hide Widgets" : "Show Widgets"}</span>
-      </button>
+      <div className="px-1.5 py-0.5">
+        <button
+          onClick={() => handleAction(() => {})}
+          className="w-full text-left px-2.5 py-1 hover:bg-[#0058d0] hover:text-white rounded-[4px] transition-none cursor-default opacity-50"
+        >
+          Get Info
+        </button>
+        <button
+          onClick={() => handleAction(() => openApp("settings"))}
+          className="w-full text-left px-2.5 py-1 hover:bg-[#0058d0] hover:text-white rounded-[4px] transition-none cursor-default"
+        >
+          Change Desktop Background...
+        </button>
+      </div>
 
-      <button
-        onClick={() => handleAction(() => openApp("settings"))}
-        className="w-full text-left px-3 py-1.5 hover:bg-indigo-600 hover:text-white transition-colors flex items-center gap-2 cursor-pointer"
-      >
-        <Settings className="w-3.5 h-3.5" />
-        <span>Desktop Settings</span>
-      </button>
+      <div className="h-[1px] bg-black/10 dark:bg-white/10 my-0.5 mx-3" />
+
+      <div className="px-1.5 py-0.5">
+        <button
+          onClick={() => handleAction(() => {})}
+          className="w-full text-left px-2.5 py-1 hover:bg-[#0058d0] hover:text-white rounded-[4px] transition-none cursor-default"
+        >
+          Use Stacks
+        </button>
+        <button
+          onClick={() => handleAction(() => {})}
+          className="w-full text-left px-2.5 py-1 hover:bg-[#0058d0] hover:text-white rounded-[4px] transition-none cursor-default"
+        >
+          Sort By
+        </button>
+        <button
+          onClick={() => handleAction(() => {})}
+          className="w-full text-left px-2.5 py-1 hover:bg-[#0058d0] hover:text-white rounded-[4px] transition-none cursor-default opacity-50"
+        >
+          Clean Up
+        </button>
+        <button
+          onClick={() => handleAction(() => {})}
+          className="w-full text-left px-2.5 py-1 hover:bg-[#0058d0] hover:text-white rounded-[4px] transition-none cursor-default opacity-50"
+        >
+          Clean Up By
+        </button>
+      </div>
+
+      <div className="h-[1px] bg-black/10 dark:bg-white/10 my-0.5 mx-3" />
+
+      <div className="px-1.5 py-0.5">
+        <button
+          onClick={() => handleAction(() => setDesktopWidgetsEnabled(!desktopWidgetsEnabled))}
+          className="w-full text-left px-2.5 py-1 hover:bg-[#0058d0] hover:text-white rounded-[4px] transition-none cursor-default"
+        >
+          {desktopWidgetsEnabled ? "Hide Desktop Widgets" : "Show Desktop Widgets"}
+        </button>
+      </div>
     </div>
   );
 };

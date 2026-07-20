@@ -40,6 +40,16 @@ export const APPS_REGISTRY: Partial<Record<AppID, AppMetadata>> = {
     minHeight: 500,
     resizable: true
   },
+  "preview": {
+    id: "preview",
+    name: "Preview",
+    defaultWidth: 950,
+    defaultHeight: 700,
+    minWidth: 750,
+    minHeight: 550,
+    resizable: true,
+    hideTitleBar: true
+  },
   "about-me": {
     id: "about-me",
     name: "AboutMe.md",

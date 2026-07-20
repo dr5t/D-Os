@@ -17,6 +17,7 @@ export type AppID =
   | "journey"
   | "developer-workspace"
   | "resume"
+  | "preview"
   | "photos"
   | "projects"
   | "about-me"
@@ -133,6 +134,8 @@ export interface ExperienceItem {
   date: string;
   description: string;
   icon: string;
+  techStack?: string[];
+  impactMetrics?: string[];
 }
 
 export interface AmbassadorRole {

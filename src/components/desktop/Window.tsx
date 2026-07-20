@@ -32,6 +32,7 @@ export const Window: React.FC<WindowProps> = ({ id, title, children, mcTransform
 
   const win = windows.find((w) => w.id === id);
   const nodeRef = useRef<HTMLDivElement>(null);
+  const [isDragging, setIsDragging] = React.useState(false);
 
   if (!win) return null;
 
@@ -165,6 +166,13 @@ export const Window: React.FC<WindowProps> = ({ id, title, children, mcTransform
     }
   };
 
+  let shadowClass = "shadow-[inset_0_0_0_1px_rgba(255,255,255,0.12),0_0_0_1px_rgba(255,255,255,0.08),0_18px_45px_rgba(0,0,0,0.24)]";
+  if (isDragging) {
+    shadowClass = "shadow-[inset_0_0_0_1px_rgba(255,255,255,0.12),0_0_0_1px_rgba(255,255,255,0.08),0_35px_100px_rgba(0,0,0,0.55)]";
+  } else if (isFocused) {
+    shadowClass = "shadow-[inset_0_0_0_1px_rgba(255,255,255,0.12),0_0_0_1px_rgba(255,255,255,0.08),0_25px_80px_rgba(0,0,0,0.45)]";
+  }
+
   const windowContent = (
     <div
       aria-label={title}
@@ -176,12 +184,8 @@ export const Window: React.FC<WindowProps> = ({ id, title, children, mcTransform
       className={`flex flex-col ${
         id === "finder"
           ? "bg-[rgba(16,24,40,0.45)] backdrop-blur-[40px] shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_30px_80px_rgba(0,0,0,0.45)] border border-white/12 rounded-[18px] saturate-[1.8]"
-          : `bg-white/70 dark:bg-[rgba(30,30,35,0.55)] backdrop-blur-[40px] ${
-              isFocused 
-                ? "shadow-[inset_0_0_0_1px_rgba(255,255,255,0.12),0_0_0_1px_rgba(255,255,255,0.08),0_25px_80px_rgba(0,0,0,0.45)]" 
-                : "shadow-[inset_0_0_0_1px_rgba(255,255,255,0.12),0_0_0_1px_rgba(255,255,255,0.08),0_18px_45px_rgba(0,0,0,0.24)]"
-            } rounded-xl hover:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.12),0_0_0_1px_rgba(255,255,255,0.08),0_28px_66px_rgba(0,0,0,0.38)]`
-      } overflow-hidden select-none transition-all duration-200`}
+          : `bg-white/70 dark:bg-[rgba(30,30,35,0.55)] backdrop-blur-[40px] ${shadowClass} rounded-xl hover:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.12),0_0_0_1px_rgba(255,255,255,0.08),0_28px_66px_rgba(0,0,0,0.38)]`
+      } ${!isFocused && !isMaximized ? "opacity-[0.98] brightness-95" : ""} overflow-hidden select-none transition-all duration-200`}
       onClick={() => {
         if (missionControlOpen) setMissionControlOpen(false);
         focusApp(id);
@@ -267,9 +271,24 @@ export const Window: React.FC<WindowProps> = ({ id, title, children, mcTransform
           handle=".handle"
           position={isMaximized && !missionControlOpen ? { x: 0, y: 0 } : win.position}
           onDrag={handleDrag}
-          onStart={() => focusApp(id)}
+          onStart={(e) => {
+            focusApp(id);
+            if (isMaximized) {
+              maximizeApp(id);
+              // Calculate rough position to snap to mouse
+              const evt = (e as MouseEvent | TouchEvent);
+              const mouseX = (evt as MouseEvent).clientX ?? (evt as TouchEvent).touches?.[0]?.clientX ?? viewportSize.width / 2;
+              updateWindowPosition(id, {
+                x: Math.max(0, mouseX - win.size.width / 2),
+                y: 28,
+              });
+            } else {
+              setIsDragging(true);
+            }
+          }}
+          onStop={() => setIsDragging(false)}
           bounds={dragBounds}
-          disabled={isMaximized || missionControlOpen}
+          disabled={missionControlOpen}
         >
           <Resizable
             width={win.size.width}
@@ -277,9 +296,26 @@ export const Window: React.FC<WindowProps> = ({ id, title, children, mcTransform
             onResize={handleResize}
             minConstraints={[appMeta.minWidth, appMeta.minHeight]}
             maxConstraints={[1200, 900]}
-            handle={
-              <div className="absolute right-0 bottom-0 w-4 h-4 cursor-se-resize z-50 bg-gradient-to-br from-transparent to-neutral-400/30 dark:to-neutral-600/20 rounded-br-xl" />
-            }
+            resizeHandles={['s', 'w', 'e', 'n', 'sw', 'nw', 'se', 'ne']}
+            handle={(handleAxis: React.ReactNode, ref: React.Ref<HTMLDivElement>) => {
+              if (typeof handleAxis !== "string") return <div ref={ref} />;
+              const cursorMap: Record<string, string> = {
+                s: "cursor-s-resize w-full h-2 bottom-0 left-0",
+                w: "cursor-w-resize w-2 h-full top-0 left-0",
+                e: "cursor-e-resize w-2 h-full top-0 right-0",
+                n: "cursor-n-resize w-full h-2 top-0 left-0",
+                sw: "cursor-sw-resize w-4 h-4 bottom-0 left-0 z-50",
+                nw: "cursor-nw-resize w-4 h-4 top-0 left-0 z-50",
+                se: "cursor-se-resize w-4 h-4 bottom-0 right-0 z-50",
+                ne: "cursor-ne-resize w-4 h-4 top-0 right-0 z-50",
+              };
+              return (
+                <div 
+                  ref={ref} 
+                  className={`absolute ${cursorMap[handleAxis]} hover:bg-white/5 active:bg-white/10`} 
+                />
+              );
+            }}
           >
             <div className={missionControlOpen ? "pointer-events-auto" : ""}>
               {windowContent}

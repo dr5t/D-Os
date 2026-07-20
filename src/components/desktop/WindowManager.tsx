@@ -28,6 +28,7 @@ import { AboutMeApp } from "../apps/about-me/AboutMeApp";
 import { AchievementsApp } from "../apps/achievements/AchievementsApp";
 import { CertificatesApp } from "../apps/certificates/CertificatesApp";
 import { ExperienceApp } from "../apps/experience/ExperienceApp";
+import { PreviewApp } from "../apps/preview/PreviewApp";
 export const WindowManager: React.FC = () => {
   const windows = useWorkspaceStore((state) => state.windows);
 
@@ -47,6 +48,8 @@ export const WindowManager: React.FC = () => {
         return <CertificatesApp />;
       case "experience":
         return <ExperienceApp />;
+      case "preview":
+        return <PreviewApp />;
       case "projects":
         return <ProjectsApp />;
       case "photos":

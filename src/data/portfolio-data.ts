@@ -256,28 +256,52 @@ export const EXPERIENCE: ExperienceItem[] = [
     company: "NIT Jamshedpur",
     date: "August 2024",
     description: "Participated in a rigorous team hackathon developing prototype solutions addressing real-world problems under strict time constraints.",
-    icon: "/brands/code alpha-modified.png"
+    icon: "/brands/code alpha-modified.png",
+    techStack: ["React", "Solidity", "Node.js", "TailwindCSS"],
+    impactMetrics: [
+      "Developed a working prototype in under 48 hours",
+      "Collaborated with a cross-functional team of 4 members",
+      "Integrated web3 smart contracts with a modern frontend"
+    ]
   },
   {
     title: "Google Lakecity Hackathon Participation",
     company: "Udaipur",
     date: "January 2026",
     description: "Built and presented a working prototype along with a structured pitch deck and elevator pitch in a competitive environment.",
-    icon: "/brands/google-modified.png"
+    icon: "/brands/google-modified.png",
+    techStack: ["Next.js", "Firebase", "Gemini API", "TypeScript"],
+    impactMetrics: [
+      "Presented structured pitch deck to 5+ judges",
+      "Implemented AI-driven features using Gemini",
+      "Achieved a highly polished UI under time constraints"
+    ]
   },
   {
     title: "Mockup:Design Hackathon",
     company: "IIT Roorkee",
     date: "Recent",
     description: "Participated in a design-focused hackathon by Comet, organizing and architecting modern UI/UX workflows.",
-    icon: "https://upload.wikimedia.org/wikipedia/en/6/6f/Indian_Institute_of_Technology_Roorkee_logo.png"
+    icon: "https://upload.wikimedia.org/wikipedia/en/6/6f/Indian_Institute_of_Technology_Roorkee_logo.png",
+    techStack: ["Figma", "Framer", "React", "CSS Animations"],
+    impactMetrics: [
+      "Architected modern UI/UX workflows for a mock product",
+      "Focused on micro-interactions and smooth user experiences",
+      "Received positive feedback on visual design"
+    ]
   },
   {
     title: "Student of B.Sc Information Technology",
     company: "Uttaranchal University, Dehradun",
     date: "August 2025 - 2028",
     description: "Currently pursuing B.Sc IT, focusing on software engineering, web development, and modern system architectures.",
-    icon: "/certifications/uu-logo.png"
+    icon: "/certifications/uu-logo.png",
+    techStack: ["C++", "Java", "Web Technologies", "DBMS"],
+    impactMetrics: [
+      "Maintaining high academic standing",
+      "Participating actively in tech clubs and hackathons",
+      "Building a comprehensive portfolio of real-world projects"
+    ]
   }
 ];
 

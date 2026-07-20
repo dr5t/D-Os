@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useWorkspaceStore } from "@/stores/workspace-store";
 import {
@@ -27,6 +27,12 @@ import {
   Sparkles,
   GraduationCap,
   FileText,
+  Star,
+  Smartphone,
+  FlaskConical,
+  Archive,
+  FileCode2,
+  Trophy,
 } from "lucide-react";
 import {
   AMBASSADOR_ROLES,
@@ -113,13 +119,6 @@ const SIDEBAR_PORTFOLIO = [
 
 const fallbackImage = "/wallpaper.png";
 
-const getCertImage = (cert: string) => {
-  if (cert.includes("AWS")) return "/brands/aws cloud-modified.png";
-  if (cert.includes("Google") || cert.includes("Gemini")) return "/brands/google-modified.png";
-  if (cert.includes("CodeAlpha")) return "/brands/code alpha-modified.png";
-  return "/wallpaper.png";
-};
-
 const imageForCompany = (company: string) => {
   const key = company.toLowerCase();
   if (key.includes("google")) return "https://img.icons8.com/color/512/google-logo.png";
@@ -148,9 +147,15 @@ const FileIcon: React.FC<{
   if (kind === "Certificate" && iconUrl) {
     return (
       <div className={`${dims} flex items-center justify-center shrink-0`}>
-        <div className={`${iconDims} bg-white rounded-sm border border-neutral-200/50 dark:border-neutral-700 p-0.5 shadow-sm`}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={iconUrl} alt={name} className="w-full h-full object-cover rounded-sm" />
+        <div className={`${iconDims} bg-[#fdfdfd] relative rounded-sm border border-neutral-300 dark:border-neutral-600 shadow-md flex flex-col overflow-hidden`}>
+          {/* Certificate header ribbon */}
+          <div className="w-full h-[15%] bg-blue-600/10 border-b border-blue-600/20" />
+          <div className="flex-1 p-[10%] flex items-center justify-center">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={iconUrl} alt={name} className="w-full h-full object-contain drop-shadow-sm opacity-90" />
+          </div>
+          {/* Gold seal */}
+          <div className="absolute bottom-[5%] right-[5%] w-[15%] h-[15%] rounded-full bg-yellow-400 border border-yellow-500 shadow-sm" />
         </div>
       </div>
     );
@@ -196,10 +201,20 @@ const FileIcon: React.FC<{
     );
   }
 
-  // Native macOS blue folder
+  // Native macOS blue folder (with Smart Folder embossing)
   if (kind === "Folder") {
+    let EmbossIcon = null;
+    if (name.includes("Featured") || name.includes("Start Here")) EmbossIcon = Star;
+    else if (name.includes("Mobile")) EmbossIcon = Smartphone;
+    else if (name.includes("Research")) EmbossIcon = FlaskConical;
+    else if (name.includes("Archive")) EmbossIcon = Archive;
+    else if (name.includes("Developer Workspace")) EmbossIcon = FileCode2;
+    else if (name.includes("Achievements")) EmbossIcon = Trophy;
+    else if (name.includes("Certificates")) EmbossIcon = GraduationCap;
+    else if (name.includes("Experience")) EmbossIcon = Briefcase;
+    
     return (
-      <div className={`${dims} flex items-center justify-center shrink-0 drop-shadow-[0_4px_6px_rgba(0,0,0,0.15)] transition-transform`}>
+      <div className={`${dims} flex items-center justify-center shrink-0 drop-shadow-[0_4px_6px_rgba(0,0,0,0.15)] transition-transform relative`}>
         <svg viewBox="0 0 64 56" className={iconDims}>
           {/* Tab */}
           <path d="M4 8 L4 4 Q4 0 8 0 L22 0 Q26 0 28 4 L30 8" fill="#5AC8FA" />
@@ -220,6 +235,11 @@ const FileIcon: React.FC<{
             </linearGradient>
           </defs>
         </svg>
+        {EmbossIcon && (
+          <div className="absolute inset-0 flex items-center justify-center pt-2">
+            <EmbossIcon className={`${innerIcon} text-blue-900/40 dark:text-blue-950/40`} strokeWidth={3} />
+          </div>
+        )}
       </div>
     );
   }
@@ -229,23 +249,37 @@ const FileIcon: React.FC<{
       <div className={`${dims} flex items-center justify-center shrink-0`}>
         <div className={`${iconDims} relative drop-shadow-sm bg-white dark:bg-neutral-100`}>
           <svg viewBox="0 0 44 56" className="w-full h-full drop-shadow-sm">
+            {/* Base paper */}
             <path d="M0 4 Q0 0 4 0 L30 0 L44 14 L44 52 Q44 56 40 56 L4 56 Q0 56 0 52 Z" fill="#FFFFFF" stroke="#CCCCCC" strokeWidth="1" />
+            {/* Folded corner */}
             <path d="M30 0 L30 10 Q30 14 34 14 L44 14" fill="#F0F0F0" stroke="#CCCCCC" strokeWidth="0.5" />
             
-            {/* Resume content preview lines */}
-            <rect x="6" y="8" width="10" height="10" fill="#E0E0E0" rx="2" />
-            <rect x="20" y="9" width="16" height="2" fill="#D0D0D0" />
-            <rect x="20" y="13" width="10" height="2" fill="#D0D0D0" />
-            <rect x="20" y="17" width="14" height="1" fill="#E0E0E0" />
+            {/* Realistic Resume Content Preview */}
+            {/* Header Block (Name & Contact) */}
+            <rect x="6" y="8" width="14" height="2" fill="#333333" />
+            <rect x="6" y="12" width="20" height="1" fill="#888888" />
             
-            <rect x="6" y="24" width="32" height="1.5" fill="#D0D0D0" />
-            <rect x="6" y="27" width="28" height="1.5" fill="#E0E0E0" />
-            <rect x="6" y="30" width="24" height="1.5" fill="#E0E0E0" />
+            {/* Experience Section */}
+            <rect x="6" y="18" width="10" height="1.5" fill="#444444" />
+            <rect x="6" y="21" width="32" height="1" fill="#DDDDDD" />
             
-            <rect x="6" y="36" width="32" height="1.5" fill="#D0D0D0" />
-            <rect x="6" y="39" width="28" height="1.5" fill="#E0E0E0" />
-            <rect x="6" y="42" width="24" height="1.5" fill="#E0E0E0" />
-            <rect x="6" y="45" width="20" height="1.5" fill="#E0E0E0" />
+            {/* Job 1 */}
+            <rect x="6" y="24" width="18" height="1.5" fill="#666666" />
+            <rect x="32" y="24" width="6" height="1.2" fill="#AAAAAA" />
+            <rect x="6" y="27" width="30" height="1" fill="#BBBBBB" />
+            <rect x="6" y="29.5" width="28" height="1" fill="#BBBBBB" />
+            <rect x="6" y="32" width="26" height="1" fill="#BBBBBB" />
+            
+            {/* Job 2 */}
+            <rect x="6" y="37" width="16" height="1.5" fill="#666666" />
+            <rect x="32" y="37" width="6" height="1.2" fill="#AAAAAA" />
+            <rect x="6" y="40" width="30" height="1" fill="#BBBBBB" />
+            <rect x="6" y="42.5" width="28" height="1" fill="#BBBBBB" />
+            
+            {/* Education Section */}
+            <rect x="6" y="47" width="10" height="1.5" fill="#444444" />
+            <rect x="6" y="50" width="32" height="1" fill="#DDDDDD" />
+            <rect x="6" y="52" width="18" height="1.5" fill="#666666" />
           </svg>
         </div>
       </div>
@@ -267,10 +301,51 @@ const FileIcon: React.FC<{
       <div className={`${dims} flex items-center justify-center shrink-0`}>
         <div className={`${iconDims} relative drop-shadow-sm`}>
           <svg viewBox="0 0 44 56" className="w-full h-full">
-            <path d="M0 4 Q0 0 4 0 L30 0 L44 14 L44 52 Q44 56 40 56 L4 56 Q0 56 0 52 Z" fill="#F5F5F5" stroke="#D4D4D4" strokeWidth="1" />
-            <path d="M30 0 L30 10 Q30 14 34 14 L44 14" fill="#E0E0E0" stroke="#D4D4D4" strokeWidth="0.5" />
-            {/* Markdown 'M' and arrow down */}
-            <path d="M12 34 L12 22 L16 26 L20 22 L20 34 M24 22 L24 28 L21 28 L26 34 L31 28 L28 28 L28 22 Z" fill="#666" strokeWidth="0" />
+            <path d="M0 4 Q0 0 4 0 L30 0 L44 14 L44 52 Q44 56 40 56 L4 56 Q0 56 0 52 Z" fill="#FAFAFA" stroke="#D4D4D4" strokeWidth="1" />
+            <path d="M30 0 L30 10 Q30 14 34 14 L44 14" fill="#EAEAEA" stroke="#D4D4D4" strokeWidth="0.5" />
+            {/* Markdown logo 'M' and arrow down */}
+            <path d="M10 34 L10 22 L14.5 27 L19 22 L19 34 M24 22 L24 29 L21 29 L26.5 35 L32 29 L29 29 L29 22 Z" fill="#555" strokeWidth="0" />
+          </svg>
+        </div>
+      </div>
+    );
+  }
+
+  if (kind === "Timeline") {
+    return (
+      <div className={`${dims} flex items-center justify-center shrink-0`}>
+        <div className={`${iconDims} relative drop-shadow-sm bg-[#fafafa]`}>
+          <svg viewBox="0 0 44 56" className="w-full h-full drop-shadow-sm">
+            <path d="M0 4 Q0 0 4 0 L30 0 L44 14 L44 52 Q44 56 40 56 L4 56 Q0 56 0 52 Z" fill="#FAFAFA" stroke="#D4D4D4" strokeWidth="1" />
+            <path d="M30 0 L30 10 Q30 14 34 14 L44 14" fill="#EAEAEA" stroke="#D4D4D4" strokeWidth="0.5" />
+            
+            {/* Timeline graphics */}
+            <circle cx="12" cy="18" r="3" fill="#3B82F6" />
+            <rect x="11.5" y="21" width="1" height="12" fill="#93C5FD" />
+            <circle cx="12" cy="36" r="3" fill="#10B981" />
+            
+            <rect x="18" y="17" width="16" height="2" fill="#666666" />
+            <rect x="18" y="20" width="12" height="1.5" fill="#AAAAAA" />
+            
+            <rect x="18" y="35" width="14" height="2" fill="#666666" />
+            <rect x="18" y="38" width="10" height="1.5" fill="#AAAAAA" />
+          </svg>
+        </div>
+      </div>
+    );
+  }
+
+  if (kind === "Contact") {
+    return (
+      <div className={`${dims} flex items-center justify-center shrink-0`}>
+        <div className={`${iconDims} relative drop-shadow-sm`}>
+          <svg viewBox="0 0 44 56" className="w-full h-full drop-shadow-sm">
+            <path d="M0 4 Q0 0 4 0 L30 0 L44 14 L44 52 Q44 56 40 56 L4 56 Q0 56 0 52 Z" fill="#F8FAFC" stroke="#CBD5E1" strokeWidth="1" />
+            <path d="M30 0 L30 10 Q30 14 34 14 L44 14" fill="#E2E8F0" stroke="#CBD5E1" strokeWidth="0.5" />
+            
+            {/* Contact vCard graphics */}
+            <circle cx="22" cy="24" r="6" fill="#94A3B8" />
+            <path d="M12 40 Q22 30 32 40 L32 44 L12 44 Z" fill="#94A3B8" />
           </svg>
         </div>
       </div>
@@ -364,9 +439,100 @@ export const FinderApp: React.FC = () => {
   // View
   const [viewMode, setViewMode] = useState<"grid" | "list" | "gallery" | "column">("grid");
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedFile, setSelectedFile] = useState<VirtualFile | null>(null);
-  const [quickLookOpen, setQuickLookOpen] = useState(false);
+  const [selectedFileIds, setSelectedFileIds] = useState<string[]>([]);
 
+  const [quickLookOpen, setQuickLookOpen] = useState(false);
+  const [selectionBox, setSelectionBox] = useState<{ startX: number, startY: number, width: number, height: number, left: number, top: number } | null>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
+  const isDraggingRef = useRef(false);
+  const initialSelectionIdsRef = useRef<string[]>([]);
+  
+  const [renamedFiles, setRenamedFiles] = useState<Record<string, string>>({});
+  const [editingFileId, setEditingFileId] = useState<string | null>(null);
+  const [editingValue, setEditingValue] = useState("");
+  const [contextMenu, setContextMenu] = useState<{ x: number, y: number, fileId: string | null } | null>(null);
+
+  useEffect(() => {
+    const hideMenu = () => setContextMenu(null);
+    window.addEventListener("click", hideMenu);
+    window.addEventListener("contextmenu", hideMenu);
+    return () => {
+      window.removeEventListener("click", hideMenu);
+      window.removeEventListener("contextmenu", hideMenu);
+    };
+  }, []);
+
+  useEffect(() => {
+    const handleGlobalMouseUp = () => {
+      if (isDraggingRef.current) {
+        isDraggingRef.current = false;
+        setSelectionBox(null);
+      }
+    };
+    window.addEventListener("mouseup", handleGlobalMouseUp);
+    return () => window.removeEventListener("mouseup", handleGlobalMouseUp);
+  }, []);
+
+  const handleGridMouseDown = (e: React.MouseEvent) => {
+    if (e.button !== 0) return;
+    if ((e.target as HTMLElement).closest('.file-item')) return;
+    if (!gridRef.current) return;
+    
+    const rect = gridRef.current.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    
+    isDraggingRef.current = true;
+    initialSelectionIdsRef.current = (e.metaKey || e.ctrlKey) ? selectedFileIds : [];
+    setSelectionBox({ startX: x, startY: y, width: 0, height: 0, left: x, top: y });
+    
+    if (!e.metaKey && !e.ctrlKey) {
+      setSelectedFileIds([]);
+    }
+  };
+
+  const handleGridMouseMove = (e: React.MouseEvent) => {
+    if (!isDraggingRef.current || !gridRef.current || !selectionBox) return;
+    const rect = gridRef.current.getBoundingClientRect();
+    const currentX = e.clientX - rect.left;
+    const currentY = e.clientY - rect.top;
+    
+    const left = Math.min(selectionBox.startX, currentX);
+    const top = Math.min(selectionBox.startY, currentY);
+    const width = Math.abs(currentX - selectionBox.startX);
+    const height = Math.abs(currentY - selectionBox.startY);
+    
+    setSelectionBox(prev => prev ? { ...prev, width, height, left, top } : null);
+    
+    const items = gridRef.current.querySelectorAll('.file-item');
+    const newSelection: string[] = [];
+    const selectionRect = {
+      left: rect.left + left,
+      top: rect.top + top,
+      right: rect.left + left + width,
+      bottom: rect.top + top + height
+    };
+    
+    items.forEach(item => {
+      const itemRect = item.getBoundingClientRect();
+      const overlap = !(
+        selectionRect.right < itemRect.left || 
+        selectionRect.left > itemRect.right || 
+        selectionRect.bottom < itemRect.top || 
+        selectionRect.top > itemRect.bottom
+      );
+      if (overlap) {
+        const id = item.getAttribute('data-id');
+        if (id) newSelection.push(id);
+      }
+    });
+    
+    if (e.metaKey || e.ctrlKey) {
+      setSelectedFileIds(Array.from(new Set([...initialSelectionIdsRef.current, ...newSelection])));
+    } else {
+      setSelectedFileIds(newSelection);
+    }
+  };
 
   /* ─── Portfolio Data → PreviewItems ─────────────────────── */
 
@@ -470,13 +636,12 @@ export const FinderApp: React.FC = () => {
         { id: "d-start", name: "⭐ Start Here", kind: "Folder", size: "—", dateModified: "Today", previewData: aboutItem },
         { id: "d-about", name: "AboutMe.md", kind: "Markdown", size: "12 KB", dateModified: "Today", previewData: aboutItem },
         { id: "d-journey", name: "Journey.timeline", kind: "Timeline", size: "4 KB", dateModified: "Today", previewData: aboutItem },
-        { id: "d-experience", name: "Experience", kind: "Folder", size: "—", dateModified: "Today", previewData: experienceItems[0] },
+        { id: "d-experience", name: "Experience.app", kind: "Application", size: "3 MB", dateModified: "Today", iconUrl: "/icons/contacts.png", previewData: experienceItems[0] },
         { id: "d-dev-workspace", name: "Developer Workspace", kind: "Folder", size: "—", dateModified: "Today", previewData: projectItems[0] },
         { id: "d-achievements", name: "Achievements", kind: "Folder", size: "—", dateModified: "Today", previewData: achievementItems[0] },
-        { id: "d-certificates", name: "Certificates", kind: "Folder", size: "—", dateModified: "Today", previewData: educationItem },
+        { id: "d-certificates", name: "Certificates.album", kind: "Application", size: "14 MB", dateModified: "Today", iconUrl: "/certifications/uu-logo.png", previewData: educationItem },
         { id: "f-resume", name: "Resume.pdf", kind: "Resume", size: "123 KB", dateModified: "Today", previewData: resumeItem },
         { id: "f-contact", name: "Contact.vcf", kind: "Contact", size: "1 KB", dateModified: "Today", previewData: { id: "contact", title: SOCIALS.email, subtitle: "Contact Card", image: "/icons/mail.png", kicker: "Contact", description: "Professional contact for opportunities and collaboration.", actions: [{ label: "Send Email", href: `mailto:${SOCIALS.email}` }] } },
-        { id: "d-how-i-built", name: "How I Built This", kind: "Folder", size: "—", dateModified: "Today", previewData: aboutItem },
       ];
     }
 
@@ -549,14 +714,7 @@ export const FinderApp: React.FC = () => {
       }));
     }
 
-    if (p === "Shaurya Portfolio/Certificates") {
-      return [
-        { id: "edu-deg", name: "University_Degree.pdf", kind: "Certificate" as const, size: "1.4 MB", iconUrl: "/certifications/uu-logo.png", dateModified: PERSONAL_INFO.education.timeline, previewData: educationItem },
-        ...PERSONAL_INFO.education.certifications.map((cert, i) => ({
-          id: `cert-${i}`, name: `${cert.replace(/[^a-zA-Z0-9 ]/g, "")}.cert`.replace(/\s+/g, "_"), kind: "Certificate" as const, size: "320 KB", dateModified: "2025", iconUrl: getCertImage(cert), previewData: { id: `cert-${i}`, title: cert, subtitle: "Certification", image: getCertImage(cert), kicker: "Certificate", description: `Professional certification: ${cert}.`, meta: "Verified" },
-        })),
-      ];
-    }
+
 
     if (p === "Shaurya Portfolio/Resume") {
       return [{ id: "resume-f", name: "Shaurya_Tiwari_Resume.pdf", kind: "PDF" as const, size: "123 KB", dateModified: "Today", previewData: resumeItem }];
@@ -587,7 +745,7 @@ export const FinderApp: React.FC = () => {
     if (currentPath[0] === "Desktop") {
       return [
         { id: "desk-portfolio", name: "Portfolio", kind: "Folder", size: "—", dateModified: "Today", previewData: aboutItem },
-        { id: "desk-macbook", name: "How I Built This", kind: "Folder", size: "—", dateModified: "Today", previewData: projectItems.find(p => p.id === "Portfolio OS - How I Built This MacBook") || projectItems[0] },
+        { id: "desk-journey", name: "Journey.timeline", kind: "Timeline", size: "4 KB", dateModified: "Today", previewData: aboutItem },
       ];
     }
     
@@ -598,13 +756,18 @@ export const FinderApp: React.FC = () => {
     }
 
     const files = getFilesForPath(currentPath);
-    if (!searchQuery.trim()) return files;
-    const q = searchQuery.toLowerCase();
-    return files.filter((f) => f.name.toLowerCase().includes(q) || f.previewData.title.toLowerCase().includes(q));
+    let finalFiles = files;
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase();
+      finalFiles = files.filter((f) => f.name.toLowerCase().includes(q) || f.previewData.title.toLowerCase().includes(q));
+    }
+    return finalFiles.map(f => renamedFiles[f.id] ? { ...f, name: renamedFiles[f.id] } : f);
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentPath, searchQuery, getFilesForPath]);
+  }, [currentPath, searchQuery, getFilesForPath, renamedFiles]);
 
   const files = getFiles();
+  const selectedFiles = files.filter(f => selectedFileIds.includes(f.id));
+  const selectedFile = selectedFiles[0] || null;
   const folderName = currentPath[currentPath.length - 1];
 
   /* ─── Navigation ────────────────────────────────────────── */
@@ -617,7 +780,7 @@ export const FinderApp: React.FC = () => {
       return trimmed;
     });
     setCurrentPath(newPath);
-    setSelectedFile(null);
+    setSelectedFileIds([]);
     setQuickLookOpen(false);
   }, [historyIndex]);
 
@@ -626,7 +789,7 @@ export const FinderApp: React.FC = () => {
       const i = historyIndex - 1;
       setHistoryIndex(i);
       setCurrentPath(pathHistory[i]);
-      setSelectedFile(null);
+      setSelectedFileIds([]);
     }
   }, [historyIndex, pathHistory]);
 
@@ -635,7 +798,7 @@ export const FinderApp: React.FC = () => {
       const i = historyIndex + 1;
       setHistoryIndex(i);
       setCurrentPath(pathHistory[i]);
-      setSelectedFile(null);
+      setSelectedFileIds([]);
     }
   }, [historyIndex, pathHistory]);
 
@@ -643,9 +806,15 @@ export const FinderApp: React.FC = () => {
     if (file.kind === "Folder") {
       navigateTo([...currentPath, file.name]);
     } else if (file.kind === "Resume" || file.kind === "PDF") {
-      window.open("/resume.pdf", "_blank");
+      useWorkspaceStore.getState().openApp("preview");
     } else if (file.kind === "Application") {
-      useWorkspaceStore.getState().openApp("developer-workspace");
+      if (file.name.includes("Certificates")) {
+        useWorkspaceStore.getState().openApp("certificates");
+      } else if (file.name.includes("Experience")) {
+        useWorkspaceStore.getState().openApp("experience");
+      } else {
+        useWorkspaceStore.getState().openApp("developer-workspace");
+      }
     } else if (file.kind === "Markdown") {
       useWorkspaceStore.getState().openApp("about-me");
     } else if (file.kind === "Timeline") {
@@ -663,7 +832,7 @@ export const FinderApp: React.FC = () => {
     
     // Clear selection so the detail pane doesn't stay open mimicking a second app window
     if (file.kind !== "Folder") {
-      setSelectedFile(null);
+      setSelectedFileIds([]);
     }
   }, [currentPath, navigateTo]);
 
@@ -677,7 +846,7 @@ export const FinderApp: React.FC = () => {
     else if (id === "journey") useWorkspaceStore.getState().openApp("journey");
     else navigateTo(["Shaurya Portfolio", label]);
     
-    setSelectedFile(null);
+    setSelectedFileIds([]);
   }, [navigateTo]);
 
   const isActive = useCallback((id: string, label: string) => {
@@ -693,18 +862,63 @@ export const FinderApp: React.FC = () => {
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       const tag = document.activeElement?.tagName;
+      
+      // If typing in the rename input, handle Enter and Escape explicitly there (or here if we prefer)
+      // Actually we will handle it in the input's onKeyDown to avoid conflict, but we still handle start rename here
       if (tag === "INPUT" || tag === "TEXTAREA") return;
-      if (e.code === "Space" && selectedFile) { e.preventDefault(); setQuickLookOpen((v) => !v); }
+      
+      if (e.code === "Space" && selectedFile && !editingFileId) { e.preventDefault(); setQuickLookOpen((v) => !v); }
       if (e.code === "Escape" && quickLookOpen) { setQuickLookOpen(false); }
+      if (e.code === "Escape" && editingFileId) { setEditingFileId(null); }
+      if (e.code === "Enter" && selectedFileIds.length === 1 && !quickLookOpen) {
+        e.preventDefault();
+        setEditingFileId(selectedFileIds[0]);
+        const file = files.find(f => f.id === selectedFileIds[0]);
+        if (file) setEditingValue(file.name);
+      }
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, [selectedFile, quickLookOpen]);
+  }, [selectedFile, selectedFileIds, quickLookOpen, editingFileId, files]);
 
   /* ─── Render ────────────────────────────────────────────── */
 
+  const handleRenameSubmit = () => {
+    if (editingFileId && editingValue.trim()) {
+      setRenamedFiles(prev => ({ ...prev, [editingFileId]: editingValue.trim() }));
+    }
+    setEditingFileId(null);
+  };
+
+  const handleContextMenu = (e: React.MouseEvent, file?: VirtualFile) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (file && !selectedFileIds.includes(file.id)) {
+       setSelectedFileIds([file.id]);
+    } else if (!file && selectedFileIds.length > 0) {
+       setSelectedFileIds([]);
+    }
+    if (editingFileId) setEditingFileId(null);
+    
+    const x = Math.min(e.clientX, window.innerWidth - 200);
+    const y = Math.min(e.clientY, window.innerHeight - 250);
+    setContextMenu({ x, y, fileId: file ? file.id : null });
+  };
+
+  const handleFileClick = (e: React.MouseEvent, file: VirtualFile) => {
+    e.stopPropagation();
+    if (editingFileId) setEditingFileId(null);
+    if (e.metaKey || e.ctrlKey) {
+      setSelectedFileIds(prev =>
+        prev.includes(file.id) ? prev.filter(id => id !== file.id) : [...prev, file.id]
+      );
+    } else {
+      setSelectedFileIds([file.id]);
+    }
+  };
+
   return (
-    <div className="flex h-full overflow-hidden text-[13px] text-neutral-800 dark:text-neutral-200 bg-white dark:bg-transparent" onClick={() => { setSelectedFile(null); }}>
+    <div className="flex h-full overflow-hidden text-[13px] text-neutral-800 dark:text-neutral-200 bg-white dark:bg-transparent" onClick={() => { setSelectedFileIds([]); setEditingFileId(null); }} onContextMenu={(e) => handleContextMenu(e)}>
 
       {/* ── Sidebar ─────────────────────────────────────────── */}
       <aside className="relative flex w-[220px] min-w-[220px] shrink-0 flex-col finder-sidebar select-none transition-all duration-300">
@@ -838,7 +1052,7 @@ export const FinderApp: React.FC = () => {
 
         {/* ── Content + Inspector ─────────────────────────────── */}
         <div className="relative flex min-h-0 flex-1 flex-col">
-          <div className="min-w-0 flex-1 overflow-y-auto bg-transparent" onClick={(e) => { e.stopPropagation(); setSelectedFile(null); }}>
+          <div className="min-w-0 flex-1 overflow-y-auto bg-transparent custom-scrollbar" onClick={(e) => { e.stopPropagation(); setSelectedFileIds([]); }}>
             <AnimatePresence mode="wait">
               <motion.div
                 key={`${currentPath.join("/")}-${viewMode}-${searchQuery}`}
@@ -848,17 +1062,43 @@ export const FinderApp: React.FC = () => {
                 transition={{ duration: 0.1 }}
                 className="h-full"
               >
-                {/* Grid View */}
-                {viewMode === "grid" && (
-                  <div className="grid grid-cols-[repeat(auto-fill,minmax(140px,1fr))] justify-items-center gap-y-[30px] p-10">
+                {files.length === 0 ? (
+                  <div className="flex flex-col items-center justify-center h-full text-neutral-400 dark:text-neutral-500 gap-3 pt-20">
+                    <div className="w-16 h-16 opacity-30">
+                      <Folder className="w-full h-full stroke-[1]" />
+                    </div>
+                    <div className="text-sm">No items match your search.</div>
+                  </div>
+                ) : (
+                  <>
+                    {/* Grid View */}
+                    {viewMode === "grid" && (
+                  <div 
+                    ref={gridRef}
+                    onMouseDown={handleGridMouseDown}
+                    onMouseMove={handleGridMouseMove}
+                    className="relative grid grid-cols-[repeat(auto-fill,minmax(140px,1fr))] justify-items-center gap-y-[30px] p-10 min-h-full"
+                  >
+                    {selectionBox && (
+                      <div
+                        className="absolute bg-[#007AFF]/20 border border-[#007AFF]/60 pointer-events-none z-50 rounded-[2px]"
+                        style={{
+                          left: selectionBox.left,
+                          top: selectionBox.top,
+                          width: selectionBox.width,
+                          height: selectionBox.height
+                        }}
+                      />
+                    )}
                     {files.map((file) => {
-                      const sel = selectedFile?.id === file.id;
+                      const sel = selectedFileIds.includes(file.id);
                       return (
                         <div
                           key={file.id}
-                          onClick={(e) => { e.stopPropagation(); setSelectedFile(file); }}
+                          onClick={(e) => handleFileClick(e, file)}
                           onDoubleClick={() => handleDoubleClick(file)}
-                          className="flex flex-col items-center gap-2 cursor-default select-none w-[110px]"
+                          className="flex flex-col items-center gap-2 cursor-default select-none w-[110px] file-item"
+                          data-id={file.id}
                         >
                           <div className={`p-2 rounded-xl transition-all flex items-center justify-center w-[84px] h-[84px] ${sel ? "bg-black/20 dark:bg-white/10 shadow-sm" : ""}`}>
                             <div className={`w-[80px] h-[80px] flex items-center justify-center ${sel ? "brightness-90" : ""}`}>
@@ -868,7 +1108,22 @@ export const FinderApp: React.FC = () => {
                           <span className={`text-[12px] leading-snug text-center max-w-full px-2 py-0.5 rounded-[4px] line-clamp-2 ${
                             sel ? "bg-[#0058D0] text-white" : "text-neutral-800 dark:text-neutral-200"
                           }`}>
-                            {file.name}
+                            {editingFileId === file.id ? (
+                              <input
+                                autoFocus
+                                value={editingValue}
+                                onChange={(e) => setEditingValue(e.target.value)}
+                                onBlur={handleRenameSubmit}
+                                onKeyDown={(e) => {
+                                  if (e.key === "Enter") handleRenameSubmit();
+                                  if (e.key === "Escape") setEditingFileId(null);
+                                }}
+                                onClick={(e) => e.stopPropagation()}
+                                className="bg-transparent text-center text-white outline-none ring-1 ring-white/50 rounded-sm w-full"
+                              />
+                            ) : (
+                              file.name
+                            )}
                           </span>
                         </div>
                       );
@@ -887,11 +1142,11 @@ export const FinderApp: React.FC = () => {
                       <div className="w-24 text-right pr-2">Kind</div>
                     </div>
                     {files.map((file, i) => {
-                      const sel = selectedFile?.id === file.id;
+                      const sel = selectedFileIds.includes(file.id);
                       return (
                         <div
                           key={file.id}
-                          onClick={(e) => { e.stopPropagation(); setSelectedFile(file); }}
+                          onClick={(e) => handleFileClick(e, file)}
                           onDoubleClick={() => handleDoubleClick(file)}
                           className={`flex items-center px-5 py-[3px] cursor-default select-none transition-colors ${
                             sel
@@ -903,7 +1158,22 @@ export const FinderApp: React.FC = () => {
                         >
                           <div className="flex-1 min-w-0 flex items-center gap-2">
                             <FileIcon kind={file.kind} name={file.name} iconUrl={file.iconUrl} size="sm" />
-                            <span className="truncate">{file.name}</span>
+                            {editingFileId === file.id ? (
+                              <input
+                                autoFocus
+                                value={editingValue}
+                                onChange={(e) => setEditingValue(e.target.value)}
+                                onBlur={handleRenameSubmit}
+                                onKeyDown={(e) => {
+                                  if (e.key === "Enter") handleRenameSubmit();
+                                  if (e.key === "Escape") setEditingFileId(null);
+                                }}
+                                onClick={(e) => e.stopPropagation()}
+                                className="bg-transparent text-white outline-none ring-1 ring-white/50 rounded-sm flex-1 min-w-0"
+                              />
+                            ) : (
+                              <span className="truncate">{file.name}</span>
+                            )}
                           </div>
                           <div className={`w-20 text-right text-[11px] ${sel ? "text-white/80" : "text-neutral-400"}`}>{file.dateModified}</div>
                           <div className={`w-16 text-right text-[11px] ${sel ? "text-white/80" : "text-neutral-400"}`}>{file.size}</div>
@@ -918,7 +1188,9 @@ export const FinderApp: React.FC = () => {
                 {viewMode === "gallery" && (
                   <div className="flex flex-col h-full">
                     <div className="flex-1 flex items-center justify-center p-6 min-h-0">
-                      {selectedFile ? (
+                      {selectedFileIds.length === 0 ? (
+                        <div className="text-neutral-400 dark:text-neutral-500 text-sm">Select an item to preview</div>
+                      ) : selectedFileIds.length === 1 && selectedFile ? (
                         <div className="flex flex-col items-center gap-3">
                           <FileIcon kind={selectedFile.kind} name={selectedFile.name} iconUrl={selectedFile.iconUrl} size="xl" />
                           <div className="text-center">
@@ -927,22 +1199,40 @@ export const FinderApp: React.FC = () => {
                           </div>
                         </div>
                       ) : (
-                        <div className="text-neutral-400 dark:text-neutral-500 text-sm">Select an item to preview</div>
+                        <div className="flex flex-col items-center gap-3">
+                          <div className="text-5xl text-neutral-300 dark:text-neutral-600 font-light">{selectedFileIds.length}</div>
+                          <div className="text-neutral-500 dark:text-neutral-400 text-sm font-medium">Items Selected</div>
+                        </div>
                       )}
                     </div>
                     <div className="border-t border-neutral-200/60 dark:border-white/[0.06] bg-[#f6f6f6] dark:bg-[#2b2b2b] px-4 py-2 flex gap-1.5 overflow-x-auto shrink-0">
                       {files.map((file) => {
-                        const sel = selectedFile?.id === file.id;
+                        const sel = selectedFileIds.includes(file.id);
                         return (
                           <div
                             key={file.id}
-                            onClick={(e) => { e.stopPropagation(); setSelectedFile(file); }}
+                            onClick={(e) => handleFileClick(e, file)}
                             className={`flex flex-col items-center p-1.5 rounded-md cursor-default select-none w-14 shrink-0 transition-colors ${
                               sel ? "bg-[#007AFF]/15 ring-1 ring-[#007AFF]" : "hover:bg-black/[0.04] dark:hover:bg-white/[0.06]"
                             }`}
                           >
                             <FileIcon kind={file.kind} name={file.name} iconUrl={file.iconUrl} size="md" />
-                            <span className="text-[8px] text-center truncate w-full mt-0.5">{file.name}</span>
+                            {editingFileId === file.id ? (
+                              <input
+                                autoFocus
+                                value={editingValue}
+                                onChange={(e) => setEditingValue(e.target.value)}
+                                onBlur={handleRenameSubmit}
+                                onKeyDown={(e) => {
+                                  if (e.key === "Enter") handleRenameSubmit();
+                                  if (e.key === "Escape") setEditingFileId(null);
+                                }}
+                                onClick={(e) => e.stopPropagation()}
+                                className="bg-transparent text-center text-white outline-none ring-1 ring-white/50 rounded-sm w-full text-[8px] mt-0.5"
+                              />
+                            ) : (
+                              <span className="text-[8px] text-center truncate w-full mt-0.5">{file.name}</span>
+                            )}
                           </div>
                         );
                       })}
@@ -955,11 +1245,11 @@ export const FinderApp: React.FC = () => {
                   <div className="flex h-full divide-x divide-neutral-200/60 dark:divide-white/[0.06]">
                     <div className="w-1/2 overflow-y-auto">
                       {files.map((file) => {
-                        const sel = selectedFile?.id === file.id;
+                        const sel = selectedFileIds.includes(file.id);
                         return (
                           <div
                             key={file.id}
-                            onClick={(e) => { e.stopPropagation(); setSelectedFile(file); }}
+                            onClick={(e) => handleFileClick(e, file)}
                             onDoubleClick={() => handleDoubleClick(file)}
                             className={`flex items-center justify-between px-3 py-[5px] cursor-default select-none text-[12px] transition-colors ${
                               sel ? "bg-[#007AFF] text-white" : "hover:bg-neutral-100 dark:hover:bg-white/[0.04]"
@@ -967,39 +1257,54 @@ export const FinderApp: React.FC = () => {
                           >
                             <div className="flex items-center gap-2 min-w-0">
                               <FileIcon kind={file.kind} name={file.name} iconUrl={file.iconUrl} size="sm" />
-                              <span className="truncate">{file.name}</span>
+                              {editingFileId === file.id ? (
+                                <input
+                                  autoFocus
+                                  value={editingValue}
+                                  onChange={(e) => setEditingValue(e.target.value)}
+                                  onBlur={handleRenameSubmit}
+                                  onKeyDown={(e) => {
+                                    if (e.key === "Enter") handleRenameSubmit();
+                                    if (e.key === "Escape") setEditingFileId(null);
+                                  }}
+                                  onClick={(e) => e.stopPropagation()}
+                                  className="bg-transparent text-white outline-none ring-1 ring-white/50 rounded-sm flex-1 min-w-0"
+                                />
+                              ) : (
+                                <span className="truncate">{file.name}</span>
+                              )}
                             </div>
                             {file.kind === "Folder" && <ChevronRight className={`w-3.5 h-3.5 shrink-0 ${sel ? "text-white/70" : "text-neutral-300 dark:text-neutral-600"}`} />}
                           </div>
                         );
                       })}
                     </div>
-                    <div className="w-1/2 overflow-y-auto p-4">
-                      {selectedFile ? (
-                        <div className="flex flex-col items-center gap-3">
+                    <div className="w-1/2 overflow-y-auto p-4 flex flex-col pt-12 items-center">
+                      {selectedFileIds.length === 0 ? (
+                        <div className="text-neutral-400 dark:text-neutral-500 text-sm">No selection</div>
+                      ) : selectedFileIds.length === 1 && selectedFile ? (
+                        <>
                           <FileIcon kind={selectedFile.kind} name={selectedFile.name} iconUrl={selectedFile.iconUrl} size="xl" />
-                          <div className="text-center">
+                          <div className="text-center mt-3">
                             <div className="font-semibold">{selectedFile.name}</div>
                             <div className="text-[11px] text-neutral-500 mt-1">{selectedFile.kind}</div>
                           </div>
-                          <div className="w-full border-t border-neutral-200/60 dark:border-white/[0.06] pt-3 text-[11px] space-y-1.5">
+                          <div className="w-full max-w-[200px] border-t border-neutral-200/60 dark:border-white/[0.06] mt-4 pt-3 text-[11px] space-y-1.5">
                             <div className="flex justify-between"><span className="text-neutral-400">Size</span><span>{selectedFile.size}</span></div>
                             <div className="flex justify-between"><span className="text-neutral-400">Modified</span><span>{selectedFile.dateModified}</span></div>
                             <div className="flex justify-between"><span className="text-neutral-400">Kind</span><span>{selectedFile.kind}</span></div>
                           </div>
-                        </div>
+                        </>
                       ) : (
-                        <div className="text-neutral-400 dark:text-neutral-500 text-center pt-12 text-sm">No selection</div>
+                        <>
+                          <div className="text-5xl text-neutral-300 dark:text-neutral-600 font-light">{selectedFileIds.length}</div>
+                          <div className="text-neutral-500 dark:text-neutral-400 text-sm font-medium mt-3">Items Selected</div>
+                        </>
                       )}
                     </div>
                   </div>
                 )}
-
-                {files.length === 0 && (
-                  <div className="flex flex-col items-center justify-center h-full text-neutral-400 dark:text-neutral-500 gap-2">
-                    <Folder className="w-12 h-12 opacity-30" />
-                    <p className="text-sm">{searchQuery ? "No matching items" : "This folder is empty"}</p>
-                  </div>
+                  </>
                 )}
               </motion.div>
             </AnimatePresence>
@@ -1009,10 +1314,56 @@ export const FinderApp: React.FC = () => {
         </div>
 
         {/* ── Status Bar (bottom) ─────────────────────────────── */}
-        <div className="flex items-center justify-center h-7 shrink-0 border-t border-black/[0.08] dark:border-[rgba(255,255,255,0.08)] finder-statusbar px-4 text-[11px] text-neutral-500 dark:text-neutral-400 font-medium select-none cursor-default">
-          {files.length} items, 142.5 GB available
+        <div className="flex items-center h-7 shrink-0 border-t border-black/[0.08] dark:border-[rgba(255,255,255,0.08)] finder-statusbar px-4 text-[11px] text-neutral-500 dark:text-neutral-400 font-medium select-none cursor-default">
+          <div className="flex-1 overflow-hidden truncate">
+            {currentPath.join("  ▸  ")}
+          </div>
+          <div className="shrink-0 flex gap-4 ml-4">
+            {selectedFileIds.length > 0 && <span>{selectedFileIds.length} item{selectedFileIds.length === 1 ? "" : "s"} selected</span>}
+            <span>{files.length} items</span>
+          </div>
         </div>
       </section>
+
+      {/* ── Context Menu ────────────────────────────────────── */}
+      <AnimatePresence>
+        {contextMenu && (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.95 }}
+            transition={{ duration: 0.1 }}
+            className="fixed z-[9999] w-48 bg-white/90 dark:bg-[#2b2b2b]/90 backdrop-blur-xl border border-black/10 dark:border-white/10 rounded-lg shadow-xl overflow-hidden text-[13px] py-1 text-neutral-800 dark:text-neutral-200"
+            style={{ top: contextMenu.y, left: contextMenu.x }}
+            onClick={(e) => e.stopPropagation()}
+            onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); }}
+          >
+            <button className="w-full text-left px-4 py-1 hover:bg-[#007AFF] hover:text-white" onClick={() => {
+              if (contextMenu.fileId) {
+                const f = files.find(f => f.id === contextMenu.fileId);
+                if (f) handleDoubleClick(f);
+              }
+              setContextMenu(null);
+            }}>Open</button>
+            <div className="h-[1px] bg-black/10 dark:bg-white/10 my-1" />
+            <button className="w-full text-left px-4 py-1 hover:bg-[#007AFF] hover:text-white" onClick={() => {
+              setQuickLookOpen(true);
+              setContextMenu(null);
+            }}>Get Info</button>
+            <button className="w-full text-left px-4 py-1 hover:bg-[#007AFF] hover:text-white" onClick={() => {
+              if (contextMenu.fileId) {
+                setEditingFileId(contextMenu.fileId);
+                const f = files.find(f => f.id === contextMenu.fileId);
+                if (f) setEditingValue(f.name);
+              }
+              setContextMenu(null);
+            }}>Rename</button>
+            <div className="h-[1px] bg-black/10 dark:bg-white/10 my-1" />
+            <button className="w-full text-left px-4 py-1 hover:bg-[#007AFF] hover:text-white opacity-50 cursor-not-allowed">Duplicate</button>
+            <button className="w-full text-left px-4 py-1 hover:bg-[#ff453a] hover:text-white opacity-50 cursor-not-allowed">Delete</button>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* ── Quick Look Overlay ──────────────────────────────── */}
       <AnimatePresence>

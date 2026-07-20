@@ -8,6 +8,7 @@ export const Wallpaper: React.FC = () => {
   const theme = useWorkspaceStore((state) => state.theme);
   const wallpaperSharpness = useWorkspaceStore((state) => state.wallpaperSharpness);
   const [loadedSrc, setLoadedSrc] = React.useState<string | null>(null);
+  const [parallax, setParallax] = React.useState({ x: 0, y: 0 });
 
   const isImageWallpaper = wallpaper === "joker" || wallpaper.startsWith("/");
   const imageSrc = wallpaper === "joker" ? "/wallpaper.png" : wallpaper;
@@ -24,6 +25,21 @@ export const Wallpaper: React.FC = () => {
       };
     }
   }, [isImageWallpaper, imageSrc]);
+
+  useEffect(() => {
+    const handleMouseMove = (e: MouseEvent) => {
+      // Calculate offset from center of screen (-1 to 1)
+      const x = (e.clientX / window.innerWidth - 0.5) * -15; // Max 15px shift
+      const y = (e.clientY / window.innerHeight - 0.5) * -15;
+      
+      requestAnimationFrame(() => {
+        setParallax({ x, y });
+      });
+    };
+    
+    window.addEventListener("mousemove", handleMouseMove);
+    return () => window.removeEventListener("mousemove", handleMouseMove);
+  }, []);
 
   // Map wallpaper keys to CSS styles
   const getWallpaperStyle = () => {
@@ -48,7 +64,10 @@ export const Wallpaper: React.FC = () => {
 
   return (
     <div
-      className="fixed inset-0 z-0 w-screen h-screen pointer-events-none transition-all duration-1000 ease-in-out"
+      className="fixed inset-[-20px] z-0 pointer-events-none transition-transform duration-200 ease-out"
+      style={{
+        transform: `translate3d(${parallax.x}px, ${parallax.y}px, 0)`
+      }}
     >
       {isImageWallpaper ? (
         <div
