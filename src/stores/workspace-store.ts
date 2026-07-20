@@ -5,8 +5,6 @@ import { APPS_REGISTRY } from "@/data/apps-registry";
 interface WorkspaceState {
   controlCenterOpen: boolean;
   setControlCenterOpen: (open: boolean) => void;
-  controlCenterOpen: boolean;
-  setControlCenterOpen: (open: boolean) => void;
   phase: "boot" | "lock" | "desktop" | "shutdown";
   setPhase: (phase: "boot" | "lock" | "desktop" | "shutdown") => void;
   
@@ -27,16 +25,6 @@ interface WorkspaceState {
   desktopBrightness: number;
   wallpaperSharpness: number;
   desktopWidgetsEnabled: boolean;
-  showDesktopIcons: boolean;
-  autoArrangeIcons: boolean;
-  dockSize: "small" | "medium" | "large";
-  dockMagnification: boolean;
-  dockAutoHide: boolean;
-  dockShowRunning: boolean;
-  startupSoundEnabled: boolean;
-  notificationSoundEnabled: boolean;
-  portfolioSettings: { certificates: boolean; achievements: boolean; metrics: boolean; screenshots: boolean; };
-  performanceMode: "performance" | "balanced" | "quality";
   showDesktopIcons: boolean;
   autoArrangeIcons: boolean;
   dockSize: "small" | "medium" | "large";
@@ -151,6 +139,28 @@ const persistDesktopSettings = (settings: Partial<typeof defaultSettings>) => {
 };
 
 const initialDesktopSettings = readDesktopSettings();
+
+const windowStatesStorageKey = "portfolio-window-states";
+
+type WindowStateData = { size?: { width: number; height: number }; position?: { x: number; y: number } };
+
+const readWindowStates = (): Record<string, WindowStateData> => {
+  if (typeof window === "undefined") return {};
+  try {
+    const saved = window.localStorage.getItem(windowStatesStorageKey);
+    if (!saved) return {};
+    return JSON.parse(saved);
+  } catch {
+    return {};
+  }
+};
+
+const persistWindowStates = (states: Record<string, WindowStateData>) => {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(windowStatesStorageKey, JSON.stringify(states));
+  } catch {}
+};
 
 export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
   controlCenterOpen: false,
