@@ -34,7 +34,6 @@ import {
   INTERNSHIPS,
   PERSONAL_INFO,
   PROJECTS,
-  SKILLS,
   SOCIALS,
 } from "@/data/portfolio-data";
 
@@ -502,24 +501,6 @@ export const FinderApp: React.FC = () => {
     ];
     if (p === "Shaurya Portfolio/Start Here/05_Top_Achievements") return achievementItems.map((role, i) => ({ id: `ach-${i}`, name: `${role.title.replace(/[^a-zA-Z0-9 ]/g, "")}.rtf`.replace(/\s+/g, "_"), kind: "Document" as const, size: "3 KB", dateModified: role.meta || "2025", previewData: role })).slice(0, 3);
 
-    if (p === "Shaurya Portfolio/About Me") {
-      return [
-        { id: "a-who", name: "Who_I_Am.md", kind: "Markdown", size: "4 KB", dateModified: "Today", previewData: { ...aboutItem, title: "Who I Am" } },
-        { id: "a-build", name: "What_I_Build.md", kind: "Markdown", size: "4 KB", dateModified: "Today", previewData: { id: "a-build", title: "What I Build", subtitle: "Focus", image: "/login-icon.jpeg", kicker: "Profile", description: "Premium web applications, full-stack systems, and native-feeling digital experiences." } },
-        { id: "a-skills", name: "Technical_Skills.md", kind: "Markdown", size: "6 KB", dateModified: "Today", previewData: { id: "a-skills", title: "Technical Skills", subtitle: "Engineering", image: "/login-icon.jpeg", kicker: "Profile", description: SKILLS.map(s => s.category).join(", ") } },
-        { id: "a-lead", name: "Leadership_Experience.md", kind: "Markdown", size: "5 KB", dateModified: "Today", previewData: { id: "a-lead", title: "Leadership Experience", subtitle: "Community", image: "/login-icon.jpeg", kicker: "Profile", description: "Google Gemini Campus Ambassador, AWS Builder Group Lead, and more." } },
-        { id: "a-mission", name: "Personal_Mission.md", kind: "Markdown", size: "2 KB", dateModified: "Today", previewData: { id: "a-mission", title: "Personal Mission", subtitle: "Goals", image: "/login-icon.jpeg", kicker: "Profile", description: PERSONAL_INFO.about.goals } }
-      ];
-    }
-
-    if (p === "Shaurya Portfolio/My Journey") {
-      return [
-        { id: "j-1", name: "Google_Ambassador.jpg", kind: "Image" as const, size: "1.8 MB", dateModified: "2024", iconUrl: "/albums/hackathons.png", previewData: { id: "j-1", title: "Google Gemini Ambassador", subtitle: "Leadership", image: "/albums/hackathons.png", kicker: "Milestone", description: "Promoting Gemini, hosting student sessions, and enabling ambassador programs on campus." } },
-        { id: "j-2", name: "AWS_Builder_Lead.jpg", kind: "Image" as const, size: "2.1 MB", dateModified: "2025", iconUrl: "/albums/college_events.png", previewData: { id: "j-2", title: "AWS Builder Group Lead", subtitle: "Technical Leadership", image: "/albums/college_events.png", kicker: "Milestone", description: "Organized cloud workshops, led AWS builds, enabled cloud architecture on campus." } },
-        { id: "j-3", name: "Portfolio_OS.jpg", kind: "Image" as const, size: "3.5 MB", dateModified: "2026", iconUrl: "/albums/personal_highlights.png", previewData: { id: "j-3", title: "Portfolio macOS Project", subtitle: "Engineering", image: "/albums/personal_highlights.png", kicker: "Milestone", description: "Shipped a fully functional portfolio-OS in the browser using Next.js and Zustand." } },
-      ];
-    }
-
     if (p === "Shaurya Portfolio/Experience") {
       return [...INTERNSHIPS, ...EXPERIENCE].map((exp, i) => ({
         id: experienceItems[i].id, name: `${exp.company.replace(/[^a-zA-Z0-9 ]/g, "")}_${exp.title.replace(/[^a-zA-Z0-9 ]/g, "")}.timeline`.replace(/\s+/g, "_"), kind: "Timeline" as const, size: "3 KB", dateModified: exp.date || "2025", previewData: experienceItems[i],
@@ -679,6 +660,11 @@ export const FinderApp: React.FC = () => {
     } else if (file.kind === "Contact") {
       useWorkspaceStore.getState().openApp("contacts");
     }
+    
+    // Clear selection so the detail pane doesn't stay open mimicking a second app window
+    if (file.kind !== "Folder") {
+      setSelectedFile(null);
+    }
   }, [currentPath, navigateTo]);
 
   const handleSidebarClick = useCallback((id: string, label: string) => {
@@ -686,7 +672,12 @@ export const FinderApp: React.FC = () => {
     else if (id === "desktop") navigateTo(["Desktop"]);
     else if (id === "downloads") navigateTo(["Downloads"]);
     else if (id === "macbook") navigateTo(["Shaurya Portfolio"]);
+    else if (id === "start-here") useWorkspaceStore.getState().openApp("start-here");
+    else if (id === "about") useWorkspaceStore.getState().openApp("about-me");
+    else if (id === "journey") useWorkspaceStore.getState().openApp("journey");
     else navigateTo(["Shaurya Portfolio", label]);
+    
+    setSelectedFile(null);
   }, [navigateTo]);
 
   const isActive = useCallback((id: string, label: string) => {

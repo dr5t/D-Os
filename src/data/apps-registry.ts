@@ -15,38 +15,38 @@ export const APPS_REGISTRY: Partial<Record<AppID, AppMetadata>> = {
   finder: {
     id: "finder",
     name: "Finder",
-    defaultWidth: 900, 
-    defaultHeight: 620, 
-    minWidth: 700,
-    minHeight: 400,
+    defaultWidth: 920, 
+    defaultHeight: 640, 
+    minWidth: 760,
+    minHeight: 520,
     resizable: true,
     hideTitleBar: true
   },
   "developer-workspace": {
     id: "developer-workspace",
     name: "Developer Workspace",
-    defaultWidth: 900,
-    defaultHeight: 620,
-    minWidth: 700,
-    minHeight: 450,
+    defaultWidth: 1180,
+    defaultHeight: 760,
+    minWidth: 1000,
+    minHeight: 680,
     resizable: true
   },
   "resume": {
     id: "resume",
     name: "Resume.pdf",
-    defaultWidth: 800,
-    defaultHeight: 1000,
-    minWidth: 600,
-    minHeight: 600,
+    defaultWidth: 900,
+    defaultHeight: 650,
+    minWidth: 700,
+    minHeight: 500,
     resizable: true
   },
   "about-me": {
     id: "about-me",
     name: "AboutMe.md",
-    defaultWidth: 800,
-    defaultHeight: 600,
-    minWidth: 600,
-    minHeight: 450,
+    defaultWidth: 900,
+    defaultHeight: 650,
+    minWidth: 700,
+    minHeight: 500,
     resizable: true
   },
   "achievements": {
@@ -61,10 +61,10 @@ export const APPS_REGISTRY: Partial<Record<AppID, AppMetadata>> = {
   "certificates": {
     id: "certificates",
     name: "Certificates.album",
-    defaultWidth: 900,
-    defaultHeight: 650,
-    minWidth: 700,
-    minHeight: 500,
+    defaultWidth: 1080,
+    defaultHeight: 720,
+    minWidth: 800,
+    minHeight: 600,
     resizable: true
   },
   "start-here": {
@@ -115,10 +115,10 @@ export const APPS_REGISTRY: Partial<Record<AppID, AppMetadata>> = {
   contacts: {
     id: "contacts",
     name: "Contacts",
-    defaultWidth: 450,
-    defaultHeight: 520,
-    minWidth: 350,
-    minHeight: 400,
+    defaultWidth: 820,
+    defaultHeight: 620,
+    minWidth: 600,
+    minHeight: 500,
     resizable: true
   },
   github: {
@@ -169,10 +169,10 @@ export const APPS_REGISTRY: Partial<Record<AppID, AppMetadata>> = {
   settings: {
     id: "settings",
     name: "Settings",
-    defaultWidth: 800,
-    defaultHeight: 540,
-    minWidth: 650,
-    minHeight: 450,
+    defaultWidth: 980,
+    defaultHeight: 720,
+    minWidth: 900,
+    minHeight: 650,
     resizable: true
   },
   spotify: {
