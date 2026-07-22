@@ -1114,9 +1114,18 @@ export const FinderApp: React.FC = () => {
                       return (
                         <div
                           key={file.id}
+                          role="button"
+                          tabIndex={0}
+                          aria-label={file.name}
                           onClick={(e) => handleFileClick(e, file)}
                           onDoubleClick={() => handleDoubleClick(file)}
-                          className="flex flex-col items-center gap-2 cursor-default select-none w-[110px] file-item"
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter" || e.key === " ") {
+                              e.preventDefault();
+                              handleDoubleClick(file);
+                            }
+                          }}
+                          className="flex flex-col items-center gap-2 cursor-default select-none w-[110px] file-item focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded-xl"
                           data-id={file.id}
                         >
                           <div className={`p-2 rounded-xl transition-all flex items-center justify-center w-[84px] h-[84px] ${sel ? "bg-black/20 dark:bg-white/10 shadow-sm" : ""}`}>
@@ -1165,9 +1174,18 @@ export const FinderApp: React.FC = () => {
                       return (
                         <div
                           key={file.id}
+                          role="button"
+                          tabIndex={0}
+                          aria-label={file.name}
                           onClick={(e) => handleFileClick(e, file)}
                           onDoubleClick={() => handleDoubleClick(file)}
-                          className={`flex items-center px-5 py-[3px] cursor-default select-none transition-colors ${
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter" || e.key === " ") {
+                              e.preventDefault();
+                              handleDoubleClick(file);
+                            }
+                          }}
+                          className={`flex items-center px-5 py-[3px] cursor-default select-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500 ${
                             sel
                               ? "bg-[#007AFF] text-white"
                               : i % 2 === 0
@@ -1268,9 +1286,18 @@ export const FinderApp: React.FC = () => {
                         return (
                           <div
                             key={file.id}
+                            role="button"
+                            tabIndex={0}
+                            aria-label={file.name}
                             onClick={(e) => handleFileClick(e, file)}
                             onDoubleClick={() => handleDoubleClick(file)}
-                            className={`flex items-center justify-between px-3 py-[5px] cursor-default select-none text-[12px] transition-colors ${
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter" || e.key === " ") {
+                                e.preventDefault();
+                                handleDoubleClick(file);
+                              }
+                            }}
+                            className={`flex items-center justify-between px-3 py-[5px] cursor-default select-none text-[12px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500 rounded-sm ${
                               sel ? "bg-[#007AFF] text-white" : "hover:bg-neutral-100 dark:hover:bg-white/[0.04]"
                             }`}
                           >

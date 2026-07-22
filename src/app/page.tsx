@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { BootManager } from "@/components/boot/BootManager";
+import { MotionConfig } from "framer-motion";
 
 export default function Home() {
   const [mounted, setMounted] = useState(false);
@@ -18,7 +19,9 @@ export default function Home() {
 
   return (
     <main className="w-full h-screen overflow-hidden bg-black select-none">
-      <BootManager />
+      <MotionConfig reducedMotion="user">
+        <BootManager />
+      </MotionConfig>
     </main>
   );
 }

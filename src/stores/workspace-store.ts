@@ -438,6 +438,18 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
       focusedWindowId: id
     });
   },
+
+  cycleFocus: () => {
+    const { openApps, windows } = get();
+    if (openApps.length < 2) return;
+    
+    const openWindows = windows.filter(w => w.isOpen && !w.isMinimized).sort((a, b) => b.zIndex - a.zIndex);
+    if (openWindows.length < 2) return;
+    
+    // Focus the second most recently focused window (the one below the top window)
+    const nextWindowId = openWindows[1].id;
+    get().focusApp(nextWindowId);
+  },
   
   updateWindowPosition: (id, position) => {
     const { windows } = get();

@@ -275,7 +275,7 @@ export const MenuBar: React.FC<MenuBarProps> = ({ isFullscreen, onToggleFullscre
       <div className="flex items-center gap-3.5 text-[11px] font-medium tracking-tight">
         <button
           onClick={() => { setSpotlightOpen(true); setActiveRightMenu(null); }}
-          className="hover:bg-white/12 p-1 rounded cursor-pointer transition-colors"
+          className="hover:bg-white/12 p-1 rounded cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
           title="Spotlight Search (Cmd + Space)"
         >
           <Search className="w-3.5 h-3.5" />
@@ -336,7 +336,7 @@ export const MenuBar: React.FC<MenuBarProps> = ({ isFullscreen, onToggleFullscre
         <div className="relative group flex items-center">
           <button
             onClick={() => setSoundVolume(soundVolume > 0 ? 0 : 80)}
-            className="hover:bg-white/12 p-1 rounded cursor-pointer transition-colors"
+            className="hover:bg-white/12 p-1 rounded cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
           >
             {soundVolume > 0 ? (
               <Volume2 className="w-3.5 h-3.5" />
@@ -358,7 +358,7 @@ export const MenuBar: React.FC<MenuBarProps> = ({ isFullscreen, onToggleFullscre
 
         <button
           onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-          className="hover:bg-white/12 p-1 rounded cursor-pointer transition-colors"
+          className="hover:bg-white/12 p-1 rounded cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
           title="Toggle Light/Dark Theme"
         >
           {theme === "dark" ? (
@@ -372,7 +372,7 @@ export const MenuBar: React.FC<MenuBarProps> = ({ isFullscreen, onToggleFullscre
         <div className="relative">
           <button
             onClick={() => setActiveRightMenu(activeRightMenu === 'battery' ? null : 'battery')}
-            className={`hover:bg-white/12 p-1 rounded cursor-pointer transition-colors flex items-center gap-1 ${activeRightMenu === 'battery' ? "bg-white/18" : ""}`}
+            className={`hover:bg-white/12 p-1 rounded cursor-pointer transition-colors flex items-center gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 ${activeRightMenu === 'battery' ? "bg-white/18" : ""}`}
             title={batteryCharging ? "Charging" : `${batteryLevel}% Remaining`}
           >
             {batteryCharging ? (
@@ -407,7 +407,7 @@ export const MenuBar: React.FC<MenuBarProps> = ({ isFullscreen, onToggleFullscre
         {/* Notification Center */}
         <button
           onClick={() => { setNotificationCenterOpen(!notificationCenterOpen); setActiveRightMenu(null); }}
-          className={`hover:bg-white/12 p-1 rounded cursor-pointer transition-colors relative ${
+          className={`hover:bg-white/12 p-1 rounded cursor-pointer transition-colors relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 ${
             notificationCenterOpen ? "bg-white/18" : ""
           }`}
         >
@@ -421,7 +421,7 @@ export const MenuBar: React.FC<MenuBarProps> = ({ isFullscreen, onToggleFullscre
         <div className="relative">
           <button
             onClick={() => setActiveRightMenu(activeRightMenu === 'clock' ? null : 'clock')}
-            className={`text-[11px] font-medium tracking-tight px-1.5 py-1 rounded select-none cursor-pointer text-white tabular-nums transition-colors ${activeRightMenu === 'clock' ? "bg-white/18" : "hover:bg-white/12"}`}
+            className={`text-[11px] font-medium tracking-tight px-1.5 py-1 rounded select-none cursor-pointer text-white tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 ${activeRightMenu === 'clock' ? "bg-white/18" : "hover:bg-white/12"}`}
           >
             {timeStr}
           </button>
