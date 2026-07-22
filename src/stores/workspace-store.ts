@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { playSound } from "@/utils/audio";
 import { AppID, AppWindow, SystemNotification } from "@/types";
 import { APPS_REGISTRY } from "@/data/apps-registry";
 
@@ -56,6 +57,7 @@ interface WorkspaceState {
   minimizeApp: (id: AppID) => void;
   maximizeApp: (id: AppID) => void;
   focusApp: (id: AppID) => void;
+  cycleFocus: () => void;
   updateWindowPosition: (id: AppID, position: { x: number; y: number }) => void;
   updateWindowSize: (id: AppID, size: { width: number; height: number }) => void;
   setDockIconRect: (id: AppID, rect: { x: number; y: number; width: number; height: number }) => void;
@@ -224,6 +226,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
   },
   
   openApp: (id) => {
+    playSound("open");
     const { windows, openApps, dockIconRects } = get();
     const appMeta = APPS_REGISTRY[id];
     if (!appMeta) return;
@@ -332,6 +335,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
   },
   
   closeApp: (id) => {
+    playSound("close");
     const { windows, openApps, focusedWindowId, dockIconRects } = get();
     const animationSource = dockIconRects[id];
     

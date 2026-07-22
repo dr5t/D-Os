@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useWorkspaceStore } from "@/stores/workspace-store";
 import Image from "next/image";
 import { Battery, Moon, Power, RotateCcw, Volume2, Wifi, ArrowRight } from "lucide-react";
+import { playSound } from "@/utils/audio";
 
 export const LockScreen: React.FC = () => {
   const setPhase = useWorkspaceStore((state) => state.setPhase);
@@ -67,6 +68,7 @@ export const LockScreen: React.FC = () => {
     // Smooth authentication delay matching macOS user validation animation
     setTimeout(() => {
       setUnlocked(true);
+      playSound("login");
       setTimeout(() => {
         setPhase("desktop");
       }, 550); // wait for fade out

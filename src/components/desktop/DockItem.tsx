@@ -6,6 +6,7 @@ import { AppID } from "@/types";
 import { useWorkspaceStore } from "@/stores/workspace-store";
 import Image from "next/image";
 import { Trash2 } from "lucide-react";
+import { playSound } from "@/utils/audio";
 
 interface DockItemProps {
   id: AppID;
@@ -108,6 +109,11 @@ export const DockItem: React.FC<DockItemProps> = ({ id, name, mouseX, dockSize, 
   }, [id, setDockIconRect]);
 
   const handleClick = () => {
+    if (id === "trash") {
+      playSound("trash");
+    } else {
+      playSound("bloop");
+    }
     openApp(id);
   };
 
@@ -139,6 +145,7 @@ export const DockItem: React.FC<DockItemProps> = ({ id, name, mouseX, dockSize, 
           </div>
           <button
             onClick={() => {
+              if (id === "trash") playSound("trash"); else playSound("bloop");
               openApp(id);
               setShowMenu(false);
             }}

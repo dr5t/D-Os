@@ -20,7 +20,7 @@ export const Desktop: React.FC = () => {
     theme, openApp, spotlightOpen, setSpotlightOpen,
     commandPaletteOpen, setCommandPaletteOpen,
     missionControlOpen, setMissionControlOpen,
-    focusedWindowId, closeApp, minimizeApp, performanceMode
+    focusedWindowId, closeApp, minimizeApp, performanceMode, cycleFocus, addNotification
   } = useWorkspaceStore();
   const desktopWidgetsEnabled = useWorkspaceStore((state) => state.desktopWidgetsEnabled);
 
@@ -139,32 +139,46 @@ export const Desktop: React.FC = () => {
         toggleFullscreen();
       }
       
-      // Open Finder (Desktop): Cmd + Shift + D
+      // Developer Mode: Cmd + Shift + D
       if (isCmdOrCtrl && e.shiftKey && e.key.toLowerCase() === "d") {
         e.preventDefault();
-        openApp("finder");
+        addNotification("Developer Mode Activated", "You triggered the developer mode shortcut.");
       }
       
-      // Open Finder (Recents): Cmd + Shift + R
+      // Recruiter Mode: Cmd + Shift + R
       if (isCmdOrCtrl && e.shiftKey && e.key.toLowerCase() === "r") {
         e.preventDefault();
-        openApp("finder");
+        addNotification("Recruiter Mode Activated", "You triggered the recruiter mode shortcut.");
       }
 
       // Close Window: Cmd + W
-      if (isCmdOrCtrl && e.key.toLowerCase() === "w") {
+      if (isCmdOrCtrl && !e.shiftKey && e.key.toLowerCase() === "w") {
         if (focusedWindowId) {
           e.preventDefault();
           closeApp(focusedWindowId);
         }
       }
 
+      // Quit App: Cmd + Q
+      if (isCmdOrCtrl && !e.shiftKey && e.key.toLowerCase() === "q") {
+        if (focusedWindowId) {
+          e.preventDefault();
+          closeApp(focusedWindowId); // Quit essentially closes it for now
+        }
+      }
+
       // Minimize Window: Cmd + M
-      if (isCmdOrCtrl && e.key.toLowerCase() === "m") {
+      if (isCmdOrCtrl && !e.shiftKey && e.key.toLowerCase() === "m") {
         if (focusedWindowId) {
           e.preventDefault();
           minimizeApp(focusedWindowId);
         }
+      }
+      
+      // Cycle Apps: Cmd + Tab
+      if (isCmdOrCtrl && e.key === "Tab") {
+        e.preventDefault();
+        cycleFocus();
       }
 
       // Escape key to close search overlays and mission control
@@ -183,7 +197,7 @@ export const Desktop: React.FC = () => {
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [spotlightOpen, commandPaletteOpen, missionControlOpen, focusedWindowId, openApp, closeApp, minimizeApp, setSpotlightOpen, setCommandPaletteOpen, setMissionControlOpen, toggleFullscreen]);
+  }, [spotlightOpen, commandPaletteOpen, missionControlOpen, focusedWindowId, openApp, closeApp, minimizeApp, setSpotlightOpen, setCommandPaletteOpen, setMissionControlOpen, toggleFullscreen, cycleFocus, addNotification]);
 
   // Apply root theme class for Tailwind compatibility and performance mode
   useEffect(() => {
